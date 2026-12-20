@@ -15,7 +15,7 @@
     "@asymmetric-effort/specifyjs": "^1.5.13"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.66.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.2"
   }
