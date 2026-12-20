@@ -9,10 +9,10 @@ export function Docs() {
   });
 
   return (
-    <div class="page">
+    <div className="page">
       <h1>Documentation</h1>
 
-      <nav class="page-toc">
+      <nav className="page-toc">
         <strong>On this page:</strong>{" "}
         <ScrollLink to="overview">Overview</ScrollLink> | <ScrollLink to="installation">Installation</ScrollLink> | <ScrollLink to="getting-started">Getting Started</ScrollLink> | <ScrollLink to="architecture">Architecture</ScrollLink> | <ScrollLink to="library-packages">Library Packages</ScrollLink> | <ScrollLink to="pgm-packages">PGM Packages</ScrollLink> | <ScrollLink to="file-formats">File Formats</ScrollLink> | <ScrollLink to="example-models">Example Models</ScrollLink> | <ScrollLink to="datasets">Datasets</ScrollLink> | <ScrollLink to="testing">Testing</ScrollLink> | <ScrollLink to="configuration">Configuration</ScrollLink> | <ScrollLink to="contributing">Contributing</ScrollLink>
       </nav>
@@ -20,7 +20,7 @@ export function Docs() {
       {/* ============================================================ */}
       {/* OVERVIEW */}
       {/* ============================================================ */}
-      <section class="section" id="overview">
+      <section className="section" id="overview">
         <h2>Overview</h2>
         <p>
           <strong>datascience</strong> is a comprehensive pure Go library for data science and machine learning.
@@ -69,7 +69,7 @@ export function Docs() {
       {/* ============================================================ */}
       {/* INSTALLATION */}
       {/* ============================================================ */}
-      <section class="section" id="installation">
+      <section className="section" id="installation">
         <h2>Installation</h2>
 
         <h3>Go Module</h3>
@@ -95,7 +95,7 @@ go test ./lib/pgm/models/... -run TestBayesianNetwork -v`}</code></pre>
       {/* ============================================================ */}
       {/* GETTING STARTED */}
       {/* ============================================================ */}
-      <section class="section" id="getting-started">
+      <section className="section" id="getting-started">
         <h2>Getting Started</h2>
 
         <h3>Your First Bayesian Network</h3>
@@ -264,7 +264,7 @@ func main() {
       {/* ============================================================ */}
       {/* ARCHITECTURE */}
       {/* ============================================================ */}
-      <section class="section" id="architecture">
+      <section className="section" id="architecture">
         <h2>Architecture</h2>
 
         <h3>Project Layout</h3>
@@ -336,7 +336,7 @@ Layer 1: Go standard library       (only dependency)`}</code></pre>
       {/* ============================================================ */}
       {/* LIBRARY PACKAGES */}
       {/* ============================================================ */}
-      <section class="section" id="library-packages">
+      <section className="section" id="library-packages">
         <h2>Library Packages (lib/)</h2>
         <p>
           These packages replace common Python scientific computing libraries with pure Go implementations.
@@ -524,7 +524,7 @@ tabgo.WriteCSV(filtered, "warm_days.csv")`}</code></pre>
       {/* ============================================================ */}
       {/* PGM PACKAGES */}
       {/* ============================================================ */}
-      <section class="section" id="pgm-packages">
+      <section className="section" id="pgm-packages">
         <h2>PGM Packages (lib/pgm/)</h2>
         <p>
           The PGM module provides a complete probabilistic graphical models toolkit, inspired by pgmpy.
@@ -672,7 +672,7 @@ fmt.Println("X _||_ Z | Y:", separated) // true`}</code></pre>
       {/* ============================================================ */}
       {/* FILE FORMATS */}
       {/* ============================================================ */}
-      <section class="section" id="file-formats">
+      <section className="section" id="file-formats">
         <h2>File Formats</h2>
         <p>
           datascience supports 10 file formats for reading and writing probabilistic graphical models.
@@ -766,7 +766,7 @@ xmlbifFile.Close()`}</code></pre>
       {/* ============================================================ */}
       {/* EXAMPLE MODELS */}
       {/* ============================================================ */}
-      <section class="section" id="example-models">
+      <section className="section" id="example-models">
         <h2>Example Models</h2>
         <p>
           datascience ships with 25 built-in Bayesian networks accessible via the <code>example_models</code> package.
@@ -843,7 +843,7 @@ fmt.Println(result.Values().Data())`}</code></pre>
       {/* ============================================================ */}
       {/* DATASETS */}
       {/* ============================================================ */}
-      <section class="section" id="datasets">
+      <section className="section" id="datasets">
         <h2>Datasets</h2>
         <p>
           datascience includes 40 built-in datasets accessible via the <code>examples/datasets</code> package.
@@ -940,7 +940,7 @@ bn, _ := hc.Estimate()`}</code></pre>
       {/* ============================================================ */}
       {/* TESTING */}
       {/* ============================================================ */}
-      <section class="section" id="testing">
+      <section className="section" id="testing">
         <h2>Testing</h2>
         <p>
           datascience has approximately 5,000 tests and 392 cross-validation fixtures spanning unit tests,
@@ -1022,7 +1022,7 @@ go test -bench=. ./lib/pgm/inference/...`}</code></pre>
       {/* ============================================================ */}
       {/* CONFIGURATION */}
       {/* ============================================================ */}
-      <section class="section" id="configuration">
+      <section className="section" id="configuration">
         <h2>Configuration</h2>
         <p>
           The <code>config</code> package provides global configuration options that control
@@ -1047,7 +1047,7 @@ cfg := config.Global()
       {/* ============================================================ */}
       {/* CONTRIBUTING */}
       {/* ============================================================ */}
-      <section class="section" id="contributing">
+      <section className="section" id="contributing">
         <h2>Contributing</h2>
         <p>
           Contributions are welcome. See the full{" "}

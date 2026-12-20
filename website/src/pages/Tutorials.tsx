@@ -9,10 +9,10 @@ export function Tutorials() {
   });
 
   return (
-    <div class="page">
+    <div className="page">
       <h1>Tutorials</h1>
 
-      <nav class="page-toc">
+      <nav className="page-toc">
         <strong>Tutorials:</strong>{" "}
         <ScrollLink to="tutorial-1">1. First Bayesian Network</ScrollLink> | <ScrollLink to="tutorial-2">2. Probabilistic Inference</ScrollLink> | <ScrollLink to="tutorial-3">3. Learning from Data</ScrollLink> | <ScrollLink to="tutorial-4">4. Causal Inference</ScrollLink> | <ScrollLink to="tutorial-5">5. File Formats</ScrollLink> | <ScrollLink to="tutorial-6">6. Sampling</ScrollLink> | <ScrollLink to="tutorial-7">7. Advanced Models</ScrollLink> | <ScrollLink to="tutorial-8">8. Internal Libraries</ScrollLink>
       </nav>
@@ -20,7 +20,7 @@ export function Tutorials() {
       {/* ============================================================ */}
       {/* TUTORIAL 1 */}
       {/* ============================================================ */}
-      <section class="section" id="tutorial-1">
+      <section className="section" id="tutorial-1">
         <h2>Tutorial 1: Building Your First Bayesian Network</h2>
         <p>
           This tutorial walks through creating a Bayesian network from scratch. You will create
@@ -247,7 +247,7 @@ Model saved to wetgrass.bif`}</code></pre>
       {/* ============================================================ */}
       {/* TUTORIAL 2 */}
       {/* ============================================================ */}
-      <section class="section" id="tutorial-2">
+      <section className="section" id="tutorial-2">
         <h2>Tutorial 2: Probabilistic Inference</h2>
         <p>
           This tutorial covers the inference algorithms in datascience: Variable Elimination (exact),
@@ -452,7 +452,7 @@ Approx P(Dyspnea | Smoker=yes): [~0.30 ~0.70]`}</code></pre>
       {/* ============================================================ */}
       {/* TUTORIAL 3 */}
       {/* ============================================================ */}
-      <section class="section" id="tutorial-3">
+      <section className="section" id="tutorial-3">
         <h2>Tutorial 3: Learning from Data</h2>
         <p>
           This tutorial covers the complete learning pipeline: loading data, learning network
@@ -656,7 +656,7 @@ func main() {
       {/* ============================================================ */}
       {/* TUTORIAL 4 */}
       {/* ============================================================ */}
-      <section class="section" id="tutorial-4">
+      <section className="section" id="tutorial-4">
         <h2>Tutorial 4: Causal Inference</h2>
         <p>
           This tutorial covers causal reasoning with datascience. You will learn the difference between
@@ -847,7 +847,7 @@ func main() {
       {/* ============================================================ */}
       {/* TUTORIAL 5 */}
       {/* ============================================================ */}
-      <section class="section" id="tutorial-5">
+      <section className="section" id="tutorial-5">
         <h2>Tutorial 5: Working with File Formats</h2>
         <p>
           datascience supports 10 file formats for model serialization. This tutorial covers reading,
@@ -1015,7 +1015,7 @@ jsonOut.Close()`}</code></pre>
       {/* ============================================================ */}
       {/* TUTORIAL 6 */}
       {/* ============================================================ */}
-      <section class="section" id="tutorial-6">
+      <section className="section" id="tutorial-6">
         <h2>Tutorial 6: Sampling and Monte Carlo Methods</h2>
         <p>
           This tutorial covers all sampling methods in datascience: forward sampling, rejection sampling,
@@ -1194,7 +1194,7 @@ func main() {
       {/* ============================================================ */}
       {/* TUTORIAL 7 */}
       {/* ============================================================ */}
-      <section class="section" id="tutorial-7">
+      <section className="section" id="tutorial-7">
         <h2>Tutorial 7: Advanced Models</h2>
         <p>
           Beyond the standard BayesianNetwork, datascience provides several specialized model types
@@ -1401,7 +1401,7 @@ lgbn.SetCPD("Z", factors.NewLinearGaussianCPD(
       {/* ============================================================ */}
       {/* TUTORIAL 8 */}
       {/* ============================================================ */}
-      <section class="section" id="tutorial-8">
+      <section className="section" id="tutorial-8">
         <h2>Tutorial 8: Using the Internal Libraries</h2>
         <p>
           datascience's internal libraries -- numgo, scigo, graphgo, and tabgo -- are general-purpose

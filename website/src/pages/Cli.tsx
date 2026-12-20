@@ -9,15 +9,15 @@ export function Libraries() {
   });
 
   return (
-    <div class="page">
+    <div className="page">
       <h1>Libraries</h1>
 
-      <nav class="page-toc">
+      <nav className="page-toc">
         <strong>Packages:</strong>{" "}
         <ScrollLink to="lib-overview">Overview</ScrollLink> | <ScrollLink to="lib-numgo">numgo</ScrollLink> | <ScrollLink to="lib-scigo">scigo</ScrollLink> | <ScrollLink to="lib-graphgo">graphgo</ScrollLink> | <ScrollLink to="lib-tabgo">tabgo</ScrollLink> | <ScrollLink to="lib-gpu">gpu</ScrollLink> | <ScrollLink to="lib-pgm">pgm</ScrollLink> | <ScrollLink to="lib-tensorflow">tensorflow</ScrollLink>
       </nav>
 
-      <section class="section" id="lib-overview">
+      <section className="section" id="lib-overview">
         <h2>Overview</h2>
         <p>
           The datascience library is organized into independent, composable packages under <code>lib/</code>.
@@ -42,7 +42,7 @@ export function Libraries() {
         </table>
       </section>
 
-      <section class="section" id="lib-numgo">
+      <section className="section" id="lib-numgo">
         <h2>numgo -- Arrays, Matrices, and BLAS</h2>
         <p>Import: <code>github.com/asymmetric-effort/datascience/lib/numgo</code></p>
         <p>
@@ -88,7 +88,7 @@ arr.Fill(1.0)
 sum := arr.Sum()         // 24`}</code></pre>
       </section>
 
-      <section class="section" id="lib-scigo">
+      <section className="section" id="lib-scigo">
         <h2>scigo -- Statistical Computing</h2>
         <p>Import: <code>github.com/asymmetric-effort/datascience/lib/scigo</code></p>
         <p>
@@ -128,7 +128,7 @@ result := scigo.Minimize(func(x float64) float64 {
 }, 0.0, 10.0)  // ~3.0`}</code></pre>
       </section>
 
-      <section class="section" id="lib-graphgo">
+      <section className="section" id="lib-graphgo">
         <h2>graphgo -- Graph Algorithms</h2>
         <p>Import: <code>github.com/asymmetric-effort/datascience/lib/graphgo</code></p>
         <p>
@@ -163,7 +163,7 @@ sorted := g.TopologicalSort()  // [A, B, C]
 hasCycle := g.HasCycle()       // false`}</code></pre>
       </section>
 
-      <section class="section" id="lib-tabgo">
+      <section className="section" id="lib-tabgo">
         <h2>tabgo -- Tabular Data</h2>
         <p>Import: <code>github.com/asymmetric-effort/datascience/lib/tabgo</code></p>
         <p>
@@ -209,7 +209,7 @@ filtered := df.Filter(func(row map[string]interface{}) bool {
 tabgo.WriteCSV(filtered, "warm_days.csv")`}</code></pre>
       </section>
 
-      <section class="section" id="lib-gpu">
+      <section className="section" id="lib-gpu">
         <h2>gpu -- GPU Compute Backend</h2>
         <p>Import: <code>github.com/asymmetric-effort/datascience/lib/gpu</code></p>
         <p>
@@ -223,7 +223,7 @@ tabgo.WriteCSV(filtered, "warm_days.csv")`}</code></pre>
         </p>
       </section>
 
-      <section class="section" id="lib-pgm">
+      <section className="section" id="lib-pgm">
         <h2>pgm -- Probabilistic Graphical Models</h2>
         <p>Import: <code>github.com/asymmetric-effort/datascience/lib/pgm/...</code></p>
         <p>
@@ -279,7 +279,7 @@ fmt.Println("P(B | A=1):", result.Values().Data())`}</code></pre>
         <p>See the <Link to="/docs">Documentation</Link> and <Link to="/api">API Reference</Link> for complete details.</p>
       </section>
 
-      <section class="section" id="lib-tensorflow">
+      <section className="section" id="lib-tensorflow">
         <h2>tensorflow -- Deep Learning</h2>
         <p>Import: <code>github.com/asymmetric-effort/datascience/lib/tensorflow</code></p>
         <p>

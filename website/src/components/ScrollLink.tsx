@@ -13,7 +13,7 @@ export function ScrollLink({ to, children, class: className }: { to: string; chi
   };
 
   return (
-    <a href="javascript:void(0)" onClick={handleClick} class={className || ""}>
+    <a href="javascript:void(0)" onClick={handleClick} className={className || ""}>
       {children}
     </a>
   );

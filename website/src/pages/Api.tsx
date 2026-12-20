@@ -9,10 +9,10 @@ export function Api() {
   });
 
   return (
-    <div class="page">
+    <div className="page">
       <h1>API Reference</h1>
 
-      <nav class="page-toc">
+      <nav className="page-toc">
         <strong>Packages:</strong>{" "}
         <ScrollLink to="import-paths">Import Paths</ScrollLink> | <ScrollLink to="api-models">Models</ScrollLink> | <ScrollLink to="api-factors">Factors</ScrollLink> | <ScrollLink to="api-inference">Inference</ScrollLink> | <ScrollLink to="api-sampling">Sampling</ScrollLink> | <ScrollLink to="api-learning">Learning</ScrollLink> | <ScrollLink to="api-ci-tests">CI Tests</ScrollLink> | <ScrollLink to="api-structure-score">Structure Scores</ScrollLink> | <ScrollLink to="api-identification">Identification</ScrollLink> | <ScrollLink to="api-prediction">Prediction</ScrollLink> | <ScrollLink to="api-metrics">Metrics</ScrollLink> | <ScrollLink to="api-readwrite">Readwrite</ScrollLink> | <ScrollLink to="api-base">Base</ScrollLink> | <ScrollLink to="api-independencies">Independencies</ScrollLink> | <ScrollLink to="api-config">Config</ScrollLink> | <ScrollLink to="api-utils">Utils</ScrollLink> | <ScrollLink to="api-numgo">numgo</ScrollLink> | <ScrollLink to="api-scigo">scigo</ScrollLink> | <ScrollLink to="api-graphgo">graphgo</ScrollLink> | <ScrollLink to="api-tabgo">tabgo</ScrollLink> | <ScrollLink to="api-gpu">gpu</ScrollLink> | <ScrollLink to="api-tensorflow">tensorflow</ScrollLink> | <ScrollLink to="api-example-models">example_models</ScrollLink>
       </nav>
@@ -20,7 +20,7 @@ export function Api() {
       {/* ============================================================ */}
       {/* IMPORT PATHS */}
       {/* ============================================================ */}
-      <section class="section" id="import-paths">
+      <section className="section" id="import-paths">
         <h2>Import Paths</h2>
         <pre><code>{`import (
     // PGM packages (lib/pgm/)
@@ -59,7 +59,7 @@ export function Api() {
       {/* ============================================================ */}
       {/* MODELS */}
       {/* ============================================================ */}
-      <section class="section" id="api-models">
+      <section className="section" id="api-models">
         <h2>models -- Probabilistic Model Types</h2>
         <p>Import: <code>github.com/asymmetric-effort/datascience/lib/pgm/models</code></p>
         <p>Provides 13 probabilistic graphical model types. All model types share a common interface for node/edge management, state definition, and CPD assignment.</p>
@@ -150,7 +150,7 @@ fmt.Println("Valid:", err == nil)`}</code></pre>
       {/* ============================================================ */}
       {/* FACTORS */}
       {/* ============================================================ */}
-      <section class="section" id="api-factors">
+      <section className="section" id="api-factors">
         <h2>factors -- Factor Representations</h2>
         <p>Import: <code>github.com/asymmetric-effort/datascience/lib/pgm/factors</code></p>
         <p>Factor types and operations for probabilistic models. Factors are the building blocks of inference.</p>
@@ -251,7 +251,7 @@ fmt.Println("Sum after normalize:", normalized.Values().Sum())  // 1.0`}</code><
       {/* ============================================================ */}
       {/* INFERENCE */}
       {/* ============================================================ */}
-      <section class="section" id="api-inference">
+      <section className="section" id="api-inference">
         <h2>inference -- Inference Algorithms</h2>
         <p>Import: <code>github.com/asymmetric-effort/datascience/lib/pgm/inference</code></p>
         <p>7 inference algorithms for computing posterior probabilities and MAP assignments.</p>
@@ -346,7 +346,7 @@ result, _ = ci.Query([]string{"Y"}, map[string]int{"X": 1}, map[string]int{"Z": 
       {/* ============================================================ */}
       {/* SAMPLING */}
       {/* ============================================================ */}
-      <section class="section" id="api-sampling">
+      <section className="section" id="api-sampling">
         <h2>sampling -- Sampling Methods</h2>
         <p>Import: <code>github.com/asymmetric-effort/datascience/lib/pgm/sampling</code></p>
 
@@ -405,7 +405,7 @@ gibbsSamples, _ := gs.Sample(1000, 100, 2, map[string]int{"A": 1})`}</code></pre
       {/* ============================================================ */}
       {/* LEARNING */}
       {/* ============================================================ */}
-      <section class="section" id="api-learning">
+      <section className="section" id="api-learning">
         <h2>learning -- Learning Algorithms</h2>
         <p>Import: <code>github.com/asymmetric-effort/datascience/lib/pgm/learning</code></p>
         <p>15+ algorithms for parameter estimation and structure learning.</p>
@@ -480,7 +480,7 @@ result, _ := ve.Query([]string{"Y"}, map[string]int{"X": 1})`}</code></pre>
       {/* ============================================================ */}
       {/* CI TESTS */}
       {/* ============================================================ */}
-      <section class="section" id="api-ci-tests">
+      <section className="section" id="api-ci-tests">
         <h2>ci_tests -- Conditional Independence Tests</h2>
         <p>Import: <code>github.com/asymmetric-effort/datascience/lib/pgm/ci_tests</code></p>
         <p>16 conditional independence tests used by constraint-based structure learning algorithms.</p>
@@ -519,7 +519,7 @@ fmt.Printf("FisherZ=%.3f, p=%.4f, independent=%v\\n", stat2, pValue2, indep2)`}<
       {/* ============================================================ */}
       {/* STRUCTURE SCORE */}
       {/* ============================================================ */}
-      <section class="section" id="api-structure-score">
+      <section className="section" id="api-structure-score">
         <h2>structure_score -- Scoring Functions</h2>
         <p>Import: <code>github.com/asymmetric-effort/datascience/lib/pgm/structure_score</code></p>
         <p>13 scoring function variants for score-based structure learning.</p>
@@ -558,7 +558,7 @@ bn, _ := hc.Estimate()`}</code></pre>
       {/* ============================================================ */}
       {/* IDENTIFICATION */}
       {/* ============================================================ */}
-      <section class="section" id="api-identification">
+      <section className="section" id="api-identification">
         <h2>identification -- Causal Effect Identification</h2>
         <p>Import: <code>github.com/asymmetric-effort/datascience/lib/pgm/identification</code></p>
 
@@ -586,7 +586,7 @@ frontdoorSet, err := fd.GetFrontdoorSet("Treatment", "Outcome")
       {/* ============================================================ */}
       {/* PREDICTION */}
       {/* ============================================================ */}
-      <section class="section" id="api-prediction">
+      <section className="section" id="api-prediction">
         <h2>prediction -- Causal Prediction</h2>
         <p>Import: <code>github.com/asymmetric-effort/datascience/lib/pgm/prediction</code></p>
 
@@ -611,7 +611,7 @@ fmt.Println("Average Treatment Effect:", ate)`}</code></pre>
       {/* ============================================================ */}
       {/* METRICS */}
       {/* ============================================================ */}
-      <section class="section" id="api-metrics">
+      <section className="section" id="api-metrics">
         <h2>metrics -- Model Evaluation</h2>
         <p>Import: <code>github.com/asymmetric-effort/datascience/lib/pgm/metrics</code></p>
 
@@ -644,7 +644,7 @@ fmt.Printf("Precision=%.3f, Recall=%.3f\\n", precision, recall)`}</code></pre>
       {/* ============================================================ */}
       {/* READWRITE */}
       {/* ============================================================ */}
-      <section class="section" id="api-readwrite">
+      <section className="section" id="api-readwrite">
         <h2>readwrite -- File Format I/O</h2>
         <p>Import: <code>github.com/asymmetric-effort/datascience/lib/pgm/readwrite</code></p>
         <p>10 file format readers and writers. All read functions take <code>io.Reader</code>, all write functions take <code>io.Writer</code>.</p>
@@ -683,7 +683,7 @@ out.Close()`}</code></pre>
       {/* ============================================================ */}
       {/* BASE */}
       {/* ============================================================ */}
-      <section class="section" id="api-base">
+      <section className="section" id="api-base">
         <h2>base -- Foundational Graph Types</h2>
         <p>Import: <code>github.com/asymmetric-effort/datascience/lib/pgm/base</code></p>
         <p>7 graph types that serve as the structural foundation for all model types.</p>
@@ -721,7 +721,7 @@ descendants := dag.Descendants("X")`}</code></pre>
       {/* ============================================================ */}
       {/* INDEPENDENCIES */}
       {/* ============================================================ */}
-      <section class="section" id="api-independencies">
+      <section className="section" id="api-independencies">
         <h2>independencies -- Independence Assertions</h2>
         <p>Import: <code>github.com/asymmetric-effort/datascience/lib/pgm/independencies</code></p>
 
@@ -746,7 +746,7 @@ for _, assertion := range indeps.Assertions() {
       {/* ============================================================ */}
       {/* CONFIG */}
       {/* ============================================================ */}
-      <section class="section" id="api-config">
+      <section className="section" id="api-config">
         <h2>config -- Configuration</h2>
         <p>Import: <code>github.com/asymmetric-effort/datascience/lib/pgm/config</code></p>
 
@@ -768,7 +768,7 @@ for _, assertion := range indeps.Assertions() {
       {/* ============================================================ */}
       {/* UTILS */}
       {/* ============================================================ */}
-      <section class="section" id="api-utils">
+      <section className="section" id="api-utils">
         <h2>utils -- Shared Utilities</h2>
         <p>Import: <code>github.com/asymmetric-effort/datascience/lib/pgm/utils</code></p>
         <p>
@@ -781,7 +781,7 @@ for _, assertion := range indeps.Assertions() {
       {/* ============================================================ */}
       {/* NUMGO */}
       {/* ============================================================ */}
-      <section class="section" id="api-numgo">
+      <section className="section" id="api-numgo">
         <h2>numgo -- N-Dimensional Arrays and BLAS (numpy equivalent)</h2>
         <p>Import: <code>github.com/asymmetric-effort/datascience/lib/numgo</code></p>
 
@@ -843,7 +843,7 @@ norm := v.Norm()   // sqrt(14)`}</code></pre>
       {/* ============================================================ */}
       {/* SCIGO */}
       {/* ============================================================ */}
-      <section class="section" id="api-scigo">
+      <section className="section" id="api-scigo">
         <h2>scigo -- Statistical Computing (scipy equivalent)</h2>
         <p>Import: <code>github.com/asymmetric-effort/datascience/lib/scigo</code></p>
 
@@ -875,7 +875,7 @@ pValue := 1.0 - chi2.CDF(11.07)  // ~0.05`}</code></pre>
       {/* ============================================================ */}
       {/* GRAPHGO */}
       {/* ============================================================ */}
-      <section class="section" id="api-graphgo">
+      <section className="section" id="api-graphgo">
         <h2>graphgo -- Graph Algorithms (networkx equivalent)</h2>
         <p>Import: <code>github.com/asymmetric-effort/datascience/lib/graphgo</code></p>
 
@@ -907,7 +907,7 @@ fmt.Println("Has cycle:", g.HasCycle())           // false`}</code></pre>
       {/* ============================================================ */}
       {/* TABGO */}
       {/* ============================================================ */}
-      <section class="section" id="api-tabgo">
+      <section className="section" id="api-tabgo">
         <h2>tabgo -- Tabular Data (pandas equivalent)</h2>
         <p>Import: <code>github.com/asymmetric-effort/datascience/lib/tabgo</code></p>
 
@@ -937,7 +937,7 @@ tabgo.WriteCSV(df, "output.csv")`}</code></pre>
       {/* ============================================================ */}
       {/* GPU */}
       {/* ============================================================ */}
-      <section class="section" id="api-gpu">
+      <section className="section" id="api-gpu">
         <h2>gpu -- GPU Compute Backend</h2>
         <p>Import: <code>github.com/asymmetric-effort/datascience/lib/gpu</code></p>
         <p>
@@ -950,7 +950,7 @@ tabgo.WriteCSV(df, "output.csv")`}</code></pre>
       {/* ============================================================ */}
       {/* TENSORFLOW */}
       {/* ============================================================ */}
-      <section class="section" id="api-tensorflow">
+      <section className="section" id="api-tensorflow">
         <h2>tensorflow -- Deep Learning</h2>
         <p>Import: <code>github.com/asymmetric-effort/datascience/lib/tensorflow</code></p>
         <p>
@@ -963,7 +963,7 @@ tabgo.WriteCSV(df, "output.csv")`}</code></pre>
       {/* ============================================================ */}
       {/* EXAMPLE MODELS */}
       {/* ============================================================ */}
-      <section class="section" id="api-example-models">
+      <section className="section" id="api-example-models">
         <h2>example_models -- Built-in Models</h2>
         <p>Import: <code>github.com/asymmetric-effort/datascience/example_models</code></p>
 

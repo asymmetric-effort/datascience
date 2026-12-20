@@ -7,29 +7,29 @@ export function Nav() {
   const closeMenu = () => setMenuOpen(false);
 
   return (
-    <nav class="nav">
-      <div class="nav-inner">
-        <Link to="/" class="nav-brand" onClick={closeMenu}>
+    <nav className="nav">
+      <div className="nav-inner">
+        <Link to="/" className="nav-brand" onClick={closeMenu}>
           <img src="/docs/img/logo.png" alt="datascience.asymmetric-effort.com logo" width="28" height="28" />
-          <span class="nav-brand-text">
+          <span className="nav-brand-text">
             <span style={{ color: 'var(--primary)' }}>Data</span>
             <span style={{ color: 'var(--text)' }}>Science</span>
           </span>
         </Link>
         <button
-          class="nav-toggle"
+          className="nav-toggle"
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label="Toggle navigation menu"
           aria-expanded={menuOpen ? "true" : "false"}
         >
           {menuOpen ? "\u2715" : "\u2630"}
         </button>
-        <div class={menuOpen ? "nav-links nav-links-open" : "nav-links"}>
-          <Link to="/" class={pathname === "/" ? "active" : ""} onClick={closeMenu}>Home</Link>
-          <Link to="/docs" class={pathname === "/docs" ? "active" : ""} onClick={closeMenu}>Docs</Link>
-          <Link to="/tutorials" class={pathname === "/tutorials" ? "active" : ""} onClick={closeMenu}>Tutorials</Link>
-          <Link to="/api" class={pathname === "/api" ? "active" : ""} onClick={closeMenu}>API</Link>
-          <Link to="/libraries" class={pathname === "/libraries" ? "active" : ""} onClick={closeMenu}>Libraries</Link>
+        <div className={menuOpen ? "nav-links nav-links-open" : "nav-links"}>
+          <Link to="/" className={pathname === "/" ? "active" : ""} onClick={closeMenu}>Home</Link>
+          <Link to="/docs" className={pathname === "/docs" ? "active" : ""} onClick={closeMenu}>Docs</Link>
+          <Link to="/tutorials" className={pathname === "/tutorials" ? "active" : ""} onClick={closeMenu}>Tutorials</Link>
+          <Link to="/api" className={pathname === "/api" ? "active" : ""} onClick={closeMenu}>API</Link>
+          <Link to="/libraries" className={pathname === "/libraries" ? "active" : ""} onClick={closeMenu}>Libraries</Link>
         </div>
       </div>
     </nav>
