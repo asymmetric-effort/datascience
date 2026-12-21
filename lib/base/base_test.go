@@ -23,7 +23,7 @@ func (m *mockTransformer) Transform(X *numgo.NDArray) (*numgo.NDArray, error) {
 var _ Transformer = (*mockTransformer)(nil)
 
 type mockFitTransformer struct {
-	fitted     bool
+	fitted       bool
 	featureNames []string
 }
 
