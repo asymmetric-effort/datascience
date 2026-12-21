@@ -709,6 +709,52 @@ func TestParseFloatInvalid(t *testing.T) {
 	}
 }
 
+// --- use_encoded_value tests ---
+
+func TestLabelEncoderUseEncodedValue(t *testing.T) {
+	e := NewLabelEncoder().WithUnseenAction(UnseenUseEncodedValue).WithEncodedValue(99)
+	_ = e.FitStrings([]string{"cat", "dog"})
+	codes, err := e.TransformStrings([]string{"bird", "cat"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if codes[0] != 99 {
+		t.Errorf("expected 99 for unseen, got %d", codes[0])
+	}
+	if codes[1] != 0 {
+		t.Errorf("expected 0 for cat, got %d", codes[1])
+	}
+}
+
+func TestOrdinalEncoderUseEncodedValue(t *testing.T) {
+	e := NewOrdinalEncoder().WithUnseenAction(UnseenUseEncodedValue).WithEncodedValue(-999)
+	_ = e.FitStringColumns([][]string{{"red", "blue"}})
+	Xt, err := e.TransformStringColumns([][]string{{"yellow", "red"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	data := Xt.Data()
+	assertNear(t, data[0], -999.0, "unseen → encoded_value")
+	assertNear(t, data[1], 1.0, "red → 1")
+}
+
+func TestLabelEncoderUseEncodedValueSerialization(t *testing.T) {
+	e := NewLabelEncoder().WithUnseenAction(UnseenUseEncodedValue).WithEncodedValue(42)
+	_ = e.FitStrings([]string{"a", "b"})
+
+	data, _ := e.MarshalJSON()
+	e2 := &LabelEncoder{}
+	_ = e2.UnmarshalJSON(data)
+
+	codes, err := e2.TransformStrings([]string{"unknown"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if codes[0] != 42 {
+		t.Errorf("expected 42 after deserialization, got %d", codes[0])
+	}
+}
+
 func nanVal() float64 { return math.NaN() }
 func posInf() float64 { return math.Inf(1) }
 func negInf() float64 { return math.Inf(-1) }

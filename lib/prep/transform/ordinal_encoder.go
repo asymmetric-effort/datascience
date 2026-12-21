@@ -16,6 +16,7 @@ type OrdinalEncoder struct {
 	catToIndex   []map[string]int // per-column category→index maps
 	nFeatures    int
 	unseenAction UnseenAction
+	encodedValue float64
 	fitted       bool
 }
 
@@ -27,6 +28,13 @@ func NewOrdinalEncoder() *OrdinalEncoder {
 // WithUnseenAction sets the behavior for unseen categories during Transform.
 func (e *OrdinalEncoder) WithUnseenAction(action UnseenAction) *OrdinalEncoder {
 	e.unseenAction = action
+	return e
+}
+
+// WithEncodedValue sets the value used for unseen categories when
+// UnseenUseEncodedValue action is set.
+func (e *OrdinalEncoder) WithEncodedValue(v float64) *OrdinalEncoder {
+	e.encodedValue = v
 	return e
 }
 
@@ -97,6 +105,8 @@ func (e *OrdinalEncoder) TransformStringColumns(columns [][]string) (*numgo.NDAr
 						itoa(j) + ": " + columns[j][i])
 				case UnseenIgnore:
 					out[i*e.nFeatures+j] = -1
+				case UnseenUseEncodedValue:
+					out[i*e.nFeatures+j] = e.encodedValue
 				}
 			} else {
 				out[i*e.nFeatures+j] = float64(idx)
