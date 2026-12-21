@@ -182,6 +182,54 @@ def generate():
         }
     })
 
+    # =========================================================================
+    # OneHotEncoder
+    # =========================================================================
+
+    from sklearn.preprocessing import OneHotEncoder as SklearnOHE
+
+    ohe_X = np.array([[0], [1], [2], [1], [0]])
+    ohe = SklearnOHE(sparse_output=False)
+    ohe_Xt = ohe.fit_transform(ohe_X)
+
+    test_cases.append({
+        "name": "onehot_encoder_fit_transform",
+        "category": "onehot_encoder",
+        "input": {"X": _a(ohe_X)},
+        "expected": {
+            "transformed": _a(ohe_Xt),
+            "categories": [_a(c) for c in ohe.categories_],
+        }
+    })
+
+    # OneHotEncoder drop='first'
+    ohe_drop = SklearnOHE(sparse_output=False, drop='first')
+    ohe_drop_Xt = ohe_drop.fit_transform(ohe_X)
+
+    test_cases.append({
+        "name": "onehot_encoder_drop_first",
+        "category": "onehot_encoder",
+        "input": {"X": _a(ohe_X), "drop": "first"},
+        "expected": {
+            "transformed": _a(ohe_drop_Xt),
+        }
+    })
+
+    # OneHotEncoder multi-column
+    ohe_multi_X = np.array([[0, 0], [1, 1], [2, 0], [1, 1]])
+    ohe_multi = SklearnOHE(sparse_output=False)
+    ohe_multi_Xt = ohe_multi.fit_transform(ohe_multi_X)
+
+    test_cases.append({
+        "name": "onehot_encoder_multi_column",
+        "category": "onehot_encoder",
+        "input": {"X": _a(ohe_multi_X)},
+        "expected": {
+            "transformed": _a(ohe_multi_Xt),
+            "n_output_cols": ohe_multi_Xt.shape[1],
+        }
+    })
+
     return test_cases
 
 
