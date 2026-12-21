@@ -310,3 +310,67 @@ func TestCrossValLabelEncoder(t *testing.T) {
 		}
 	}
 }
+
+// ==================== OneHotEncoder Cross-Validation ====================
+
+func TestCrossValOneHotEncoder(t *testing.T) {
+	cases := loadFixtures(t)
+	for _, tc := range cases {
+		if tc.Name != "onehot_encoder_fit_transform" {
+			continue
+		}
+		xData, nRows, nCols := toFloat64Matrix(tc.Input["X"])
+		X := numgo.NewNDArray([]int{nRows, nCols}, xData)
+
+		e := NewOneHotEncoder()
+		Xt, err := e.FitTransform(X)
+		if err != nil {
+			t.Fatal(err)
+		}
+		expectedData, _, _ := toFloat64Matrix(tc.Expected["transformed"])
+		assertMatrixNear(t, Xt.Data(), expectedData, "OneHotEncoder transform")
+	}
+}
+
+func TestCrossValOneHotDropFirst(t *testing.T) {
+	cases := loadFixtures(t)
+	for _, tc := range cases {
+		if tc.Name != "onehot_encoder_drop_first" {
+			continue
+		}
+		xData, nRows, nCols := toFloat64Matrix(tc.Input["X"])
+		X := numgo.NewNDArray([]int{nRows, nCols}, xData)
+
+		e := NewOneHotEncoder().WithDrop(DropFirst)
+		Xt, err := e.FitTransform(X)
+		if err != nil {
+			t.Fatal(err)
+		}
+		expectedData, _, _ := toFloat64Matrix(tc.Expected["transformed"])
+		assertMatrixNear(t, Xt.Data(), expectedData, "OneHotEncoder drop_first")
+	}
+}
+
+func TestCrossValOneHotMultiColumn(t *testing.T) {
+	cases := loadFixtures(t)
+	for _, tc := range cases {
+		if tc.Name != "onehot_encoder_multi_column" {
+			continue
+		}
+		xData, nRows, nCols := toFloat64Matrix(tc.Input["X"])
+		X := numgo.NewNDArray([]int{nRows, nCols}, xData)
+
+		e := NewOneHotEncoder()
+		Xt, err := e.FitTransform(X)
+		if err != nil {
+			t.Fatal(err)
+		}
+		expectedData, _, _ := toFloat64Matrix(tc.Expected["transformed"])
+		assertMatrixNear(t, Xt.Data(), expectedData, "OneHotEncoder multi-column")
+
+		expectedNCols := int(tc.Expected["n_output_cols"].(float64))
+		if Xt.Shape()[1] != expectedNCols {
+			t.Errorf("expected %d output cols, got %d", expectedNCols, Xt.Shape()[1])
+		}
+	}
+}

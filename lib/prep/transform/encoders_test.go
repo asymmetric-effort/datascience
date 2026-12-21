@@ -738,6 +738,62 @@ func TestOrdinalEncoderUseEncodedValue(t *testing.T) {
 	assertNear(t, data[1], 1.0, "red → 1")
 }
 
+func TestLabelEncoderUseEncodedValueNDArray(t *testing.T) {
+	// Test use_encoded_value via the NDArray Transform path
+	X := numgo.NewNDArray([]int{3}, []float64{1, 2, 3})
+	e := NewLabelEncoder().WithUnseenAction(UnseenUseEncodedValue).WithEncodedValue(99)
+	_ = e.Fit(X)
+	Xnew := numgo.NewNDArray([]int{2}, []float64{1, 999}) // 999 is unseen
+	Xt, err := e.Transform(Xnew)
+	if err != nil {
+		t.Fatal(err)
+	}
+	data := Xt.Data()
+	assertNear(t, data[1], 99.0, "unseen via NDArray → encoded value")
+}
+
+func TestLabelEncoderUnseenErrorNDArray(t *testing.T) {
+	X := numgo.NewNDArray([]int{3}, []float64{1, 2, 3})
+	e := NewLabelEncoder() // default: UnseenError
+	_ = e.Fit(X)
+	Xbad := numgo.NewNDArray([]int{1}, []float64{999})
+	_, err := e.Transform(Xbad)
+	if err == nil {
+		t.Fatal("expected error for unseen via NDArray Transform")
+	}
+}
+
+func TestLabelEncoderInverseInvalidCodeNDArray(t *testing.T) {
+	X := numgo.NewNDArray([]int{3}, []float64{10, 20, 30})
+	e := NewLabelEncoder()
+	_ = e.Fit(X)
+	Xbad := numgo.NewNDArray([]int{1}, []float64{99}) // invalid code
+	_, err := e.InverseTransform(Xbad)
+	if err == nil {
+		t.Fatal("expected error for invalid code via NDArray")
+	}
+}
+
+func TestOrdinalEncoderInverseNegativeCode(t *testing.T) {
+	e := NewOrdinalEncoder()
+	_ = e.FitStringColumns([][]string{{"a", "b", "c"}})
+	X := numgo.NewNDArray([]int{1, 1}, []float64{-1})
+	_, err := e.InverseTransformStringColumns(X)
+	if err == nil {
+		t.Fatal("expected error for negative code via StringColumns")
+	}
+}
+
+func TestOrdinalEncoderInverseNDArrayError(t *testing.T) {
+	e := NewOrdinalEncoder()
+	_ = e.FitStringColumns([][]string{{"a", "b", "c"}})
+	X := numgo.NewNDArray([]int{1, 1}, []float64{-1})
+	_, err := e.InverseTransform(X) // through the NDArray path
+	if err == nil {
+		t.Fatal("expected error for negative code via NDArray InverseTransform")
+	}
+}
+
 func TestLabelEncoderUseEncodedValueSerialization(t *testing.T) {
 	e := NewLabelEncoder().WithUnseenAction(UnseenUseEncodedValue).WithEncodedValue(42)
 	_ = e.FitStrings([]string{"a", "b"})
