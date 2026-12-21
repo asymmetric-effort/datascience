@@ -16,6 +16,8 @@ const (
 	UnseenError UnseenAction = iota
 	// UnseenIgnore maps unseen categories to -1.
 	UnseenIgnore
+	// UnseenUseEncodedValue maps unseen categories to a user-specified encoded value.
+	UnseenUseEncodedValue
 )
 
 // LabelEncoder encodes string labels as contiguous integers (0 to n_classes-1).
@@ -31,6 +33,7 @@ type LabelEncoder struct {
 	classes      []string
 	classToIndex map[string]int
 	unseenAction UnseenAction
+	encodedValue int
 	fitted       bool
 }
 
@@ -42,6 +45,13 @@ func NewLabelEncoder() *LabelEncoder {
 // WithUnseenAction sets the behavior for unseen categories during Transform.
 func (e *LabelEncoder) WithUnseenAction(action UnseenAction) *LabelEncoder {
 	e.unseenAction = action
+	return e
+}
+
+// WithEncodedValue sets the value used for unseen categories when
+// UnseenUseEncodedValue action is set.
+func (e *LabelEncoder) WithEncodedValue(v int) *LabelEncoder {
+	e.encodedValue = v
 	return e
 }
 
@@ -87,6 +97,8 @@ func (e *LabelEncoder) TransformStrings(labels []string) ([]int, error) {
 				return nil, base.ErrInvalidInput("unseen label: " + l)
 			case UnseenIgnore:
 				result[i] = -1
+			case UnseenUseEncodedValue:
+				result[i] = e.encodedValue
 			}
 		} else {
 			result[i] = idx
@@ -210,6 +222,7 @@ func (e *LabelEncoder) FeatureNamesOut() ([]string, error) {
 type labelEncoderJSON struct {
 	Classes      []string     `json:"classes"`
 	UnseenAction UnseenAction `json:"unseen_action"`
+	EncodedValue int          `json:"encoded_value"`
 	Fitted       bool         `json:"fitted"`
 }
 
@@ -218,6 +231,7 @@ func (e *LabelEncoder) MarshalJSON() ([]byte, error) {
 	return json.Marshal(labelEncoderJSON{
 		Classes:      e.classes,
 		UnseenAction: e.unseenAction,
+		EncodedValue: e.encodedValue,
 		Fitted:       e.fitted,
 	})
 }
@@ -230,6 +244,7 @@ func (e *LabelEncoder) UnmarshalJSON(data []byte) error {
 	}
 	e.classes = v.Classes
 	e.unseenAction = v.UnseenAction
+	e.encodedValue = v.EncodedValue
 	e.fitted = v.Fitted
 	e.classToIndex = make(map[string]int, len(e.classes))
 	for i, c := range e.classes {
