@@ -7,6 +7,7 @@ import (
 
 	"github.com/asymmetric-effort/datascience/lib/base"
 	"github.com/asymmetric-effort/datascience/lib/numgo"
+	"github.com/asymmetric-effort/datascience/lib/scigo"
 )
 
 // RobustScaler scales features using statistics that are robust to outliers.
@@ -69,9 +70,14 @@ func (s *RobustScaler) Fit(X *numgo.NDArray, y ...*numgo.NDArray) error {
 		}
 		sort.Float64s(col)
 		s.median[j] = percentile(col, 50.0)
-		qLow := percentile(col, s.qLow)
-		qHigh := percentile(col, s.qHigh)
-		s.iqr[j] = qHigh - qLow
+		if s.qLow == 25.0 && s.qHigh == 75.0 {
+			// Use scigo.IQR for the default quantile range
+			s.iqr[j] = scigo.IQR(col)
+		} else {
+			qLow := percentile(col, s.qLow)
+			qHigh := percentile(col, s.qHigh)
+			s.iqr[j] = qHigh - qLow
+		}
 		if s.iqr[j] == 0 {
 			s.iqr[j] = 1.0
 		}
