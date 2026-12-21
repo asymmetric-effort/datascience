@@ -741,6 +741,149 @@
         ],
         "n_output_cols": 5
       }
+    },
+    {
+      "name": "simple_imputer_mean",
+      "category": "simple_imputer",
+      "input": {
+        "X": [
+          [
+            1.0,
+            10.0
+          ],
+          [
+            null,
+            20.0
+          ],
+          [
+            3.0,
+            null
+          ],
+          [
+            4.0,
+            40.0
+          ]
+        ]
+      },
+      "expected": {
+        "transformed": [
+          [
+            1.0,
+            10.0
+          ],
+          [
+            2.6666666666666665,
+            20.0
+          ],
+          [
+            3.0,
+            23.333333333333332
+          ],
+          [
+            4.0,
+            40.0
+          ]
+        ],
+        "statistics": [
+          2.6666666666666665,
+          23.333333333333332
+        ]
+      }
+    },
+    {
+      "name": "simple_imputer_median",
+      "category": "simple_imputer",
+      "input": {
+        "X": [
+          [
+            1.0,
+            10.0
+          ],
+          [
+            null,
+            20.0
+          ],
+          [
+            3.0,
+            null
+          ],
+          [
+            4.0,
+            40.0
+          ]
+        ],
+        "strategy": "median"
+      },
+      "expected": {
+        "transformed": [
+          [
+            1.0,
+            10.0
+          ],
+          [
+            3.0,
+            20.0
+          ],
+          [
+            3.0,
+            20.0
+          ],
+          [
+            4.0,
+            40.0
+          ]
+        ],
+        "statistics": [
+          3.0,
+          20.0
+        ]
+      }
+    },
+    {
+      "name": "simple_imputer_constant",
+      "category": "simple_imputer",
+      "input": {
+        "X": [
+          [
+            1.0,
+            10.0
+          ],
+          [
+            null,
+            20.0
+          ],
+          [
+            3.0,
+            null
+          ],
+          [
+            4.0,
+            40.0
+          ]
+        ],
+        "strategy": "constant",
+        "fill_value": -1.0
+      },
+      "expected": {
+        "transformed": [
+          [
+            1.0,
+            10.0
+          ],
+          [
+            -1.0,
+            20.0
+          ],
+          [
+            3.0,
+            -1.0
+          ],
+          [
+            4.0,
+            40.0
+          ]
+        ]
+      }
     }
   ]
 }
