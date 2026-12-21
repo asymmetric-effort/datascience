@@ -10,12 +10,26 @@ import json
 
 
 def _a(x):
-    """Convert ndarray to nested list for JSON serialization."""
+    """Convert ndarray to nested list for JSON serialization.
+    NaN values are replaced with None (JSON null)."""
     if isinstance(x, np.ndarray):
-        return x.tolist()
+        result = x.tolist()
+        return _replace_nan(result)
     if isinstance(x, (np.floating, np.integer)):
-        return float(x)
+        v = float(x)
+        return None if np.isnan(v) else v
+    if isinstance(x, float) and np.isnan(x):
+        return None
     return x
+
+
+def _replace_nan(obj):
+    """Recursively replace NaN with None in nested lists."""
+    if isinstance(obj, list):
+        return [_replace_nan(item) for item in obj]
+    if isinstance(obj, float) and np.isnan(obj):
+        return None
+    return obj
 
 
 def generate():
@@ -227,6 +241,60 @@ def generate():
         "expected": {
             "transformed": _a(ohe_multi_Xt),
             "n_output_cols": ohe_multi_Xt.shape[1],
+        }
+    })
+
+    # =========================================================================
+    # SimpleImputer
+    # =========================================================================
+
+    from sklearn.impute import SimpleImputer as SklearnImputer
+
+    imp_X = np.array([
+        [1.0, 10.0],
+        [np.nan, 20.0],
+        [3.0, np.nan],
+        [4.0, 40.0],
+    ])
+
+    # Mean strategy
+    imp_mean = SklearnImputer(strategy='mean')
+    imp_mean_Xt = imp_mean.fit_transform(imp_X)
+
+    test_cases.append({
+        "name": "simple_imputer_mean",
+        "category": "simple_imputer",
+        "input": {"X": _a(imp_X)},
+        "expected": {
+            "transformed": _a(imp_mean_Xt),
+            "statistics": _a(imp_mean.statistics_),
+        }
+    })
+
+    # Median strategy
+    imp_median = SklearnImputer(strategy='median')
+    imp_median_Xt = imp_median.fit_transform(imp_X)
+
+    test_cases.append({
+        "name": "simple_imputer_median",
+        "category": "simple_imputer",
+        "input": {"X": _a(imp_X), "strategy": "median"},
+        "expected": {
+            "transformed": _a(imp_median_Xt),
+            "statistics": _a(imp_median.statistics_),
+        }
+    })
+
+    # Constant strategy
+    imp_const = SklearnImputer(strategy='constant', fill_value=-1.0)
+    imp_const_Xt = imp_const.fit_transform(imp_X)
+
+    test_cases.append({
+        "name": "simple_imputer_constant",
+        "category": "simple_imputer",
+        "input": {"X": _a(imp_X), "strategy": "constant", "fill_value": -1.0},
+        "expected": {
+            "transformed": _a(imp_const_Xt),
         }
     })
 

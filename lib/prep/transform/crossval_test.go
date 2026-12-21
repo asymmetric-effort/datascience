@@ -65,7 +65,11 @@ func toFloat64Matrix(v any) ([]float64, int, int) {
 	for i, row := range rows {
 		cols := row.([]any)
 		for j, v := range cols {
-			data[i*nCols+j] = v.(float64)
+			if v == nil {
+				data[i*nCols+j] = math.NaN()
+			} else {
+				data[i*nCols+j] = v.(float64)
+			}
 		}
 	}
 	return data, nRows, nCols
