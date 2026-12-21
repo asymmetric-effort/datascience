@@ -231,6 +231,22 @@ func TestFitTransformDFNil(t *testing.T) {
 	}
 }
 
+// --- FitTransformDF with FitTransform returning error ---
+
+func TestFitTransformDFFitTransformReturnsError(t *testing.T) {
+	// LabelEncoder requires 1D. A 2-column DataFrame converts to 2D NDArray.
+	// LabelEncoder.FitTransform will reject the 2D input.
+	df := tabgo.NewDataFrame(map[string]*tabgo.Series{
+		"a": tabgo.NewSeries("a", []any{1.0, 2.0}),
+		"b": tabgo.NewSeries("b", []any{3.0, 4.0}),
+	})
+	le := NewLabelEncoder()
+	_, _, err := FitTransformDF(le, df)
+	if err == nil {
+		t.Fatal("expected error from FitTransform rejecting 2D input")
+	}
+}
+
 // --- DataFrame input not mutated ---
 
 func TestDataFrameInputNotMutated(t *testing.T) {
