@@ -520,6 +520,21 @@ func TestMinMax1DInput(t *testing.T) {
 	}
 }
 
+func TestMinMaxMinNotInFirstRow(t *testing.T) {
+	// Data where the minimum appears in a later row, not the first
+	X := numgo.NewNDArray([]int{3, 1}, []float64{10, 5, 20})
+	s := NewMinMaxScaler()
+	Xt, err := s.FitTransform(X)
+	if err != nil {
+		t.Fatal(err)
+	}
+	data := Xt.Data()
+	// min=5 (row 1), max=20 (row 2). Row 0 (10): (10-5)/(20-5) = 5/15 = 0.333...
+	assertNear(t, data[0], 1.0/3.0, "row 0 should be 1/3")
+	assertNear(t, data[1], 0.0, "row 1 (min) should be 0")
+	assertNear(t, data[2], 1.0, "row 2 (max) should be 1")
+}
+
 func TestMinMaxSingleRow(t *testing.T) {
 	X := numgo.NewNDArray([]int{1, 2}, []float64{5, 10})
 	s := NewMinMaxScaler()
