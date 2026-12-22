@@ -3,6 +3,7 @@
 package validate
 
 import (
+	"encoding/json"
 	"fmt"
 	"math"
 
@@ -25,9 +26,9 @@ func (e *ValidationError) Error() string {
 
 // ColumnSchema describes expected properties of a single column.
 type ColumnSchema struct {
-	Name     string
-	Dtype    string // "float64", "int", "string", "bool", or "" for any
-	Nullable bool   // if false, NaN/nil values are a violation
+	Name     string `json:"name"`
+	Dtype    string `json:"dtype"`    // "float64", "int", "string", "bool", or "" for any
+	Nullable bool   `json:"nullable"` // if false, NaN/nil values are a violation
 }
 
 // SchemaValidator checks that a DataFrame matches an expected schema.
@@ -129,9 +130,9 @@ func isNullValue(v any) bool {
 
 // RangeSpec defines the valid range for a column.
 type RangeSpec struct {
-	Column string
-	Min    float64 // inclusive minimum
-	Max    float64 // inclusive maximum
+	Column string  `json:"column"`
+	Min    float64 `json:"min"` // inclusive minimum
+	Max    float64 `json:"max"` // inclusive maximum
 }
 
 // RangeChecker validates that column values fall within specified bounds.
@@ -193,9 +194,9 @@ func (r *RangeChecker) Validate(df *tabgo.DataFrame) []ValidationError {
 
 // CardinalitySpec defines the expected cardinality for a column.
 type CardinalitySpec struct {
-	Column          string
-	MaxCategories   int
-	KnownCategories []string // if set, new categories trigger a warning
+	Column          string   `json:"column"`
+	MaxCategories   int      `json:"max_categories"`
+	KnownCategories []string `json:"known_categories"` // if set, new categories trigger a warning
 }
 
 // CardinalityGuard checks that categorical columns don't exceed expected cardinality.
@@ -261,4 +262,63 @@ func (g *CardinalityGuard) Validate(df *tabgo.DataFrame) []ValidationError {
 	}
 
 	return errs
+}
+
+// --- JSON Serialization ---
+
+// MarshalJSON serializes the SchemaValidator.
+func (s *SchemaValidator) MarshalJSON() ([]byte, error) {
+	return json.Marshal(struct {
+		Columns []ColumnSchema `json:"columns"`
+	}{Columns: s.Columns})
+}
+
+// UnmarshalJSON restores a SchemaValidator from JSON.
+func (s *SchemaValidator) UnmarshalJSON(data []byte) error {
+	var v struct {
+		Columns []ColumnSchema `json:"columns"`
+	}
+	if err := json.Unmarshal(data, &v); err != nil {
+		return err
+	}
+	s.Columns = v.Columns
+	return nil
+}
+
+// MarshalJSON serializes the RangeChecker.
+func (r *RangeChecker) MarshalJSON() ([]byte, error) {
+	return json.Marshal(struct {
+		Ranges []RangeSpec `json:"ranges"`
+	}{Ranges: r.Ranges})
+}
+
+// UnmarshalJSON restores a RangeChecker from JSON.
+func (r *RangeChecker) UnmarshalJSON(data []byte) error {
+	var v struct {
+		Ranges []RangeSpec `json:"ranges"`
+	}
+	if err := json.Unmarshal(data, &v); err != nil {
+		return err
+	}
+	r.Ranges = v.Ranges
+	return nil
+}
+
+// MarshalJSON serializes the CardinalityGuard.
+func (g *CardinalityGuard) MarshalJSON() ([]byte, error) {
+	return json.Marshal(struct {
+		Specs []CardinalitySpec `json:"specs"`
+	}{Specs: g.Specs})
+}
+
+// UnmarshalJSON restores a CardinalityGuard from JSON.
+func (g *CardinalityGuard) UnmarshalJSON(data []byte) error {
+	var v struct {
+		Specs []CardinalitySpec `json:"specs"`
+	}
+	if err := json.Unmarshal(data, &v); err != nil {
+		return err
+	}
+	g.Specs = v.Specs
+	return nil
 }
