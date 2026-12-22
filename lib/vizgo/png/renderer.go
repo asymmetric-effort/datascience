@@ -15,10 +15,18 @@ import (
 	"github.com/asymmetric-effort/datascience/lib/vizgo/canvas"
 )
 
+// DPI presets
+const (
+	ScreenDPI = 1 // 72/96 dpi equivalent
+	RetinaDPI = 2 // 144/192 dpi
+	PrintDPI  = 4 // 288/384 dpi
+)
+
 // Renderer implements canvas.Canvas and produces PNG raster output.
 type Renderer struct {
 	img         *image.RGBA
-	w, h        int
+	w, h        int // logical dimensions
+	dpi         int // DPI scale factor (1=screen, 2=retina, 4=print)
 	stroke      color.Color
 	fill        color.Color
 	strokeWidth float64
@@ -28,7 +36,7 @@ type Renderer struct {
 	dash        []float64
 }
 
-// New creates a new PNG Renderer with the given dimensions.
+// New creates a new PNG Renderer with the given logical dimensions.
 func New(width, height int) *Renderer {
 	if width <= 0 {
 		width = 1200
@@ -40,6 +48,7 @@ func New(width, height int) *Renderer {
 		img:         image.NewRGBA(image.Rect(0, 0, width, height)),
 		w:           width,
 		h:           height,
+		dpi:         1,
 		stroke:      color.Black,
 		fill:        nil,
 		strokeWidth: 1,
@@ -49,6 +58,23 @@ func New(width, height int) *Renderer {
 	}
 	return r
 }
+
+// WithDPI sets the DPI scale factor. The image is re-allocated at logical × dpi.
+// DPI <= 0 defaults to 1. DPI > 4 is allowed but uses more memory.
+func (r *Renderer) WithDPI(dpi int) *Renderer {
+	if dpi <= 0 {
+		dpi = 1
+	}
+	r.dpi = dpi
+	r.img = image.NewRGBA(image.Rect(0, 0, r.w*dpi, r.h*dpi))
+	return r
+}
+
+// DPI returns the current DPI scale factor.
+func (r *Renderer) DPI() int { return r.dpi }
+
+// s scales a logical coordinate to physical pixels.
+func (r *Renderer) s(v float64) float64 { return v * float64(r.dpi) }
 
 // Width returns the canvas width.
 func (r *Renderer) Width() float64 { return float64(r.w) }
@@ -133,9 +159,10 @@ func blendOver(dst, src color.RGBA) color.RGBA {
 	return color.RGBA{R: uint8(outR), G: uint8(outG), B: uint8(outB), A: uint8(outA)}
 }
 
-// setPixelBlend sets a pixel with alpha blending.
+// setPixelBlend sets a pixel with alpha blending. Coordinates are physical pixels.
 func (r *Renderer) setPixelBlend(x, y int, c color.Color) {
-	if x < 0 || y < 0 || x >= r.w || y >= r.h {
+	pw, ph := r.w*r.dpi, r.h*r.dpi
+	if x < 0 || y < 0 || x >= pw || y >= ph {
 		return
 	}
 	src := toRGBA(c)
@@ -143,9 +170,10 @@ func (r *Renderer) setPixelBlend(x, y int, c color.Color) {
 	r.img.SetRGBA(x, y, blendOver(dst, src))
 }
 
-// setPixelAA sets a pixel with alpha-adjusted color (for anti-aliasing).
+// setPixelAA sets a pixel with alpha-adjusted color. Coordinates are physical pixels.
 func (r *Renderer) setPixelAA(x, y int, c color.Color, alpha float64) {
-	if x < 0 || y < 0 || x >= r.w || y >= r.h || alpha <= 0 {
+	pw, ph := r.w*r.dpi, r.h*r.dpi
+	if x < 0 || y < 0 || x >= pw || y >= ph || alpha <= 0 {
 		return
 	}
 	if alpha > 1 {
@@ -175,11 +203,14 @@ func (r *Renderer) Line(x1, y1, x2, y2 float64) {
 	if !validCoord(x1, y1, x2, y2) {
 		return
 	}
-	c := r.stroke
-	if c == nil {
+	if r.stroke == nil {
 		return
 	}
+	r.linePhysical(r.s(x1), r.s(y1), r.s(x2), r.s(y2), r.stroke, r.strokeWidth*float64(r.dpi))
+}
 
+// linePhysical draws in physical pixel coordinates. Used internally.
+func (r *Renderer) linePhysical(x1, y1, x2, y2 float64, c color.Color, width float64) {
 	// Wu's anti-aliased line algorithm
 	steep := math.Abs(y2-y1) > math.Abs(x2-x1)
 	if steep {
@@ -240,21 +271,18 @@ func (r *Renderer) Line(x1, y1, x2, y2 float64) {
 		intery += gradient
 	}
 
-	// For thick lines, draw additional parallel lines (non-recursive)
-	if r.strokeWidth > 1.5 {
-		hw := r.strokeWidth / 2
-		savedWidth := r.strokeWidth
-		r.strokeWidth = 1 // prevent recursion
+	// For thick lines, draw additional parallel lines
+	if width > 1.5 {
+		hw := width / 2
 		for off := 1.0; off <= hw; off++ {
 			if steep {
-				r.Line(y1-off, x1, y2-off, x2)
-				r.Line(y1+off, x1, y2+off, x2)
+				r.linePhysical(y1-off, x1, y2-off, x2, c, 1)
+				r.linePhysical(y1+off, x1, y2+off, x2, c, 1)
 			} else {
-				r.Line(x1, y1-off, x2, y2-off)
-				r.Line(x1, y1+off, x2, y2+off)
+				r.linePhysical(x1, y1-off, x2, y2-off, c, 1)
+				r.linePhysical(x1, y1+off, x2, y2+off, c, 1)
 			}
 		}
-		r.strokeWidth = savedWidth
 	}
 }
 
@@ -263,8 +291,8 @@ func (r *Renderer) Rect(x, y, w, h float64) {
 	if !validCoord(x, y, w, h) {
 		return
 	}
-	ix, iy := int(math.Round(x)), int(math.Round(y))
-	iw, ih := int(math.Round(w)), int(math.Round(h))
+	ix, iy := int(math.Round(r.s(x))), int(math.Round(r.s(y)))
+	iw, ih := int(math.Round(r.s(w))), int(math.Round(r.s(h)))
 
 	// Fill
 	if r.fill != nil {
@@ -277,7 +305,7 @@ func (r *Renderer) Rect(x, y, w, h float64) {
 
 	// Stroke
 	if r.stroke != nil && r.strokeWidth > 0 {
-		sw := int(math.Max(1, math.Round(r.strokeWidth)))
+		sw := int(math.Max(1, math.Round(r.strokeWidth*float64(r.dpi))))
 		for s := 0; s < sw; s++ {
 			// Top and bottom edges
 			for px := ix; px < ix+iw; px++ {
@@ -306,8 +334,8 @@ func (r *Renderer) Ellipse(cx, cy, rx, ry float64) {
 	if !validCoord(cx, cy, rx, ry) {
 		return
 	}
-	icx, icy := int(math.Round(cx)), int(math.Round(cy))
-	irx, iry := int(math.Round(rx)), int(math.Round(ry))
+	icx, icy := int(math.Round(r.s(cx))), int(math.Round(r.s(cy)))
+	irx, iry := int(math.Round(r.s(rx))), int(math.Round(r.s(ry)))
 
 	// Fill using scanline
 	if r.fill != nil {
@@ -324,13 +352,15 @@ func (r *Renderer) Ellipse(cx, cy, rx, ry float64) {
 		}
 	}
 
-	// Stroke outline using parametric sampling
+	// Stroke outline using parametric sampling (physical coords)
 	if r.stroke != nil && r.strokeWidth > 0 {
-		steps := int(math.Max(60, (rx+ry)*2))
+		prx, pry := r.s(rx), r.s(ry)
+		pcx, pcy := r.s(cx), r.s(cy)
+		steps := int(math.Max(60, (prx+pry)*2))
 		for i := 0; i < steps; i++ {
 			angle := float64(i) * 2 * math.Pi / float64(steps)
-			px := cx + rx*math.Cos(angle)
-			py := cy + ry*math.Sin(angle)
+			px := pcx + prx*math.Cos(angle)
+			py := pcy + pry*math.Sin(angle)
 			r.setPixelAA(int(math.Round(px)), int(math.Round(py)), r.stroke, 1)
 		}
 	}
@@ -346,14 +376,16 @@ func (r *Renderer) Text(x, y float64, text string, anchor canvas.TextAnchor) {
 		c = color.Black
 	}
 
-	scale := int(math.Max(1, math.Round(r.fontSize/float64(glyphHeight()))))
+	// Scale font size by DPI
+	physFontSize := r.fontSize * float64(r.dpi)
+	scale := int(math.Max(1, math.Round(physFontSize/float64(glyphHeight()))))
 	charW := glyphWidth() * scale
 	charH := glyphHeight() * scale
 	totalW := len([]rune(text)) * (charW + scale) // +scale for spacing
 
-	// Adjust for anchor
-	ix := int(math.Round(x))
-	iy := int(math.Round(y)) - charH // baseline adjustment
+	// Adjust for anchor (scale to physical pixels)
+	ix := int(math.Round(r.s(x)))
+	iy := int(math.Round(r.s(y))) - charH // baseline adjustment
 	switch anchor {
 	case canvas.AnchorMiddle:
 		ix -= totalW / 2
@@ -397,11 +429,17 @@ func (r *Renderer) Path(points []canvas.Point, closed bool) {
 	if len(points) < 2 {
 		return
 	}
+	if r.stroke == nil {
+		return
+	}
+	sw := r.strokeWidth * float64(r.dpi)
 	for i := 1; i < len(points); i++ {
-		r.Line(points[i-1].X, points[i-1].Y, points[i].X, points[i].Y)
+		r.linePhysical(r.s(points[i-1].X), r.s(points[i-1].Y),
+			r.s(points[i].X), r.s(points[i].Y), r.stroke, sw)
 	}
 	if closed && len(points) > 2 {
-		r.Line(points[len(points)-1].X, points[len(points)-1].Y, points[0].X, points[0].Y)
+		r.linePhysical(r.s(points[len(points)-1].X), r.s(points[len(points)-1].Y),
+			r.s(points[0].X), r.s(points[0].Y), r.stroke, sw)
 	}
 }
 
@@ -411,9 +449,15 @@ func (r *Renderer) Polygon(points []canvas.Point) {
 		return
 	}
 
-	// Find bounding box
-	minY, maxY := points[0].Y, points[0].Y
-	for _, p := range points[1:] {
+	// Scale points to physical pixels
+	scaled := make([]canvas.Point, len(points))
+	for i, p := range points {
+		scaled[i] = canvas.Point{X: r.s(p.X), Y: r.s(p.Y)}
+	}
+
+	// Find bounding box (physical)
+	minY, maxY := scaled[0].Y, scaled[0].Y
+	for _, p := range scaled[1:] {
 		if p.Y < minY {
 			minY = p.Y
 		}
@@ -427,17 +471,17 @@ func (r *Renderer) Polygon(points []canvas.Point) {
 		for y := int(math.Floor(minY)); y <= int(math.Ceil(maxY)); y++ {
 			fy := float64(y) + 0.5
 			var xIntersections []float64
-			n := len(points)
+			n := len(scaled)
 			for i := 0; i < n; i++ {
 				j := (i + 1) % n
-				y1, y2 := points[i].Y, points[j].Y
+				y1, y2 := scaled[i].Y, scaled[j].Y
 				if y1 == y2 {
 					continue
 				}
 				if fy < math.Min(y1, y2) || fy >= math.Max(y1, y2) {
 					continue
 				}
-				x := points[i].X + (fy-y1)*(points[j].X-points[i].X)/(y2-y1)
+				x := scaled[i].X + (fy-y1)*(scaled[j].X-scaled[i].X)/(y2-y1)
 				xIntersections = append(xIntersections, x)
 			}
 			// Sort intersections
@@ -459,11 +503,12 @@ func (r *Renderer) Polygon(points []canvas.Point) {
 		}
 	}
 
-	// Stroke outline
+	// Stroke outline (already in physical coords via scaled)
 	if r.stroke != nil && r.strokeWidth > 0 {
-		for i := 0; i < len(points); i++ {
-			j := (i + 1) % len(points)
-			r.Line(points[i].X, points[i].Y, points[j].X, points[j].Y)
+		sw := r.strokeWidth * float64(r.dpi)
+		for i := 0; i < len(scaled); i++ {
+			j := (i + 1) % len(scaled)
+			r.linePhysical(scaled[i].X, scaled[i].Y, scaled[j].X, scaled[j].Y, r.stroke, sw)
 		}
 	}
 }
@@ -477,11 +522,12 @@ func (r *Renderer) Arc(cx, cy, radius, startAngle, endAngle float64) {
 	if c == nil {
 		return
 	}
-	steps := int(math.Max(60, radius*math.Abs(endAngle-startAngle)))
+	pcx, pcy, pr := r.s(cx), r.s(cy), r.s(radius)
+	steps := int(math.Max(60, pr*math.Abs(endAngle-startAngle)))
 	for i := 0; i <= steps; i++ {
 		angle := startAngle + float64(i)*(endAngle-startAngle)/float64(steps)
-		px := cx + radius*math.Cos(angle)
-		py := cy + radius*math.Sin(angle)
+		px := pcx + pr*math.Cos(angle)
+		py := pcy + pr*math.Sin(angle)
 		r.setPixelAA(int(math.Round(px)), int(math.Round(py)), c, 1)
 	}
 }
@@ -493,7 +539,7 @@ func (r *Renderer) Sector(cx, cy, innerRadius, outerRadius, startAngle, endAngle
 	}
 
 	// Approximate sector as a polygon for filling
-	steps := int(math.Max(60, outerRadius*math.Abs(endAngle-startAngle)))
+	steps := int(math.Max(60, r.s(outerRadius)*math.Abs(endAngle-startAngle)))
 	var points []canvas.Point
 
 	if innerRadius <= 0 {
