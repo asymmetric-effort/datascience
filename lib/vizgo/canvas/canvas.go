@@ -32,6 +32,11 @@ type Point struct {
 	X, Y float64
 }
 
+// Renderable is anything that can draw itself onto a Canvas.
+type Renderable interface {
+	Render(cv Canvas)
+}
+
 // Canvas is the core drawing interface. Renderers implement this to
 // produce SVG, PNG, or other output formats. All coordinates are in
 // logical pixels.
