@@ -290,35 +290,35 @@ func TestNiceRangeZero(t *testing.T) {
 // ==================== Tick label formatting ====================
 
 func TestTickLabelInteger(t *testing.T) {
-	label := fmtTickLabel(20)
+	label := FmtTickLabel(20)
 	if label != "20" {
 		t.Errorf("expected '20', got '%s'", label)
 	}
 }
 
 func TestTickLabelZero(t *testing.T) {
-	label := fmtTickLabel(0)
+	label := FmtTickLabel(0)
 	if label != "0" {
 		t.Errorf("expected '0', got '%s'", label)
 	}
 }
 
 func TestTickLabelFloat(t *testing.T) {
-	label := fmtTickLabel(0.15)
+	label := FmtTickLabel(0.15)
 	if label != "0.15" {
 		t.Errorf("expected '0.15', got '%s'", label)
 	}
 }
 
 func TestTickLabelNoTrailingZeros(t *testing.T) {
-	label := fmtTickLabel(2.50)
+	label := FmtTickLabel(2.50)
 	if label != "2.5" {
 		t.Errorf("expected '2.5', got '%s'", label)
 	}
 }
 
 func TestTickLabelNegative(t *testing.T) {
-	label := fmtTickLabel(-10)
+	label := FmtTickLabel(-10)
 	if label != "-10" {
 		t.Errorf("expected '-10', got '%s'", label)
 	}
