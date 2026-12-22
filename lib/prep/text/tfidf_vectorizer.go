@@ -117,7 +117,7 @@ func (v *TfidfVectorizer) FitTexts(docs []string) error {
 			v.idf[i] = math.Log(float64(1+nDocs)/float64(1+int(df[i]))) + 1
 		} else {
 			if df[i] == 0 {
-				v.idf[i] = 0
+				v.idf[i] = 0 // defensive: vocab only includes terms that appear, so df >= 1
 			} else {
 				v.idf[i] = math.Log(float64(nDocs)/df[i]) + 1
 			}
@@ -140,7 +140,7 @@ func (v *TfidfVectorizer) TransformTexts(docs []string) (*numgo.NDArray, error) 
 	}
 
 	countMatrix, err := v.cv.TransformTexts(docs)
-	if err != nil {
+	if err != nil { // defensive: cv is always fitted after FitTexts
 		return nil, err
 	}
 
@@ -235,7 +235,7 @@ type tfidfVectorizerJSON struct {
 func (v *TfidfVectorizer) MarshalJSON() ([]byte, error) {
 	cvData, err := v.cv.MarshalJSON()
 	if err != nil {
-		return nil, err
+		return nil, err // defensive: cv.MarshalJSON on a valid struct cannot fail
 	}
 	return json.Marshal(tfidfVectorizerJSON{
 		CV: cvData, SublinearTf: v.sublinearTf, SmoothIdf: v.smoothIdf,

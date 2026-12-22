@@ -238,6 +238,16 @@ func TestTfidfUnmarshalError(t *testing.T) {
 	}
 }
 
+func TestTfidfUnmarshalBrokenCV(t *testing.T) {
+	// Valid outer JSON but invalid inner "cv" field → cv.UnmarshalJSON error
+	brokenJSON := `{"cv":"not_valid_cv_json","sublinear_tf":false,"smooth_idf":true,"norm":0,"idf":[1.0],"fitted":true}`
+	tv := &TfidfVectorizer{}
+	err := tv.UnmarshalJSON([]byte(brokenJSON))
+	if err == nil {
+		t.Fatal("expected error from broken inner CV JSON")
+	}
+}
+
 func TestTfidfJSONValid(t *testing.T) {
 	tv := NewTfidfVectorizer()
 	_ = tv.FitTexts([]string{"hello world"})

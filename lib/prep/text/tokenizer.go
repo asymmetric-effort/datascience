@@ -81,7 +81,7 @@ func (t *Tokenizer) Tokenize(text string) []string {
 			token = strings.ToLower(token)
 		}
 		if token == "" {
-			continue
+			continue // defensive: FieldsFunc and regex FindAllString never produce empty tokens
 		}
 		if t.minTokenLength > 0 && len(token) < t.minTokenLength {
 			continue
