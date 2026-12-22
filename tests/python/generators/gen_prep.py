@@ -337,6 +337,26 @@ def generate():
         }
     })
 
+    # =========================================================================
+    # Normalizer
+    # =========================================================================
+
+    from sklearn.preprocessing import Normalizer as SklearnNorm
+
+    norm_X = np.array([[3.0, 4.0, 0.0], [1.0, 0.0, 0.0], [0.0, -2.0, 5.0]])
+
+    for norm_type in ['l2', 'l1', 'max']:
+        norm = SklearnNorm(norm=norm_type)
+        norm_Xt = norm.fit_transform(norm_X)
+        test_cases.append({
+            "name": "normalizer_" + norm_type,
+            "category": "normalizer",
+            "input": {"X": _a(norm_X), "norm": norm_type},
+            "expected": {
+                "transformed": _a(norm_Xt),
+            }
+        })
+
     return test_cases
 
 
