@@ -215,6 +215,10 @@ func (df *DataFrame) Cut(col string, bins int) *DataFrame {
 			out[i] = nil
 			continue
 		}
+		if step == 0 {
+			out[i] = 0.0 // all values identical → all in bin 0
+			continue
+		}
 		bin := int((v - minVal) / step)
 		if bin >= bins {
 			bin = bins - 1
