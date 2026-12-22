@@ -397,6 +397,63 @@ def generate():
         }
     })
 
+    # =========================================================================
+    # VarianceThreshold
+    # =========================================================================
+
+    from sklearn.feature_selection import VarianceThreshold as SklearnVT
+
+    vt_X = np.array([
+        [1.0, 5.0, 10.0],
+        [2.0, 5.0, 20.0],
+        [3.0, 5.0, 30.0],
+        [4.0, 5.0, 40.0],
+    ])
+    vt = SklearnVT(threshold=0)
+    vt_Xt = vt.fit_transform(vt_X)
+
+    test_cases.append({
+        "name": "variance_threshold",
+        "category": "variance_threshold",
+        "input": {"X": _a(vt_X), "threshold": 0},
+        "expected": {
+            "transformed": _a(vt_Xt),
+            "variances": _a(vt.variances_),
+            "n_output_features": vt_Xt.shape[1],
+        }
+    })
+
+    # =========================================================================
+    # SelectKBest (f_classif)
+    # =========================================================================
+
+    from sklearn.feature_selection import SelectKBest as SklearnSKB
+    from sklearn.feature_selection import f_classif as sklearn_f_classif
+
+    skb_X = np.array([
+        [1, 0.5, 10],
+        [2, 0.3, 20],
+        [3, 0.7, 30],
+        [10, 0.4, 100],
+        [11, 0.6, 110],
+        [12, 0.2, 120],
+    ], dtype=float)
+    skb_y = np.array([0, 0, 0, 1, 1, 1], dtype=float)
+    skb = SklearnSKB(score_func=sklearn_f_classif, k=2)
+    skb_Xt = skb.fit_transform(skb_X, skb_y)
+
+    test_cases.append({
+        "name": "select_k_best_f_classif",
+        "category": "select_k_best",
+        "input": {"X": _a(skb_X), "y": _a(skb_y), "k": 2},
+        "expected": {
+            "transformed": _a(skb_Xt),
+            "scores": _a(skb.scores_),
+            "support": _a(skb.get_support()),
+            "n_output_features": skb_Xt.shape[1],
+        }
+    })
+
     return test_cases
 
 
