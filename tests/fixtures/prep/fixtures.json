@@ -1625,6 +1625,106 @@
         ],
         "n_output_features": 2
       }
+    },
+    {
+      "name": "count_vectorizer",
+      "category": "count_vectorizer",
+      "input": {
+        "docs": [
+          "cat dog",
+          "cat cat dog",
+          "dog fish"
+        ]
+      },
+      "expected": {
+        "transformed": [
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            2,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ]
+        ],
+        "vocabulary": {
+          "cat": 0,
+          "dog": 1,
+          "fish": 2
+        },
+        "n_features": 3
+      }
+    },
+    {
+      "name": "tfidf_vectorizer",
+      "category": "tfidf_vectorizer",
+      "input": {
+        "docs": [
+          "cat dog",
+          "cat cat dog",
+          "dog fish"
+        ]
+      },
+      "expected": {
+        "transformed": [
+          [
+            0.7898069290660905,
+            0.6133555370249717,
+            0.0
+          ],
+          [
+            0.9321916852554909,
+            0.3619650009883935,
+            0.0
+          ],
+          [
+            0.0,
+            0.5085423203783267,
+            0.8610369959439764
+          ]
+        ],
+        "vocabulary": {
+          "cat": 0,
+          "dog": 1,
+          "fish": 2
+        },
+        "idf": [
+          1.2876820724517808,
+          1.0,
+          1.6931471805599454
+        ],
+        "n_features": 3
+      }
+    },
+    {
+      "name": "hashing_vectorizer",
+      "category": "hashing_vectorizer",
+      "input": {
+        "docs": [
+          "cat dog",
+          "cat cat dog",
+          "dog fish"
+        ],
+        "n_features": 100
+      },
+      "expected": {
+        "shape": [
+          3,
+          100
+        ],
+        "n_nonzero_per_row": [
+          2,
+          2,
+          2
+        ]
+      }
     }
   ]
 }

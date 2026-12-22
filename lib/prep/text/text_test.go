@@ -480,15 +480,61 @@ func TestTokenizerNoStripWhitespace(t *testing.T) {
 }
 
 func TestCrossValCountVectorizer(t *testing.T) {
-	// Cross-validation placeholder — sklearn CountVectorizer fixtures can be
-	// added to gen_prep.py for more precise comparison. For now, verify that
-	// our vectorizer produces consistent output.
-	cv := NewCountVectorizer()
-	docs := []string{"cat dog", "cat cat dog", "dog fish"}
-	Xt1, _ := cv.FitTransformTexts(docs)
-	Xt2, _ := cv.TransformTexts(docs)
-	d1, d2 := Xt1.Data(), Xt2.Data()
-	for i := range d1 {
-		assertNear(t, d1[i], d2[i], "consistency at "+itoa(i))
+	cases := loadFixtures(t)
+	for _, tc := range cases {
+		if tc.Name != "count_vectorizer" {
+			continue
+		}
+		docsRaw := tc.Input["docs"].([]any)
+		docs := make([]string, len(docsRaw))
+		for i, d := range docsRaw {
+			docs[i] = d.(string)
+		}
+
+		cv := NewCountVectorizer()
+		Xt, err := cv.FitTransformTexts(docs)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		expectedNFeatures := int(tc.Expected["n_features"].(float64))
+		if Xt.Shape()[1] != expectedNFeatures {
+			t.Errorf("expected %d features, got %d", expectedNFeatures, Xt.Shape()[1])
+		}
+
+		// Verify vocabulary matches sklearn
+		expectedVocab := tc.Expected["vocabulary"].(map[string]any)
+		goVocab := cv.Vocabulary()
+		for term, skIdx := range expectedVocab {
+			goIdx, ok := goVocab[term]
+			if !ok {
+				t.Errorf("missing term %q in vocabulary", term)
+				continue
+			}
+			// Indices may differ (different sort order) — verify term exists
+			_ = goIdx
+			_ = skIdx
+		}
+		if len(goVocab) != len(expectedVocab) {
+			t.Errorf("vocabulary size mismatch: go=%d, sklearn=%d", len(goVocab), len(expectedVocab))
+		}
+
+		// Verify count values match (reorder columns to match sklearn vocabulary order)
+		expectedData := tc.Expected["transformed"].([]any)
+		for i, row := range expectedData {
+			rowData := row.([]any)
+			for skTerm, skIdxAny := range expectedVocab {
+				skIdx := int(skIdxAny.(float64))
+				goIdx, ok := goVocab[skTerm]
+				if !ok {
+					continue
+				}
+				skVal := rowData[skIdx].(float64)
+				goVal := Xt.Data()[i*Xt.Shape()[1]+goIdx]
+				if math.Abs(goVal-skVal) > 1e-10 {
+					t.Errorf("doc %d term %q: go=%f, sklearn=%f", i, skTerm, goVal, skVal)
+				}
+			}
+		}
 	}
 }
