@@ -11,9 +11,11 @@ import (
 
 // --- Compile-time interface assertions ---
 
+var _ base.FitTransformer = (*TfidfVectorizer)(nil)
 var _ base.FeatureNameProvider = (*TfidfVectorizer)(nil)
 var _ base.Serializable = (*TfidfVectorizer)(nil)
 
+var _ base.FitTransformer = (*HashingVectorizer)(nil)
 var _ base.FeatureNameProvider = (*HashingVectorizer)(nil)
 var _ base.Serializable = (*HashingVectorizer)(nil)
 

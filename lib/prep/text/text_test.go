@@ -21,6 +21,7 @@ func assertNear(t *testing.T, got, want float64, msg string) {
 
 // --- Compile-time interface assertions ---
 
+var _ base.FitTransformer = (*CountVectorizer)(nil)
 var _ base.FeatureNameProvider = (*CountVectorizer)(nil)
 var _ base.Serializable = (*CountVectorizer)(nil)
 
