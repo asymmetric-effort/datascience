@@ -357,6 +357,46 @@ def generate():
             }
         })
 
+    # =========================================================================
+    # PolynomialFeatures
+    # =========================================================================
+
+    from sklearn.preprocessing import PolynomialFeatures as SklearnPF
+
+    pf_X = np.array([[2.0, 3.0], [4.0, 5.0]])
+    pf = SklearnPF(degree=2, include_bias=True, interaction_only=False)
+    pf_Xt = pf.fit_transform(pf_X)
+
+    test_cases.append({
+        "name": "polynomial_features_degree2",
+        "category": "polynomial_features",
+        "input": {"X": _a(pf_X)},
+        "expected": {
+            "transformed": _a(pf_Xt),
+            "n_output_features": pf_Xt.shape[1],
+            "feature_names": list(pf.get_feature_names_out()),
+        }
+    })
+
+    # =========================================================================
+    # KBinsDiscretizer
+    # =========================================================================
+
+    from sklearn.preprocessing import KBinsDiscretizer as SklearnKBD
+
+    kbd_X = np.array([[1], [2], [3], [4], [5], [6]])
+    kbd = SklearnKBD(n_bins=3, encode='ordinal', strategy='uniform')
+    kbd_Xt = kbd.fit_transform(kbd_X)
+
+    test_cases.append({
+        "name": "kbins_discretizer_uniform",
+        "category": "kbins_discretizer",
+        "input": {"X": _a(kbd_X), "n_bins": 3},
+        "expected": {
+            "transformed": _a(kbd_Xt),
+        }
+    })
+
     return test_cases
 
 

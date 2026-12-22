@@ -1390,6 +1390,100 @@
           ]
         ]
       }
+    },
+    {
+      "name": "polynomial_features_degree2",
+      "category": "polynomial_features",
+      "input": {
+        "X": [
+          [
+            2.0,
+            3.0
+          ],
+          [
+            4.0,
+            5.0
+          ]
+        ]
+      },
+      "expected": {
+        "transformed": [
+          [
+            1.0,
+            2.0,
+            3.0,
+            4.0,
+            6.0,
+            9.0
+          ],
+          [
+            1.0,
+            4.0,
+            5.0,
+            16.0,
+            20.0,
+            25.0
+          ]
+        ],
+        "n_output_features": 6,
+        "feature_names": [
+          "1",
+          "x0",
+          "x1",
+          "x0^2",
+          "x0 x1",
+          "x1^2"
+        ]
+      }
+    },
+    {
+      "name": "kbins_discretizer_uniform",
+      "category": "kbins_discretizer",
+      "input": {
+        "X": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [
+            5
+          ],
+          [
+            6
+          ]
+        ],
+        "n_bins": 3
+      },
+      "expected": {
+        "transformed": [
+          [
+            0.0
+          ],
+          [
+            0.0
+          ],
+          [
+            1.0
+          ],
+          [
+            1.0
+          ],
+          [
+            2.0
+          ],
+          [
+            2.0
+          ]
+        ]
+      }
     }
   ]
 }
