@@ -454,6 +454,69 @@ def generate():
         }
     })
 
+    # =========================================================================
+    # CountVectorizer (text)
+    # =========================================================================
+
+    from sklearn.feature_extraction.text import CountVectorizer as SklearnCV
+
+    cv_docs = ["cat dog", "cat cat dog", "dog fish"]
+    cv = SklearnCV()
+    cv_Xt = cv.fit_transform(cv_docs).toarray()
+
+    test_cases.append({
+        "name": "count_vectorizer",
+        "category": "count_vectorizer",
+        "input": {"docs": cv_docs},
+        "expected": {
+            "transformed": _a(cv_Xt),
+            "vocabulary": {k: int(v) for k, v in cv.vocabulary_.items()},
+            "n_features": cv_Xt.shape[1],
+        }
+    })
+
+    # =========================================================================
+    # TfidfVectorizer (text)
+    # =========================================================================
+
+    from sklearn.feature_extraction.text import TfidfVectorizer as SklearnTV
+
+    tv_docs = ["cat dog", "cat cat dog", "dog fish"]
+    tv = SklearnTV()
+    tv_Xt = tv.fit_transform(tv_docs).toarray()
+
+    test_cases.append({
+        "name": "tfidf_vectorizer",
+        "category": "tfidf_vectorizer",
+        "input": {"docs": tv_docs},
+        "expected": {
+            "transformed": _a(tv_Xt),
+            "vocabulary": {k: int(v) for k, v in tv.vocabulary_.items()},
+            "idf": _a(tv.idf_),
+            "n_features": tv_Xt.shape[1],
+        }
+    })
+
+    # =========================================================================
+    # HashingVectorizer (text) — shape-only comparison (different hash)
+    # =========================================================================
+
+    from sklearn.feature_extraction.text import HashingVectorizer as SklearnHV
+
+    hv_docs = ["cat dog", "cat cat dog", "dog fish"]
+    hv = SklearnHV(n_features=100, norm=None, alternate_sign=False)
+    hv_Xt = hv.transform(hv_docs).toarray()
+
+    test_cases.append({
+        "name": "hashing_vectorizer",
+        "category": "hashing_vectorizer",
+        "input": {"docs": hv_docs, "n_features": 100},
+        "expected": {
+            "shape": list(hv_Xt.shape),
+            "n_nonzero_per_row": [int(np.count_nonzero(hv_Xt[i])) for i in range(len(hv_docs))],
+        }
+    })
+
     return test_cases
 
 

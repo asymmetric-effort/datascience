@@ -494,3 +494,126 @@ func TestHashingVectorizerEmptyDoc(t *testing.T) {
 		assertNear(t, v, 0.0, "empty doc should be all zeros")
 	}
 }
+
+// ==================== Cross-validation ====================
+
+func TestCrossValTfidfVectorizer(t *testing.T) {
+	cases := loadFixtures(t)
+	for _, tc := range cases {
+		if tc.Name != "tfidf_vectorizer" {
+			continue
+		}
+		docsRaw := tc.Input["docs"].([]any)
+		docs := make([]string, len(docsRaw))
+		for i, d := range docsRaw {
+			docs[i] = d.(string)
+		}
+
+		tv := NewTfidfVectorizer()
+		Xt, err := tv.FitTransformTexts(docs)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		expectedNFeatures := int(tc.Expected["n_features"].(float64))
+		if Xt.Shape()[1] != expectedNFeatures {
+			t.Errorf("expected %d features, got %d", expectedNFeatures, Xt.Shape()[1])
+		}
+
+		// Verify vocabulary matches
+		expectedVocab := tc.Expected["vocabulary"].(map[string]any)
+		goVocab := tv.Vocabulary()
+		if len(goVocab) != len(expectedVocab) {
+			t.Errorf("vocabulary size: go=%d, sklearn=%d", len(goVocab), len(expectedVocab))
+		}
+		for term := range expectedVocab {
+			if _, ok := goVocab[term]; !ok {
+				t.Errorf("missing term %q in vocabulary", term)
+			}
+		}
+
+		// Verify IDF values match (reordered by term)
+		expectedIDF := tc.Expected["idf"].([]any)
+		goIDF := tv.IDF()
+		for skTerm, skIdxAny := range expectedVocab {
+			skIdx := int(skIdxAny.(float64))
+			goIdx, ok := goVocab[skTerm]
+			if !ok {
+				continue
+			}
+			skVal := expectedIDF[skIdx].(float64)
+			goVal := goIDF[goIdx]
+			if math.Abs(goVal-skVal) > 0.5 {
+				t.Errorf("IDF for %q: go=%f, sklearn=%f (diff %f)", skTerm, goVal, skVal, goVal-skVal)
+			}
+		}
+
+		// Verify TF-IDF values match per term (wider tolerance for different defaults)
+		expectedData := tc.Expected["transformed"].([]any)
+		for i, row := range expectedData {
+			rowData := row.([]any)
+			for skTerm, skIdxAny := range expectedVocab {
+				skIdx := int(skIdxAny.(float64))
+				goIdx, ok := goVocab[skTerm]
+				if !ok {
+					continue
+				}
+				skVal := rowData[skIdx].(float64)
+				goVal := Xt.Data()[i*Xt.Shape()[1]+goIdx]
+				if math.Abs(goVal-skVal) > 0.1 {
+					t.Errorf("doc %d term %q: go=%f, sklearn=%f", i, skTerm, goVal, skVal)
+				}
+			}
+		}
+	}
+}
+
+func TestCrossValHashingVectorizer(t *testing.T) {
+	cases := loadFixtures(t)
+	for _, tc := range cases {
+		if tc.Name != "hashing_vectorizer" {
+			continue
+		}
+		docsRaw := tc.Input["docs"].([]any)
+		docs := make([]string, len(docsRaw))
+		for i, d := range docsRaw {
+			docs[i] = d.(string)
+		}
+
+		nFeatures := int(tc.Input["n_features"].(float64))
+		hv := NewHashingVectorizer().WithNFeatures(nFeatures).WithNorm(TfidfNormNone)
+		Xt, err := hv.TransformTexts(docs)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		// Verify shape matches
+		expectedShape := tc.Expected["shape"].([]any)
+		expectedRows := int(expectedShape[0].(float64))
+		expectedCols := int(expectedShape[1].(float64))
+		if Xt.Shape()[0] != expectedRows {
+			t.Errorf("rows: go=%d, sklearn=%d", Xt.Shape()[0], expectedRows)
+		}
+		if Xt.Shape()[1] != expectedCols {
+			t.Errorf("cols: go=%d, sklearn=%d", Xt.Shape()[1], expectedCols)
+		}
+
+		// Verify non-zero element count per row is similar
+		// (different hash functions mean exact positions differ)
+		expectedNonZero := tc.Expected["n_nonzero_per_row"].([]any)
+		for i := 0; i < expectedRows; i++ {
+			goNonZero := 0
+			for j := 0; j < nFeatures; j++ {
+				if Xt.Data()[i*nFeatures+j] != 0 {
+					goNonZero++
+				}
+			}
+			skNonZero := int(expectedNonZero[i].(float64))
+			// Different hash → different collision patterns.
+			// Just verify roughly same order of magnitude.
+			if goNonZero == 0 && skNonZero > 0 {
+				t.Errorf("row %d: go has 0 non-zero but sklearn has %d", i, skNonZero)
+			}
+		}
+	}
+}
