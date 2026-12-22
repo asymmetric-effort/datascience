@@ -1,0 +1,63 @@
+// Package canvas defines a format-agnostic drawing interface for vizgo.
+// Renderers (SVG, PNG) implement this interface so chart types can draw
+// once and output to any format.
+package canvas
+
+import "image/color"
+
+// TextAnchor defines horizontal text alignment.
+type TextAnchor int
+
+const (
+	// AnchorStart aligns text to the start (left).
+	AnchorStart TextAnchor = iota
+	// AnchorMiddle centers text horizontally.
+	AnchorMiddle
+	// AnchorEnd aligns text to the end (right).
+	AnchorEnd
+)
+
+// FontWeight defines text weight.
+type FontWeight int
+
+const (
+	// WeightNormal is regular text weight.
+	WeightNormal FontWeight = iota
+	// WeightBold is bold text weight.
+	WeightBold
+)
+
+// Point represents a 2D coordinate.
+type Point struct {
+	X, Y float64
+}
+
+// Canvas is the core drawing interface. Renderers implement this to
+// produce SVG, PNG, or other output formats. All coordinates are in
+// logical pixels.
+type Canvas interface {
+	// Primitives
+	Line(x1, y1, x2, y2 float64)
+	Rect(x, y, w, h float64)
+	Circle(cx, cy, r float64)
+	Ellipse(cx, cy, rx, ry float64)
+	Text(x, y float64, text string, anchor TextAnchor)
+	Path(points []Point, closed bool)
+	Polygon(points []Point)
+	Arc(cx, cy, r, startAngle, endAngle float64)
+
+	// Style state
+	SetColor(c color.Color)
+	SetFillColor(c color.Color)
+	SetStrokeWidth(w float64)
+	SetFont(family string, size float64, weight FontWeight)
+	SetDash(pattern []float64)
+
+	// Grouping
+	Group(id string)
+	GroupEnd()
+
+	// Dimensions
+	Width() float64
+	Height() float64
+}
