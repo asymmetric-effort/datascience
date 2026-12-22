@@ -542,6 +542,30 @@ func TestKNNImputerAllNeighborsMissing(t *testing.T) {
 	}
 }
 
+func TestKNNImputerNoValidDistances(t *testing.T) {
+	// Query has non-NaN in col 0, NaN in col 1.
+	// All training rows have NaN in col 0 → no shared non-NaN features → all distances NaN.
+	// findNeighbors returns 0 valid neighbors → k clamped to 0 → falls back to column mean.
+	X := numgo.NewNDArray([]int{3, 2}, []float64{
+		math.NaN(), 10,
+		math.NaN(), 20,
+		math.NaN(), 30,
+	})
+	imp := NewKNNImputer().WithNNeighbors(2)
+	_ = imp.Fit(X)
+	// Query: col0=5 (non-NaN), col1=NaN → needs imputation on col1
+	// But all training rows have NaN in col0 → no shared features → all distances NaN
+	Xtest := numgo.NewNDArray([]int{1, 2}, []float64{5.0, math.NaN()})
+	Xt, err := imp.Transform(Xtest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Should fall back to column mean for col1: mean(10,20,30) = 20
+	if math.IsNaN(Xt.Data()[1]) {
+		t.Fatal("should be filled even with no valid distances")
+	}
+}
+
 func TestKNNImputerFewNeighbors(t *testing.T) {
 	// Only 2 training samples but k=5 → k clamped to 2
 	X := numgo.NewNDArray([]int{2, 2}, []float64{1, 10, 2, 20})

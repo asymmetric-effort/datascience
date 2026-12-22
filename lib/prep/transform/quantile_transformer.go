@@ -158,7 +158,7 @@ func (t *QuantileTransformer) valueToQuantile(feature int, value float64) float6
 
 	// Linear interpolation within interval
 	span := qvals[hi] - qvals[lo]
-	if span == 0 {
+	if span == 0 { // defensive: adjacent quantile values identical (e.g., constant-value data)
 		return float64(lo) / float64(n-1)
 	}
 	frac := (value - qvals[lo]) / span
@@ -243,7 +243,7 @@ func (t *QuantileTransformer) quantileToValue(feature int, q float64) float64 {
 	hi := int(math.Ceil(pos))
 
 	if lo == hi || lo >= n-1 {
-		if lo >= n {
+		if lo >= n { // defensive: lo is clamped by q ∈ [0,1] so lo < n, but guard anyway
 			lo = n - 1
 		}
 		return qvals[lo]

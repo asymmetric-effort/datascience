@@ -165,7 +165,7 @@ func (imp *KNNImputer) findNeighbors(query []float64, k int) ([]int, []float64) 
 		dists[j+1] = key
 	}
 
-	if k > len(dists) {
+	if k > len(dists) { // defensive: fewer valid neighbors than k (e.g., all distances NaN)
 		k = len(dists)
 	}
 

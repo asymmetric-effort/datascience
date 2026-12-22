@@ -98,7 +98,7 @@ func (p *PowerTransformer) Fit(X *numgo.NDArray, y ...*numgo.NDArray) error {
 		}
 		variance /= float64(nSamples)
 		p.stds[j] = math.Sqrt(variance)
-		if p.stds[j] == 0 {
+		if p.stds[j] == 0 { // defensive: constant column after transform → avoid division by zero
 			p.stds[j] = 1
 		}
 	}
