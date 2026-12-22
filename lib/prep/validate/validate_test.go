@@ -5,8 +5,15 @@ import (
 	"math"
 	"testing"
 
+	"github.com/asymmetric-effort/datascience/lib/base"
 	"github.com/asymmetric-effort/datascience/lib/tabgo"
 )
+
+// --- Compile-time interface assertions ---
+
+var _ base.Serializable = (*SchemaValidator)(nil)
+var _ base.Serializable = (*RangeChecker)(nil)
+var _ base.Serializable = (*CardinalityGuard)(nil)
 
 // ==================== SchemaValidator ====================
 
@@ -397,4 +404,108 @@ func TestEmptyDataFrame(t *testing.T) {
 
 	cg := NewCardinalityGuard([]CardinalitySpec{{Column: "x", MaxCategories: 5}})
 	_ = cg.Validate(df)
+}
+
+// ==================== Serialization round-trip tests ====================
+
+func TestSchemaValidatorSerialization(t *testing.T) {
+	sv := NewSchemaValidator([]ColumnSchema{
+		{Name: "age", Dtype: "float64", Nullable: false},
+		{Name: "name", Dtype: "string", Nullable: true},
+	})
+	data, err := sv.MarshalJSON()
+	if err != nil {
+		t.Fatal(err)
+	}
+	sv2 := &SchemaValidator{}
+	if err := sv2.UnmarshalJSON(data); err != nil {
+		t.Fatal(err)
+	}
+	if len(sv2.Columns) != 2 {
+		t.Fatalf("expected 2 columns, got %d", len(sv2.Columns))
+	}
+	if sv2.Columns[0].Name != "age" || sv2.Columns[0].Dtype != "float64" || sv2.Columns[0].Nullable != false {
+		t.Errorf("column 0 mismatch: %+v", sv2.Columns[0])
+	}
+	if sv2.Columns[1].Name != "name" || sv2.Columns[1].Dtype != "string" || sv2.Columns[1].Nullable != true {
+		t.Errorf("column 1 mismatch: %+v", sv2.Columns[1])
+	}
+
+	// Validate produces same results
+	df := tabgo.NewDataFrame(map[string]*tabgo.Series{
+		"age": tabgo.NewSeries("age", []any{25.0}),
+	})
+	errs1 := sv.Validate(df)
+	errs2 := sv2.Validate(df)
+	if len(errs1) != len(errs2) {
+		t.Errorf("validation error count mismatch: %d vs %d", len(errs1), len(errs2))
+	}
+}
+
+func TestRangeCheckerSerialization(t *testing.T) {
+	rc := NewRangeChecker([]RangeSpec{
+		{Column: "age", Min: 0, Max: 120},
+		{Column: "salary", Min: 0, Max: 1000000},
+	})
+	data, err := rc.MarshalJSON()
+	if err != nil {
+		t.Fatal(err)
+	}
+	rc2 := &RangeChecker{}
+	if err := rc2.UnmarshalJSON(data); err != nil {
+		t.Fatal(err)
+	}
+	if len(rc2.Ranges) != 2 {
+		t.Fatalf("expected 2 ranges, got %d", len(rc2.Ranges))
+	}
+	if rc2.Ranges[0].Column != "age" || rc2.Ranges[0].Min != 0 || rc2.Ranges[0].Max != 120 {
+		t.Errorf("range 0 mismatch: %+v", rc2.Ranges[0])
+	}
+}
+
+func TestCardinalityGuardSerialization(t *testing.T) {
+	cg := NewCardinalityGuard([]CardinalitySpec{
+		{Column: "color", MaxCategories: 10, KnownCategories: []string{"red", "blue", "green"}},
+	})
+	data, err := cg.MarshalJSON()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cg2 := &CardinalityGuard{}
+	if err := cg2.UnmarshalJSON(data); err != nil {
+		t.Fatal(err)
+	}
+	if len(cg2.Specs) != 1 {
+		t.Fatalf("expected 1 spec, got %d", len(cg2.Specs))
+	}
+	if cg2.Specs[0].Column != "color" || cg2.Specs[0].MaxCategories != 10 {
+		t.Errorf("spec mismatch: %+v", cg2.Specs[0])
+	}
+	if len(cg2.Specs[0].KnownCategories) != 3 {
+		t.Errorf("expected 3 known categories, got %d", len(cg2.Specs[0].KnownCategories))
+	}
+}
+
+func TestSchemaValidatorUnmarshalError(t *testing.T) {
+	sv := &SchemaValidator{}
+	err := sv.UnmarshalJSON([]byte("invalid"))
+	if err == nil {
+		t.Fatal("expected error")
+	}
+}
+
+func TestRangeCheckerUnmarshalError(t *testing.T) {
+	rc := &RangeChecker{}
+	err := rc.UnmarshalJSON([]byte("invalid"))
+	if err == nil {
+		t.Fatal("expected error")
+	}
+}
+
+func TestCardinalityGuardUnmarshalError(t *testing.T) {
+	cg := &CardinalityGuard{}
+	err := cg.UnmarshalJSON([]byte("invalid"))
+	if err == nil {
+		t.Fatal("expected error")
+	}
 }
