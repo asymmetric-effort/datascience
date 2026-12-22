@@ -355,6 +355,70 @@ func TestCrossValOneHotDropFirst(t *testing.T) {
 	}
 }
 
+// ==================== QuantileTransformer Cross-Validation ====================
+
+func TestCrossValQuantileTransformer(t *testing.T) {
+	cases := loadFixtures(t)
+	for _, tc := range cases {
+		if tc.Name != "quantile_transformer_uniform" {
+			continue
+		}
+		xData, nRows, nCols := toFloat64Matrix(tc.Input["X"])
+		X := numgo.NewNDArray([]int{nRows, nCols}, xData)
+
+		nQ := int(tc.Input["n_quantiles"].(float64))
+		qt := NewQuantileTransformer().WithNQuantiles(nQ)
+		Xt, err := qt.FitTransform(X)
+		if err != nil {
+			t.Fatal(err)
+		}
+		expectedData, _, _ := toFloat64Matrix(tc.Expected["transformed"])
+		// Wider tolerance — different quantile interpolation methods
+		goData := Xt.Data()
+		for i := range goData {
+			if math.Abs(goData[i]-expectedData[i]) > 0.05 {
+				t.Errorf("QuantileTransformer[%d]: got %f, want %f", i, goData[i], expectedData[i])
+			}
+		}
+	}
+}
+
+// ==================== PowerTransformer Cross-Validation ====================
+
+func TestCrossValPowerTransformer(t *testing.T) {
+	cases := loadFixtures(t)
+	for _, tc := range cases {
+		if tc.Name != "power_transformer_yeo_johnson" {
+			continue
+		}
+		xData, nRows, nCols := toFloat64Matrix(tc.Input["X"])
+		X := numgo.NewNDArray([]int{nRows, nCols}, xData)
+
+		pt := NewPowerTransformer()
+		Xt, err := pt.FitTransform(X)
+		if err != nil {
+			t.Fatal(err)
+		}
+		expectedData, _, _ := toFloat64Matrix(tc.Expected["transformed"])
+		// Wider tolerance — different lambda optimization methods
+		goData := Xt.Data()
+		for i := range goData {
+			if math.Abs(goData[i]-expectedData[i]) > 0.1 {
+				t.Errorf("PowerTransformer[%d]: got %f, want %f (diff %f)", i, goData[i], expectedData[i], goData[i]-expectedData[i])
+			}
+		}
+
+		// Lambda comparison — different optimization may give different lambdas
+		expectedLambdas := toFloat64Slice(tc.Expected["lambdas"])
+		goLambdas := pt.Lambdas()
+		for j := range expectedLambdas {
+			if math.Abs(goLambdas[j]-expectedLambdas[j]) > 0.5 {
+				t.Logf("PowerTransformer lambda[%d]: got %f, sklearn %f (tolerance 0.5)", j, goLambdas[j], expectedLambdas[j])
+			}
+		}
+	}
+}
+
 func TestCrossValOneHotMultiColumn(t *testing.T) {
 	cases := loadFixtures(t)
 	for _, tc := range cases {

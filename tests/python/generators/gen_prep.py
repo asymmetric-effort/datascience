@@ -298,6 +298,45 @@ def generate():
         }
     })
 
+    # =========================================================================
+    # QuantileTransformer
+    # =========================================================================
+
+    from sklearn.preprocessing import QuantileTransformer as SklearnQT
+
+    qt_X = np.array([[float(i)] for i in range(50)])
+    qt = SklearnQT(n_quantiles=20, output_distribution='uniform')
+    qt_Xt = qt.fit_transform(qt_X)
+
+    test_cases.append({
+        "name": "quantile_transformer_uniform",
+        "category": "quantile_transformer",
+        "input": {"X": _a(qt_X), "n_quantiles": 20},
+        "expected": {
+            "transformed": _a(qt_Xt),
+        }
+    })
+
+    # =========================================================================
+    # PowerTransformer
+    # =========================================================================
+
+    from sklearn.preprocessing import PowerTransformer as SklearnPT
+
+    pt_X = np.array([[1, 10], [2, 20], [3, 30], [5, 50], [10, 100], [20, 200]])
+    pt = SklearnPT(method='yeo-johnson')
+    pt_Xt = pt.fit_transform(pt_X)
+
+    test_cases.append({
+        "name": "power_transformer_yeo_johnson",
+        "category": "power_transformer",
+        "input": {"X": _a(pt_X)},
+        "expected": {
+            "transformed": _a(pt_Xt),
+            "lambdas": _a(pt.lambdas_),
+        }
+    })
+
     return test_cases
 
 
