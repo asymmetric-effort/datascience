@@ -608,3 +608,83 @@ func BenchmarkText1000(b *testing.B) {
 		_ = r.SVG()
 	}
 }
+
+// ==================== Sector tests ====================
+
+func TestSectorPie(t *testing.T) {
+	r := New(400, 400)
+	r.SetFillColor(color.RGBA{R: 255, A: 255})
+	r.SetColor(color.RGBA{A: 255})
+	r.SetStrokeWidth(1)
+	r.Sector(200, 200, 0, 100, 0, math.Pi/2)
+	svg := r.SVG()
+	if !strings.Contains(svg, "<path") {
+		t.Error("Sector should produce a path element")
+	}
+	if !strings.Contains(svg, " A") {
+		t.Error("Sector should have arc command")
+	}
+	if !strings.Contains(svg, "M200,200") {
+		t.Error("Pie sector should start at center")
+	}
+	if !strings.Contains(svg, " Z") {
+		t.Error("Sector path should be closed")
+	}
+}
+
+func TestSectorDonut(t *testing.T) {
+	r := New(400, 400)
+	r.SetFillColor(color.RGBA{G: 255, A: 255})
+	r.SetColor(color.RGBA{A: 255})
+	r.SetStrokeWidth(1)
+	r.Sector(200, 200, 50, 100, 0, math.Pi)
+	svg := r.SVG()
+	if !strings.Contains(svg, "<path") {
+		t.Error("Donut sector should produce a path element")
+	}
+	arcCount := strings.Count(svg, " A")
+	if arcCount < 2 {
+		t.Errorf("Donut sector should have ≥2 arc commands, got %d", arcCount)
+	}
+}
+
+func TestSectorLargeArc(t *testing.T) {
+	r := New(400, 400)
+	r.SetFillColor(color.RGBA{B: 255, A: 255})
+	r.SetStrokeWidth(0)
+	r.Sector(200, 200, 0, 100, 0, math.Pi*1.5)
+	svg := r.SVG()
+	if !strings.Contains(svg, "<path") {
+		t.Error("Large arc sector should produce a path")
+	}
+}
+
+func TestSectorInvalidCoords(t *testing.T) {
+	r := New(400, 400)
+	r.Sector(math.NaN(), 200, 0, 100, 0, math.Pi)
+	r.Sector(200, math.Inf(1), 0, 100, 0, math.Pi)
+	svg := r.SVG()
+	if strings.Contains(svg, "<path") {
+		t.Error("Invalid coords should not produce paths")
+	}
+}
+
+func TestSectorXMLValidity(t *testing.T) {
+	r := New(400, 400)
+	r.SetFillColor(color.RGBA{R: 200, G: 100, B: 50, A: 255})
+	r.SetStrokeWidth(0.5)
+	r.Sector(200, 200, 0, 100, 0, math.Pi/3)
+	r.Sector(200, 200, 40, 100, math.Pi/3, math.Pi)
+	r.Sector(200, 200, 0, 100, math.Pi, 2*math.Pi)
+	svg := r.SVG()
+	decoder := xml.NewDecoder(strings.NewReader(svg))
+	for {
+		_, err := decoder.Token()
+		if err != nil {
+			if err.Error() == "EOF" {
+				break
+			}
+			t.Fatalf("Sector SVG not valid XML: %v", err)
+		}
+	}
+}

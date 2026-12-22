@@ -412,9 +412,10 @@ func (r *testSVGRenderer) Text(x, y float64, text string, anchor canvas.TextAnch
 	r.lines = append(r.lines, fmt.Sprintf(`<text>%s</text>`, text))
 }
 
-func (r *testSVGRenderer) Path(points []canvas.Point, closed bool) {}
-func (r *testSVGRenderer) Polygon(points []canvas.Point)           {}
-func (r *testSVGRenderer) Arc(cx, cy, rad, start, end float64)     {}
+func (r *testSVGRenderer) Path(points []canvas.Point, closed bool)           {}
+func (r *testSVGRenderer) Polygon(points []canvas.Point)                     {}
+func (r *testSVGRenderer) Arc(cx, cy, rad, start, end float64)               {}
+func (r *testSVGRenderer) Sector(cx, cy, innerR, outerR, start, end float64) {}
 
 func (r *testSVGRenderer) SetColor(c color.Color)                                        {}
 func (r *testSVGRenderer) SetFillColor(c color.Color)                                    {}

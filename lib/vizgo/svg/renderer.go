@@ -223,6 +223,55 @@ func (r *Renderer) Arc(cx, cy, radius, startAngle, endAngle float64) {
 	r.addElement(fmt.Sprintf(`<path d="%s" %s/>`, d, r.styleAttrs()))
 }
 
+// Sector draws a filled sector (pie wedge) or annular sector (donut wedge).
+// Angles are in radians. innerRadius=0 gives a pie slice.
+func (r *Renderer) Sector(cx, cy, innerRadius, outerRadius, startAngle, endAngle float64) {
+	if !isValidCoord(cx, cy, innerRadius, outerRadius, startAngle, endAngle) {
+		return
+	}
+
+	// Outer arc endpoints
+	ox1 := cx + outerRadius*math.Cos(startAngle)
+	oy1 := cy - outerRadius*math.Sin(startAngle)
+	ox2 := cx + outerRadius*math.Cos(endAngle)
+	oy2 := cy - outerRadius*math.Sin(endAngle)
+
+	sweep := endAngle - startAngle
+	largeArc := 0
+	if math.Abs(sweep) > math.Pi {
+		largeArc = 1
+	}
+
+	var d string
+	if innerRadius <= 0 {
+		// Pie sector: center → outer start → arc → close
+		d = fmt.Sprintf("M%s,%s L%s,%s A%s,%s 0 %d,0 %s,%s Z",
+			fmtFloat(cx), fmtFloat(cy),
+			fmtFloat(ox1), fmtFloat(oy1),
+			fmtFloat(outerRadius), fmtFloat(outerRadius),
+			largeArc,
+			fmtFloat(ox2), fmtFloat(oy2))
+	} else {
+		// Annular (donut) sector: outer arc CW then inner arc CCW
+		ix1 := cx + innerRadius*math.Cos(startAngle)
+		iy1 := cy - innerRadius*math.Sin(startAngle)
+		ix2 := cx + innerRadius*math.Cos(endAngle)
+		iy2 := cy - innerRadius*math.Sin(endAngle)
+
+		d = fmt.Sprintf("M%s,%s A%s,%s 0 %d,0 %s,%s L%s,%s A%s,%s 0 %d,1 %s,%s Z",
+			fmtFloat(ox1), fmtFloat(oy1),
+			fmtFloat(outerRadius), fmtFloat(outerRadius),
+			largeArc,
+			fmtFloat(ox2), fmtFloat(oy2),
+			fmtFloat(ix2), fmtFloat(iy2),
+			fmtFloat(innerRadius), fmtFloat(innerRadius),
+			largeArc,
+			fmtFloat(ix1), fmtFloat(iy1))
+	}
+
+	r.addElement(fmt.Sprintf(`<path d="%s" %s/>`, d, r.styleAttrs()))
+}
+
 // --- Style state ---
 
 // SetColor sets the stroke color for subsequent elements.

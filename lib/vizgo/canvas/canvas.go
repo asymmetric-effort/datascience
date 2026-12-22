@@ -45,6 +45,9 @@ type Canvas interface {
 	Path(points []Point, closed bool)
 	Polygon(points []Point)
 	Arc(cx, cy, r, startAngle, endAngle float64)
+	// Sector draws a filled sector (pie wedge). Angles in radians.
+	// innerRadius=0 → full pie sector; innerRadius>0 → annular (donut) sector.
+	Sector(cx, cy, innerRadius, outerRadius, startAngle, endAngle float64)
 
 	// Style state
 	SetColor(c color.Color)
