@@ -226,6 +226,81 @@ func TestQcutEqualFrequency(t *testing.T) {
 	}
 }
 
+func TestCutNaN(t *testing.T) {
+	df := NewDataFrame(map[string]*Series{
+		"x": NewSeries("x", []any{1.0, math.NaN(), 3.0}),
+	})
+	result := df.Cut("x", 2)
+	vals := result.Column("x").Values()
+	if vals[1] != nil {
+		t.Error("NaN should map to nil")
+	}
+	// Non-NaN values should have bin indices
+	if vals[0] == nil || vals[2] == nil {
+		t.Error("non-NaN values should have bin indices")
+	}
+}
+
+func TestCutConstant(t *testing.T) {
+	df := NewDataFrame(map[string]*Series{
+		"x": NewSeries("x", []any{5.0, 5.0, 5.0}),
+	})
+	result := df.Cut("x", 3)
+	vals := result.Column("x").Float64()
+	// All identical → step=0 → all bin 0, no division by zero
+	for i, v := range vals {
+		assertFloatNear(t, v, 0.0, "constant cut row "+string(rune('0'+i)))
+	}
+}
+
+func TestCutOneBin(t *testing.T) {
+	df := NewDataFrame(map[string]*Series{
+		"x": NewSeries("x", []any{1.0, 2.0, 3.0}),
+	})
+	result := df.Cut("x", 1)
+	vals := result.Column("x").Float64()
+	for i, v := range vals {
+		assertFloatNear(t, v, 0.0, "1 bin → all bin 0 at "+string(rune('0'+i)))
+	}
+}
+
+func TestQcutNaN(t *testing.T) {
+	df := NewDataFrame(map[string]*Series{
+		"x": NewSeries("x", []any{1.0, math.NaN(), 3.0, 4.0}),
+	})
+	result := df.Qcut("x", 2)
+	vals := result.Column("x").Values()
+	if vals[1] != nil {
+		t.Error("NaN should map to nil")
+	}
+}
+
+func TestQcutSingleQuantile(t *testing.T) {
+	df := NewDataFrame(map[string]*Series{
+		"x": NewSeries("x", []any{1.0, 2.0, 3.0}),
+	})
+	result := df.Qcut("x", 1)
+	vals := result.Column("x").Float64()
+	for i, v := range vals {
+		assertFloatNear(t, v, 0.0, "q=1 → all bin 0 at "+string(rune('0'+i)))
+	}
+}
+
+func TestQcutSmallDataset(t *testing.T) {
+	// 2 values into 4 quantiles → handles gracefully
+	df := NewDataFrame(map[string]*Series{
+		"x": NewSeries("x", []any{1.0, 2.0}),
+	})
+	result := df.Qcut("x", 4)
+	vals := result.Column("x").Values()
+	// Should not panic, values should be valid bin indices
+	for i, v := range vals {
+		if v == nil {
+			t.Errorf("row %d should have a bin index", i)
+		}
+	}
+}
+
 // ==================== SortValuesMulti ====================
 
 func TestSortValuesMultiColumn(t *testing.T) {
