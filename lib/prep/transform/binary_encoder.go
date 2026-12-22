@@ -72,7 +72,7 @@ func (e *BinaryEncoder) FitStrings(columns [][]string) error {
 			e.nBits[j] = 1
 		} else {
 			e.nBits[j] = int(math.Ceil(math.Log2(float64(nCats))))
-			if e.nBits[j] == 0 {
+			if e.nBits[j] == 0 { // defensive: ceil(log2(n)) for n≥2 is always ≥1
 				e.nBits[j] = 1
 			}
 		}
