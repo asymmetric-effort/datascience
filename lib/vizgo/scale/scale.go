@@ -77,7 +77,7 @@ func (s *LinearScale) Inverse(pixel float64) float64 {
 func (s *LinearScale) Ticks() []Tick {
 	span := s.domainMax - s.domainMin
 	if span == 0 {
-		return []Tick{{Value: s.domainMin, Position: s.Map(s.domainMin), Label: fmtTickLabel(s.domainMin)}}
+		return []Tick{{Value: s.domainMin, Position: s.Map(s.domainMin), Label: FmtTickLabel(s.domainMin)}}
 	}
 	step := niceStep(span, 8)
 	start := math.Ceil(s.domainMin/step) * step
@@ -89,13 +89,13 @@ func (s *LinearScale) Ticks() []Tick {
 		ticks = append(ticks, Tick{
 			Value:    v,
 			Position: s.Map(v),
-			Label:    fmtTickLabel(v),
+			Label:    FmtTickLabel(v),
 		})
 	}
 	if len(ticks) < 2 {
 		ticks = []Tick{
-			{Value: s.domainMin, Position: s.Map(s.domainMin), Label: fmtTickLabel(s.domainMin)},
-			{Value: s.domainMax, Position: s.Map(s.domainMax), Label: fmtTickLabel(s.domainMax)},
+			{Value: s.domainMin, Position: s.Map(s.domainMin), Label: FmtTickLabel(s.domainMin)},
+			{Value: s.domainMax, Position: s.Map(s.domainMax), Label: FmtTickLabel(s.domainMax)},
 		}
 	}
 	return ticks
@@ -175,14 +175,14 @@ func (s *LogScale) Ticks() []Tick {
 			ticks = append(ticks, Tick{
 				Value:    v,
 				Position: s.Map(v),
-				Label:    fmtTickLabel(v),
+				Label:    FmtTickLabel(v),
 			})
 		}
 	}
 	if len(ticks) < 2 {
 		ticks = []Tick{
-			{Value: s.domainMin, Position: s.Map(s.domainMin), Label: fmtTickLabel(s.domainMin)},
-			{Value: s.domainMax, Position: s.Map(s.domainMax), Label: fmtTickLabel(s.domainMax)},
+			{Value: s.domainMin, Position: s.Map(s.domainMin), Label: FmtTickLabel(s.domainMin)},
+			{Value: s.domainMax, Position: s.Map(s.domainMax), Label: FmtTickLabel(s.domainMax)},
 		}
 	}
 	return ticks
@@ -339,8 +339,8 @@ func niceStep(span float64, targetTicks int) float64 {
 	return niceVal * magnitude
 }
 
-// fmtTickLabel formats a tick value with minimal precision.
-func fmtTickLabel(v float64) string {
+// FmtTickLabel formats a tick value with minimal precision.
+func FmtTickLabel(v float64) string {
 	if v == 0 {
 		return "0"
 	}
