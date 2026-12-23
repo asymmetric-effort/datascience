@@ -309,6 +309,32 @@ func TestRandomizedSearchBestParams(t *testing.T) {
 	}
 }
 
+func TestRandomizedSearchBestEstimator(t *testing.T) {
+	X, y := makeData()
+	est := newMockEstimator()
+	rs := NewRandomizedSearchCV(est, map[string][]any{
+		"C": {0.1, 1.0},
+	}, 2).WithCV(3)
+	rs.Fit(X, y)
+
+	bestEst, err := rs.BestEstimator()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bestEst == nil {
+		t.Error("BestEstimator should not be nil")
+	}
+}
+
+func TestRandomizedSearchBestEstimatorNotFitted(t *testing.T) {
+	est := newMockEstimator()
+	rs := NewRandomizedSearchCV(est, map[string][]any{"C": {1.0}}, 1)
+	_, err := rs.BestEstimator()
+	if !errors.Is(err, base.ErrNotFitted) {
+		t.Error("BestEstimator before Fit should return ErrNotFitted")
+	}
+}
+
 func TestRandomizedSearchBestScore(t *testing.T) {
 	X, y := makeData()
 	est := newMockEstimator()

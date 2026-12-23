@@ -168,7 +168,11 @@ func (s *SGDClassifier) getLearningRate() float64 {
 	case "invscaling":
 		return s.Eta0 / math.Pow(s.t, s.PowerT)
 	default: // optimal
-		return 1.0 / (s.Alpha * s.t)
+		denom := s.Alpha * s.t
+		if denom < 1e-15 {
+			denom = 1e-15
+		}
+		return 1.0 / denom
 	}
 }
 
@@ -485,7 +489,11 @@ func (s *SGDRegressor) getRegressorLR() float64 {
 	case "invscaling":
 		return s.Eta0 / math.Pow(s.t, s.PowerT)
 	default:
-		return 1.0 / (s.Alpha * s.t)
+		denom := s.Alpha * s.t
+		if denom < 1e-15 {
+			denom = 1e-15
+		}
+		return 1.0 / denom
 	}
 }
 

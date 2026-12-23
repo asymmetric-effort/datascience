@@ -8,6 +8,7 @@ import (
 	"io"
 	"math"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/asymmetric-effort/datascience/lib/vizgo/canvas"
@@ -342,14 +343,11 @@ func (r *Renderer) WriteSVG(w io.Writer) error {
 
 // SaveSVG writes the SVG document to a file.
 func (r *Renderer) SaveSVG(filename string) error {
-	dir := filename
-	for i := len(dir) - 1; i >= 0; i-- {
-		if dir[i] == '/' {
-			dir = dir[:i]
-			if err := os.MkdirAll(dir, 0755); err != nil {
-				return err
-			}
-			break
+	filename = filepath.Clean(filename)
+	dir := filepath.Dir(filename)
+	if dir != "." {
+		if err := os.MkdirAll(dir, 0755); err != nil {
+			return err
 		}
 	}
 	return os.WriteFile(filename, []byte(r.SVG()), 0644)

@@ -11,6 +11,7 @@ import (
 	"io"
 	"math"
 	"os"
+	"path/filepath"
 
 	"github.com/asymmetric-effort/datascience/lib/vizgo/canvas"
 )
@@ -60,10 +61,13 @@ func New(width, height int) *Renderer {
 }
 
 // WithDPI sets the DPI scale factor. The image is re-allocated at logical × dpi.
-// DPI <= 0 defaults to 1. DPI > 4 is allowed but uses more memory.
+// DPI <= 0 defaults to 1. DPI is capped at 16 to prevent excessive memory use.
 func (r *Renderer) WithDPI(dpi int) *Renderer {
 	if dpi <= 0 {
 		dpi = 1
+	}
+	if dpi > 16 {
+		dpi = 16 // cap to prevent OOM (16× on 1200×800 = ~590MB)
 	}
 	r.dpi = dpi
 	r.img = image.NewRGBA(image.Rect(0, 0, r.w*dpi, r.h*dpi))
@@ -99,6 +103,13 @@ func (r *Renderer) WritePNG(w io.Writer) error {
 
 // SavePNG saves the PNG to a file.
 func (r *Renderer) SavePNG(filename string) error {
+	filename = filepath.Clean(filename)
+	dir := filepath.Dir(filename)
+	if dir != "." {
+		if err := os.MkdirAll(dir, 0755); err != nil {
+			return err
+		}
+	}
 	f, err := os.Create(filename)
 	if err != nil {
 		return err
