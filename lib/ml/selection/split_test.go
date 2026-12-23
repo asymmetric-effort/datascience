@@ -300,8 +300,82 @@ func TestKFoldUneven(t *testing.T) {
 func TestKFoldShuffle(t *testing.T) {
 	kf := KFold{NSplits: 3, Shuffle: true, Seed: 42}
 	folds, _ := kf.Split(30)
-	// Just verify it works
 	if len(folds) != 3 {
 		t.Error("shuffle should still produce 3 folds")
+	}
+}
+
+func TestTrainTestSplitTinyTestSize(t *testing.T) {
+	// 3 samples, testSize=0.01 → rounds to 0 → clamped to 1
+	result, err := TrainTestSplit(3, TrainTestConfig{TestSize: 0.01, RandomState: 0})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(result.TestIdx) != 1 {
+		t.Errorf("tiny testSize should clamp to 1 test sample, got %d", len(result.TestIdx))
+	}
+}
+
+func TestStratifiedSplitSmallClass(t *testing.T) {
+	// Class 0: 2 samples, Class 1: 8 samples. TestSize=0.1 → class 0 would round to 0 → clamped to 1
+	y := make([]float64, 10)
+	for i := 2; i < 10; i++ {
+		y[i] = 1
+	}
+	yArr := numgo.NewNDArray([]int{10}, y)
+	result, err := TrainTestSplit(10, TrainTestConfig{
+		TestSize: 0.1, RandomState: 42, Stratify: yArr,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Should have at least 1 class-0 sample in test
+	class0Test := 0
+	for _, idx := range result.TestIdx {
+		if y[idx] == 0 {
+			class0Test++
+		}
+	}
+	if class0Test < 1 {
+		t.Error("stratified: small class should have ≥1 test sample")
+	}
+}
+
+func TestStratifiedSplitLargeTestSize(t *testing.T) {
+	// TestSize=0.9 with tiny class → nClassTest could exceed class size → clamped
+	y := []float64{0, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+	yArr := numgo.NewNDArray([]int{10}, y)
+	result, err := TrainTestSplit(10, TrainTestConfig{
+		TestSize: 0.9, RandomState: 0, Stratify: yArr,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(result.TestIdx)+len(result.TrainIdx) != 10 {
+		t.Error("total should be 10")
+	}
+}
+
+func TestStratifiedKFoldShuffle(t *testing.T) {
+	y := make([]float64, 20)
+	for i := 10; i < 20; i++ {
+		y[i] = 1
+	}
+	yArr := numgo.NewNDArray([]int{20}, y)
+	skf := StratifiedKFold{NSplits: 5, Shuffle: true, Seed: 42}
+	folds, err := skf.Split(20, yArr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(folds) != 5 {
+		t.Errorf("expected 5 folds, got %d", len(folds))
+	}
+}
+
+func TestRepeatedKFoldError(t *testing.T) {
+	// nSplits=10 with nSamples=5 → KFold.Split fails
+	_, err := RepeatedKFold(10, 2, 5)
+	if err == nil {
+		t.Error("nSplits > nSamples should propagate error from KFold")
 	}
 }

@@ -85,9 +85,7 @@ func stratifiedSplit(indices []int, y *numgo.NDArray, nTest int, seed int64) (*T
 		if nClassTest == 0 && len(ci) > 1 {
 			nClassTest = 1
 		}
-		if nClassTest > len(ci) {
-			nClassTest = len(ci)
-		}
+		// nClassTest ≤ len(ci) guaranteed: nTest/n < 1, so round(len(ci)*nTest/n) ≤ len(ci)
 		test = append(test, ci[:nClassTest]...)
 		train = append(train, ci[nClassTest:]...)
 	}

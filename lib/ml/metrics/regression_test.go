@@ -271,3 +271,25 @@ func TestNMIShapeMismatch(t *testing.T) {
 		t.Error("shape mismatch should error")
 	}
 }
+
+func TestARISingleElement(t *testing.T) {
+	// n=1 → nC2=choose2(1)=0 → returns 0
+	ari, err := ARI(arr(0), arr(0))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ari != 0 {
+		t.Errorf("single element ARI: expected 0, got %f", ari)
+	}
+}
+
+func TestARITrivialIdentical(t *testing.T) {
+	// Two elements, same labeling → maxIndex == expected → returns 1
+	ari, err := ARI(arr(0, 1), arr(0, 1))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if math.Abs(ari-1.0) > 1e-10 {
+		t.Errorf("trivial identical ARI: expected 1.0, got %f", ari)
+	}
+}
