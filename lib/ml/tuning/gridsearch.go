@@ -339,6 +339,14 @@ func (r *RandomizedSearchCV) BestScore() (float64, error) {
 	return r.results[r.bestIdx].MeanScore, nil
 }
 
+// BestEstimator returns the estimator (refitted with best params if Refit=true).
+func (r *RandomizedSearchCV) BestEstimator() (base.Estimator, error) {
+	if !r.fitted {
+		return nil, base.ErrNotFitted
+	}
+	return r.estimator, nil
+}
+
 func (r *RandomizedSearchCV) CVResults() []CVResult {
 	return r.results
 }

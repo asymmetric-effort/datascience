@@ -124,6 +124,66 @@ func (mn *MarkovNetwork) RenderSVG() (string, error) {
 	return ng.SVG(), nil
 }
 
+// RenderPNG returns valid PNG bytes of the Markov network.
+func (mn *MarkovNetwork) RenderPNG() ([]byte, error) {
+	if mn == nil {
+		return nil, errors.New("nil model")
+	}
+	nodes := mn.Nodes()
+	edges := mn.Edges()
+	if len(nodes) == 0 {
+		return nil, errors.New("empty model")
+	}
+	pos := vizgraph.NewForceDirected(nodes, edges).Compute()
+	ng := vizgraph.NewNetworkGraph(nodes, edges, pos).
+		WithDirected(false).WithLabels(true).WithTitle("Markov Network")
+	r := png.New(800, 600)
+	ng.Render(r)
+	return r.PNG(), nil
+}
+
+// SaveSVG renders and saves the Markov network to an SVG file.
+func (mn *MarkovNetwork) SaveSVG(filename string) error {
+	if mn == nil {
+		return errors.New("nil model")
+	}
+	nodes := mn.Nodes()
+	edges := mn.Edges()
+	pos := vizgraph.NewForceDirected(nodes, edges).Compute()
+	ng := vizgraph.NewNetworkGraph(nodes, edges, pos).
+		WithDirected(false).WithLabels(true).WithTitle("Markov Network")
+	return ng.SaveSVG(filename)
+}
+
+// SavePNG renders and saves the Markov network to a PNG file.
+func (mn *MarkovNetwork) SavePNG(filename string) error {
+	if mn == nil {
+		return errors.New("nil model")
+	}
+	nodes := mn.Nodes()
+	edges := mn.Edges()
+	pos := vizgraph.NewForceDirected(nodes, edges).Compute()
+	ng := vizgraph.NewNetworkGraph(nodes, edges, pos).
+		WithDirected(false).WithLabels(true).WithTitle("Markov Network")
+	r := png.New(800, 600)
+	ng.Render(r)
+	return r.SavePNG(filename)
+}
+
+// RenderToCanvas renders the Markov network onto the given canvas.
+func (mn *MarkovNetwork) RenderToCanvas(cv canvas.Canvas) error {
+	if mn == nil {
+		return errors.New("nil model")
+	}
+	nodes := mn.Nodes()
+	edges := mn.Edges()
+	pos := vizgraph.NewForceDirected(nodes, edges).Compute()
+	ng := vizgraph.NewNetworkGraph(nodes, edges, pos).
+		WithDirected(false).WithLabels(true)
+	ng.Render(cv)
+	return nil
+}
+
 // RenderSVG returns valid SVG string of the Naive Bayes model.
 func (nb *NaiveBayes) RenderSVG() (string, error) {
 	if nb == nil {
@@ -140,4 +200,64 @@ func (nb *NaiveBayes) RenderSVG() (string, error) {
 	ng := vizgraph.NewNetworkGraph(nodes, edges, pos).
 		WithDirected(true).WithLabels(true).WithTitle("Naive Bayes")
 	return ng.SVG(), nil
+}
+
+// RenderPNG returns valid PNG bytes of the Naive Bayes model.
+func (nb *NaiveBayes) RenderPNG() ([]byte, error) {
+	if nb == nil {
+		return nil, errors.New("nil model")
+	}
+	nodes := nb.Nodes()
+	edges := nb.Edges()
+	if len(nodes) == 0 {
+		return nil, errors.New("empty model")
+	}
+	pos := vizgraph.NewCircular(nodes, edges).Compute()
+	ng := vizgraph.NewNetworkGraph(nodes, edges, pos).
+		WithDirected(true).WithLabels(true).WithTitle("Naive Bayes")
+	r := png.New(800, 600)
+	ng.Render(r)
+	return r.PNG(), nil
+}
+
+// SaveSVG renders and saves the Naive Bayes model to an SVG file.
+func (nb *NaiveBayes) SaveSVG(filename string) error {
+	if nb == nil {
+		return errors.New("nil model")
+	}
+	nodes := nb.Nodes()
+	edges := nb.Edges()
+	pos := vizgraph.NewCircular(nodes, edges).Compute()
+	ng := vizgraph.NewNetworkGraph(nodes, edges, pos).
+		WithDirected(true).WithLabels(true).WithTitle("Naive Bayes")
+	return ng.SaveSVG(filename)
+}
+
+// SavePNG renders and saves the Naive Bayes model to a PNG file.
+func (nb *NaiveBayes) SavePNG(filename string) error {
+	if nb == nil {
+		return errors.New("nil model")
+	}
+	nodes := nb.Nodes()
+	edges := nb.Edges()
+	pos := vizgraph.NewCircular(nodes, edges).Compute()
+	ng := vizgraph.NewNetworkGraph(nodes, edges, pos).
+		WithDirected(true).WithLabels(true).WithTitle("Naive Bayes")
+	r := png.New(800, 600)
+	ng.Render(r)
+	return r.SavePNG(filename)
+}
+
+// RenderToCanvas renders the Naive Bayes model onto the given canvas.
+func (nb *NaiveBayes) RenderToCanvas(cv canvas.Canvas) error {
+	if nb == nil {
+		return errors.New("nil model")
+	}
+	nodes := nb.Nodes()
+	edges := nb.Edges()
+	pos := vizgraph.NewCircular(nodes, edges).Compute()
+	ng := vizgraph.NewNetworkGraph(nodes, edges, pos).
+		WithDirected(true).WithLabels(true)
+	ng.Render(cv)
+	return nil
 }
