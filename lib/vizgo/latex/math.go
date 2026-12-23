@@ -164,18 +164,41 @@ func extractBraced(s string) string {
 
 // RenderMathToUnicode replaces LaTeX commands with Unicode equivalents.
 func RenderMathToUnicode(s string) string {
-	// Replace Greek letters (longest match first)
-	for cmd, uni := range greekLetters {
-		s = strings.ReplaceAll(s, cmd, uni)
-	}
-	for cmd, uni := range mathSymbols {
-		s = strings.ReplaceAll(s, cmd, uni)
+	// Sort commands by length descending to prevent partial matches
+	// (e.g., \in matching inside \infty)
+	sorted := sortedReplacements()
+	for _, r := range sorted {
+		s = strings.ReplaceAll(s, r.cmd, r.uni)
 	}
 	// Remove remaining braces
 	s = strings.ReplaceAll(s, "{", "")
 	s = strings.ReplaceAll(s, "}", "")
-	// Remove leftover backslashes from unknown commands (render as literal)
 	return s
+}
+
+type replacement struct {
+	cmd string
+	uni string
+}
+
+// sortedReplacements returns all LaTeX commands sorted by length descending.
+func sortedReplacements() []replacement {
+	var all []replacement
+	for cmd, uni := range greekLetters {
+		all = append(all, replacement{cmd, uni})
+	}
+	for cmd, uni := range mathSymbols {
+		all = append(all, replacement{cmd, uni})
+	}
+	// Sort by command length descending (longest first prevents partial matches)
+	for i := 0; i < len(all)-1; i++ {
+		for j := i + 1; j < len(all); j++ {
+			if len(all[j].cmd) > len(all[i].cmd) {
+				all[i], all[j] = all[j], all[i]
+			}
+		}
+	}
+	return all
 }
 
 // RenderToPlainText converts a LaTeX math string to plain Unicode text.
