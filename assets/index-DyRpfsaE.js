@@ -38,7 +38,7 @@ func main() {
         map[string]int{"Rain": 1},
     )
     fmt.Println(result)
-}`})}),Q(`p`,{children:[`See the `,Q(x,{to:`/docs`,children:`documentation`}),` for complete getting-started guides, or jump to `,Q(x,{to:`/tutorials`,children:`tutorials`}),` for step-by-step walkthroughs.`]})]}),Q(`section`,{className:`section`,children:[Q(`h2`,{children:`Features`}),Q(`div`,{className:`features-grid`,children:[Q(`div`,{className:`feature-card`,children:[Q(`h3`,{children:`Probabilistic Graphical Models`}),Q(`p`,{children:`13 model types including BayesianNetwork, MarkovNetwork, DynamicBN, NaiveBayes, SEM, FactorGraph, JunctionTree, and more. 7 inference algorithms, 15+ learning algorithms.`})]}),Q(`div`,{className:`feature-card`,children:[Q(`h3`,{children:`TensorFlow / Deep Learning`}),Q(`p`,{children:[`TensorFlow-compatible deep learning via the `,Q(`code`,{children:`lib/tensorflow`}),` package. Neural network construction, training, and inference in pure Go.`]})]}),Q(`div`,{className:`feature-card`,children:[Q(`h3`,{children:`BLAS Linear Algebra`}),Q(`p`,{children:[`High-performance BLAS routines for matrix multiplication, decomposition, eigenvalue computation, and other linear algebra operations via `,Q(`code`,{children:`lib/numgo`}),`.`]})]}),Q(`div`,{className:`feature-card`,children:[Q(`h3`,{children:`Financial Modeling`}),Q(`p`,{children:`Tools for quantitative finance including time series analysis, risk modeling, portfolio optimization, and statistical forecasting.`})]}),Q(`div`,{className:`feature-card`,children:[Q(`h3`,{children:`Statistical Computing`}),Q(`p`,{children:[`Comprehensive statistical distributions, hypothesis tests, optimization routines, and special functions via `,Q(`code`,{children:`lib/scigo`}),` (scipy equivalent).`]})]}),Q(`div`,{className:`feature-card`,children:[Q(`h3`,{children:`Graph Algorithms`}),Q(`p`,{children:[`Directed and undirected graphs with topological sort, d-separation, connected components, shortest paths, and more via `,Q(`code`,{children:`lib/graphgo`}),` (networkx equivalent).`]})]}),Q(`div`,{className:`feature-card`,children:[Q(`h3`,{children:`Tabular Data`}),Q(`p`,{children:[`DataFrames, Series, CSV/Parquet/Excel I/O, filtering, groupby, and merge operations via `,Q(`code`,{children:`lib/tabgo`}),` (pandas equivalent).`]})]}),Q(`div`,{className:`feature-card`,children:[Q(`h3`,{children:`GPU Compute Backend`}),Q(`p`,{children:[`Optional GPU acceleration via the `,Q(`code`,{children:`lib/gpu`}),` package for compute-intensive operations on large networks and deep learning models.`]})]}),Q(`div`,{className:`feature-card`,children:[Q(`h3`,{children:`Causal Inference`}),Q(`p`,{children:`Do-calculus interventional queries, back-door and front-door identification, ATE estimation with DoubleML, naive adjustment, and IV regression.`})]}),Q(`div`,{className:`feature-card`,children:[Q(`h3`,{children:`LLM Integration`}),Q(`p`,{children:`Expert-in-the-loop structure learning with LLM client support for AI-assisted model construction and knowledge elicitation.`})]}),Q(`div`,{className:`feature-card`,children:[Q(`h3`,{children:`40 Built-in Datasets`}),Q(`p`,{children:`Ready-to-use CSV datasets for structure learning, parameter estimation, benchmarking, and general machine learning tasks.`})]}),Q(`div`,{className:`feature-card`,children:[Q(`h3`,{children:`Near-Zero Dependencies`}),Q(`p`,{children:`Built entirely in Go with custom implementations of numpy (numgo), scipy (scigo), networkx (graphgo), and pandas (tabgo). No cgo, no external libraries.`})]})]})]}),Q(`section`,{className:`section`,children:[Q(`h2`,{children:`Why datascience?`}),Q(`p`,{children:`datascience brings comprehensive data science and machine learning capabilities to the Go ecosystem. Whether you need probabilistic graphical models (inspired by pgmpy), deep learning (TensorFlow-compatible), BLAS linear algebra, or financial modeling -- this library provides a unified, pure Go solution.`}),Q(`p`,{children:[`Every numerical primitive -- linear algebra, statistical distributions, graph algorithms, tabular data processing -- is implemented from scratch in pure Go. This means `,Q(`code`,{children:`go build`}),` just works, cross-compilation just works, and static binaries just work.`]}),Q(`p`,{children:[`The layered architecture means you can use individual packages independently. Need just matrix math? Import `,Q(`code`,{children:`lib/numgo`}),`. Just graphs? Import `,Q(`code`,{children:`lib/graphgo`}),`. Just PGMs? Import `,Q(`code`,{children:`lib/pgm`}),`. Just deep learning? Import `,Q(`code`,{children:`lib/tensorflow`}),`.`]})]})]})}function $({to:e,children:t,class:n}){return Q(`a`,{href:`javascript:void(0)`,onClick:t=>{t.preventDefault();let n=document.getElementById(e);n&&n.scrollIntoView({behavior:`smooth`,block:`start`})},className:n||``,children:t})}function ru(){return m({title:`Documentation — datascience.asymmetric-effort.com`,description:`Comprehensive documentation for datascience, a pure Go library for data science and machine learning. PGMs, TensorFlow, BLAS, financial modeling, and more.`,canonical:`https://datascience.asymmetric-effort.com/#/docs`}),Q(`div`,{className:`page`,children:[Q(`h1`,{children:`Documentation`}),Q(`nav`,{className:`page-toc`,children:[Q(`strong`,{children:`On this page:`}),` `,Q($,{to:`overview`,children:`Overview`}),` | `,Q($,{to:`installation`,children:`Installation`}),` | `,Q($,{to:`getting-started`,children:`Getting Started`}),` | `,Q($,{to:`architecture`,children:`Architecture`}),` | `,Q($,{to:`library-packages`,children:`Library Packages`}),` | `,Q($,{to:`pgm-packages`,children:`PGM Packages`}),` | `,Q($,{to:`file-formats`,children:`File Formats`}),` | `,Q($,{to:`example-models`,children:`Example Models`}),` | `,Q($,{to:`datasets`,children:`Datasets`}),` | `,Q($,{to:`testing`,children:`Testing`}),` | `,Q($,{to:`configuration`,children:`Configuration`}),` | `,Q($,{to:`contributing`,children:`Contributing`})]}),Q(`section`,{className:`section`,id:`overview`,children:[Q(`h2`,{children:`Overview`}),Q(`p`,{children:[Q(`strong`,{children:`datascience`}),` is a comprehensive pure Go library for data science and machine learning. It provides tools for probabilistic graphical models (PGMs), TensorFlow-compatible deep learning, BLAS linear algebra, financial modeling, statistical computing, and more.`]}),Q(`p`,{children:[`All numerical primitives -- linear algebra, statistical distributions, graph algorithms, and tabular data processing -- are implemented from scratch in pure Go. There are no C bindings, no cgo, no third-party module dependencies. The result is a library that compiles to a single static binary with `,Q(`code`,{children:`go build`}),`, cross-compiles trivially, and deploys without runtime dependencies.`]}),Q(`p`,{children:`The library includes approximately 5,000 tests and 392 cross-validation fixtures covering inference, learning, sampling, serialization, and cross-validation across all packages.`}),Q(`h3`,{children:`Key Capabilities`}),Q(`ul`,{children:[Q(`li`,{children:[Q(`strong`,{children:`Probabilistic Graphical Models`}),`: 13 model types, 7 inference algorithms, 15+ learning algorithms, 16 CI tests, 13 scoring functions (via `,Q(`code`,{children:`lib/pgm`}),`)`]}),Q(`li`,{children:[Q(`strong`,{children:`TensorFlow / Deep Learning`}),`: Neural network construction, training, and inference (via `,Q(`code`,{children:`lib/tensorflow`}),`)`]}),Q(`li`,{children:[Q(`strong`,{children:`BLAS Linear Algebra`}),`: N-dimensional arrays, matrices, vectors, decompositions (via `,Q(`code`,{children:`lib/numgo`}),`)`]}),Q(`li`,{children:[Q(`strong`,{children:`Statistical Computing`}),`: Distributions, optimization, hypothesis tests, special functions (via `,Q(`code`,{children:`lib/scigo`}),`)`]}),Q(`li`,{children:[Q(`strong`,{children:`Graph Algorithms`}),`: Directed/undirected graphs, topological sort, d-separation, connected components (via `,Q(`code`,{children:`lib/graphgo`}),`)`]}),Q(`li`,{children:[Q(`strong`,{children:`Tabular Data`}),`: DataFrames, Series, CSV/Parquet/Excel I/O (via `,Q(`code`,{children:`lib/tabgo`}),`)`]}),Q(`li`,{children:[Q(`strong`,{children:`GPU Acceleration`}),`: Optional GPU compute backend for large-scale operations (via `,Q(`code`,{children:`lib/gpu`}),`)`]}),Q(`li`,{children:[Q(`strong`,{children:`10 file formats`}),`: BIF, XMLBIF, NET, UAI, XDSL, PomdpX, XBN, CSV, JSON, XML`]}),Q(`li`,{children:[Q(`strong`,{children:`25 built-in example models`}),` and `,Q(`strong`,{children:`40 built-in datasets`})]}),Q(`li`,{children:[Q(`strong`,{children:`LLM integration`}),` for expert-in-the-loop structure learning`]})]}),Q(`h3`,{children:`Relationship to pgmpy`}),Q(`p`,{children:[`The PGM module (`,Q(`code`,{children:`lib/pgm`}),`) is inspired by `,Q(`a`,{href:`https://pgmpy.org`,target:`_blank`,rel:`noopener noreferrer`,children:`pgmpy`}),` and follows similar API patterns where possible. If you have used pgmpy in Python, the concepts and workflows will feel familiar. However, datascience is not a direct port -- it is a ground-up reimplementation in Go with its own design decisions, particularly around the near-zero-dependency philosophy.`]}),Q(`p`,{children:[`Where pgmpy relies on numpy, scipy, networkx, and pandas, datascience provides its own equivalents:`,Q(`code`,{children:`numgo`}),`, `,Q(`code`,{children:`scigo`}),`, `,Q(`code`,{children:`graphgo`}),`, and `,Q(`code`,{children:`tabgo`}),`. These are general-purpose libraries that can be used independently of the PGM layer.`]})]}),Q(`section`,{className:`section`,id:`installation`,children:[Q(`h2`,{children:`Installation`}),Q(`h3`,{children:`Go Module`}),Q(`pre`,{children:Q(`code`,{children:`go get github.com/asymmetric-effort/datascience`})}),Q(`p`,{children:[`Requires `,Q(`strong`,{children:`Go 1.21`}),` or later. No C compiler needed, no system libraries needed. Works on Linux, macOS, and Windows. Cross-compilation works out of the box.`]}),Q(`h3`,{children:`From Source`}),Q(`pre`,{children:Q(`code`,{children:`git clone https://github.com/asymmetric-effort/datascience.git
+}`})}),Q(`p`,{children:[`See the `,Q(x,{to:`/docs`,children:`documentation`}),` for complete getting-started guides, or jump to `,Q(x,{to:`/tutorials`,children:`tutorials`}),` for step-by-step walkthroughs.`]})]}),Q(`section`,{className:`section`,children:[Q(`h2`,{children:`Features`}),Q(`div`,{className:`features-grid`,children:[Q(`div`,{className:`feature-card`,children:[Q(`h3`,{children:`Probabilistic Graphical Models`}),Q(`p`,{children:`13 model types including BayesianNetwork, MarkovNetwork, DynamicBN, NaiveBayes, SEM, FactorGraph, JunctionTree, and more. 7 inference algorithms, 15+ learning algorithms.`})]}),Q(`div`,{className:`feature-card`,children:[Q(`h3`,{children:`TensorFlow / Deep Learning`}),Q(`p`,{children:[`TensorFlow-compatible deep learning via the `,Q(`code`,{children:`lib/tensorflow`}),` package. Neural network construction, training, and inference in pure Go.`]})]}),Q(`div`,{className:`feature-card`,children:[Q(`h3`,{children:`BLAS Linear Algebra`}),Q(`p`,{children:[`High-performance BLAS routines for matrix multiplication, decomposition, eigenvalue computation, and other linear algebra operations via `,Q(`code`,{children:`lib/numgo`}),`.`]})]}),Q(`div`,{className:`feature-card`,children:[Q(`h3`,{children:`Financial Modeling`}),Q(`p`,{children:`Tools for quantitative finance including time series analysis, risk modeling, portfolio optimization, and statistical forecasting.`})]}),Q(`div`,{className:`feature-card`,children:[Q(`h3`,{children:`Statistical Computing`}),Q(`p`,{children:[`Comprehensive statistical distributions, hypothesis tests, optimization routines, and special functions via `,Q(`code`,{children:`lib/scigo`}),` (scipy equivalent).`]})]}),Q(`div`,{className:`feature-card`,children:[Q(`h3`,{children:`Graph Algorithms`}),Q(`p`,{children:[`Directed and undirected graphs with topological sort, d-separation, connected components, shortest paths, and more via `,Q(`code`,{children:`lib/graphgo`}),` (networkx equivalent).`]})]}),Q(`div`,{className:`feature-card`,children:[Q(`h3`,{children:`Tabular Data`}),Q(`p`,{children:[`DataFrames, Series, CSV/Parquet/Excel I/O, filtering, groupby, and merge operations via `,Q(`code`,{children:`lib/tabgo`}),` (pandas equivalent).`]})]}),Q(`div`,{className:`feature-card`,children:[Q(`h3`,{children:`GPU Compute Backend`}),Q(`p`,{children:[`Optional GPU acceleration via the `,Q(`code`,{children:`lib/gpu`}),` package for compute-intensive operations on large networks and deep learning models.`]})]}),Q(`div`,{className:`feature-card`,children:[Q(`h3`,{children:`Causal Inference`}),Q(`p`,{children:`Do-calculus interventional queries, back-door and front-door identification, ATE estimation with DoubleML, naive adjustment, and IV regression.`})]}),Q(`div`,{className:`feature-card`,children:[Q(`h3`,{children:`LLM Integration`}),Q(`p`,{children:`Expert-in-the-loop structure learning with LLM client support for AI-assisted model construction and knowledge elicitation.`})]}),Q(`div`,{className:`feature-card`,children:[Q(`h3`,{children:`40 Built-in Datasets`}),Q(`p`,{children:`Ready-to-use CSV datasets for structure learning, parameter estimation, benchmarking, and general machine learning tasks.`})]}),Q(`div`,{className:`feature-card`,children:[Q(`h3`,{children:`Near-Zero Dependencies`}),Q(`p`,{children:`Built entirely in Go with custom implementations of numpy (numgo), scipy (scigo), networkx (graphgo), and pandas (tabgo). No cgo, no external libraries.`})]})]})]}),Q(`section`,{className:`section`,children:[Q(`h2`,{children:`Why datascience?`}),Q(`p`,{children:`datascience brings comprehensive data science and machine learning capabilities to the Go ecosystem. Whether you need probabilistic graphical models (inspired by pgmpy), deep learning (TensorFlow-compatible), BLAS linear algebra, or financial modeling -- this library provides a unified, pure Go solution.`}),Q(`p`,{children:[`Every numerical primitive -- linear algebra, statistical distributions, graph algorithms, tabular data processing -- is implemented from scratch in pure Go. This means `,Q(`code`,{children:`go build`}),` just works, cross-compilation just works, and static binaries just work.`]}),Q(`p`,{children:[`The layered architecture means you can use individual packages independently. Need just matrix math? Import `,Q(`code`,{children:`lib/numgo`}),`. Just graphs? Import `,Q(`code`,{children:`lib/graphgo`}),`. Just PGMs? Import `,Q(`code`,{children:`lib/pgm`}),`. Just deep learning? Import `,Q(`code`,{children:`lib/tensorflow`}),`.`]})]})]})}function $({to:e,children:t,class:n}){return Q(`a`,{href:`javascript:void(0)`,onClick:t=>{t.preventDefault();let n=document.getElementById(e);n&&n.scrollIntoView({behavior:`smooth`,block:`start`})},className:n||``,children:t})}function ru(){return m({title:`Documentation — datascience.asymmetric-effort.com`,description:`Comprehensive documentation for datascience, a pure Go library for data science and machine learning. PGMs, TensorFlow, BLAS, financial modeling, and more.`,canonical:`https://datascience.asymmetric-effort.com/#/docs`}),Q(`div`,{className:`page`,children:[Q(`h1`,{children:`Documentation`}),Q(`nav`,{className:`page-toc`,children:[Q(`strong`,{children:`On this page:`}),` `,Q($,{to:`overview`,children:`Overview`}),` | `,Q($,{to:`installation`,children:`Installation`}),` | `,Q($,{to:`getting-started`,children:`Getting Started`}),` | `,Q($,{to:`architecture`,children:`Architecture`}),` | `,Q($,{to:`library-packages`,children:`Library Packages`}),` | `,Q($,{to:`pgm-packages`,children:`PGM Packages`}),` | `,Q($,{to:`file-formats`,children:`File Formats`}),` | `,Q($,{to:`example-models`,children:`Example Models`}),` | `,Q($,{to:`datasets`,children:`Datasets`}),` | `,Q($,{to:`testing`,children:`Testing`}),` | `,Q($,{to:`configuration`,children:`Configuration`}),` | `,Q($,{to:`contributing`,children:`Contributing`}),` | `,Q($,{to:`arch-vizgo`,children:`vizgo Architecture`}),` | `,Q($,{to:`arch-ml`,children:`ml Architecture`}),` | `,Q($,{to:`arch-prep`,children:`prep Architecture`})]}),Q(`section`,{className:`section`,id:`overview`,children:[Q(`h2`,{children:`Overview`}),Q(`p`,{children:[Q(`strong`,{children:`datascience`}),` is a comprehensive pure Go library for data science and machine learning. It provides tools for probabilistic graphical models (PGMs), TensorFlow-compatible deep learning, BLAS linear algebra, financial modeling, statistical computing, and more.`]}),Q(`p`,{children:[`All numerical primitives -- linear algebra, statistical distributions, graph algorithms, and tabular data processing -- are implemented from scratch in pure Go. There are no C bindings, no cgo, no third-party module dependencies. The result is a library that compiles to a single static binary with `,Q(`code`,{children:`go build`}),`, cross-compiles trivially, and deploys without runtime dependencies.`]}),Q(`p`,{children:`The library includes approximately 5,000 tests and 392 cross-validation fixtures covering inference, learning, sampling, serialization, and cross-validation across all packages.`}),Q(`h3`,{children:`Key Capabilities`}),Q(`ul`,{children:[Q(`li`,{children:[Q(`strong`,{children:`Probabilistic Graphical Models`}),`: 13 model types, 7 inference algorithms, 15+ learning algorithms, 16 CI tests, 13 scoring functions (via `,Q(`code`,{children:`lib/pgm`}),`)`]}),Q(`li`,{children:[Q(`strong`,{children:`TensorFlow / Deep Learning`}),`: Neural network construction, training, and inference (via `,Q(`code`,{children:`lib/tensorflow`}),`)`]}),Q(`li`,{children:[Q(`strong`,{children:`BLAS Linear Algebra`}),`: N-dimensional arrays, matrices, vectors, decompositions (via `,Q(`code`,{children:`lib/numgo`}),`)`]}),Q(`li`,{children:[Q(`strong`,{children:`Statistical Computing`}),`: Distributions, optimization, hypothesis tests, special functions (via `,Q(`code`,{children:`lib/scigo`}),`)`]}),Q(`li`,{children:[Q(`strong`,{children:`Graph Algorithms`}),`: Directed/undirected graphs, topological sort, d-separation, connected components (via `,Q(`code`,{children:`lib/graphgo`}),`)`]}),Q(`li`,{children:[Q(`strong`,{children:`Tabular Data`}),`: DataFrames, Series, CSV/Parquet/Excel I/O (via `,Q(`code`,{children:`lib/tabgo`}),`)`]}),Q(`li`,{children:[Q(`strong`,{children:`GPU Acceleration`}),`: Optional GPU compute backend for large-scale operations (via `,Q(`code`,{children:`lib/gpu`}),`)`]}),Q(`li`,{children:[Q(`strong`,{children:`10 file formats`}),`: BIF, XMLBIF, NET, UAI, XDSL, PomdpX, XBN, CSV, JSON, XML`]}),Q(`li`,{children:[Q(`strong`,{children:`25 built-in example models`}),` and `,Q(`strong`,{children:`40 built-in datasets`})]}),Q(`li`,{children:[Q(`strong`,{children:`LLM integration`}),` for expert-in-the-loop structure learning`]})]}),Q(`h3`,{children:`Relationship to pgmpy`}),Q(`p`,{children:[`The PGM module (`,Q(`code`,{children:`lib/pgm`}),`) is inspired by `,Q(`a`,{href:`https://pgmpy.org`,target:`_blank`,rel:`noopener noreferrer`,children:`pgmpy`}),` and follows similar API patterns where possible. If you have used pgmpy in Python, the concepts and workflows will feel familiar. However, datascience is not a direct port -- it is a ground-up reimplementation in Go with its own design decisions, particularly around the near-zero-dependency philosophy.`]}),Q(`p`,{children:[`Where pgmpy relies on numpy, scipy, networkx, and pandas, datascience provides its own equivalents:`,Q(`code`,{children:`numgo`}),`, `,Q(`code`,{children:`scigo`}),`, `,Q(`code`,{children:`graphgo`}),`, and `,Q(`code`,{children:`tabgo`}),`. These are general-purpose libraries that can be used independently of the PGM layer.`]})]}),Q(`section`,{className:`section`,id:`installation`,children:[Q(`h2`,{children:`Installation`}),Q(`h3`,{children:`Go Module`}),Q(`pre`,{children:Q(`code`,{children:`go get github.com/asymmetric-effort/datascience`})}),Q(`p`,{children:[`Requires `,Q(`strong`,{children:`Go 1.21`}),` or later. No C compiler needed, no system libraries needed. Works on Linux, macOS, and Windows. Cross-compilation works out of the box.`]}),Q(`h3`,{children:`From Source`}),Q(`pre`,{children:Q(`code`,{children:`git clone https://github.com/asymmetric-effort/datascience.git
 cd datascience
 go test ./...`})}),Q(`h3`,{children:`Verify`}),Q(`pre`,{children:Q(`code`,{children:`# Run all tests to verify the installation
 go test ./...
@@ -441,7 +441,72 @@ cfg := config.Global()
 
 // Configuration is used internally by various packages
 // to control default inference methods, scoring functions,
-// numerical tolerances, and other global settings.`})}),Q(`p`,{children:`Configuration options include numerical tolerances for probability comparisons, default inference methods, default scoring functions for structure learning, convergence thresholds for iterative algorithms (EM, Belief Propagation), and logging verbosity.`})]}),Q(`section`,{className:`section`,id:`contributing`,children:[Q(`h2`,{children:`Contributing`}),Q(`p`,{children:[`Contributions are welcome. See the full`,` `,Q(`a`,{href:`https://github.com/asymmetric-effort/datascience/blob/main/CONTRIBUTING.md`,target:`_blank`,rel:`noopener noreferrer`,children:`CONTRIBUTING.md`}),` `,`for details.`]}),Q(`h3`,{children:`Development Workflow`}),Q(`ol`,{children:[Q(`li`,{children:`Fork the repository and clone your fork`}),Q(`li`,{children:[`Create a feature branch: `,Q(`code`,{children:`git checkout -b feature/my-feature`})]}),Q(`li`,{children:`Make changes and add tests`}),Q(`li`,{children:[`Run `,Q(`code`,{children:`go test ./...`}),` to verify all tests pass`]}),Q(`li`,{children:[`Run `,Q(`code`,{children:`go vet ./...`}),` for static analysis`]}),Q(`li`,{children:`Commit with a clear message and submit a pull request`})]}),Q(`h3`,{children:`Guidelines`}),Q(`ul`,{children:[Q(`li`,{children:[Q(`strong`,{children:`Near-zero dependencies:`}),` Do not add third-party modules. All functionality must be implemented in pure Go using only the standard library.`]}),Q(`li`,{children:[Q(`strong`,{children:`Tests required:`}),` All new functionality must include unit tests. Cross-validation tests against pgmpy are strongly encouraged.`]}),Q(`li`,{children:[Q(`strong`,{children:`Backward compatibility:`}),` Public API changes require discussion in an issue before implementation.`]}),Q(`li`,{children:[Q(`strong`,{children:`Documentation:`}),` Exported types and functions must have godoc comments.`]})]})]})]})}function iu(){return m({title:`Libraries — datascience.asymmetric-effort.com`,description:`Overview of all library packages in datascience: numgo, scigo, graphgo, tabgo, gpu, pgm, and tensorflow.`,canonical:`https://datascience.asymmetric-effort.com/#/libraries`}),Q(`div`,{className:`page`,children:[Q(`h1`,{children:`Libraries`}),Q(`nav`,{className:`page-toc`,children:[Q(`strong`,{children:`Packages:`}),` `,Q($,{to:`lib-overview`,children:`Overview`}),` | `,Q($,{to:`lib-numgo`,children:`numgo`}),` | `,Q($,{to:`lib-scigo`,children:`scigo`}),` | `,Q($,{to:`lib-graphgo`,children:`graphgo`}),` | `,Q($,{to:`lib-tabgo`,children:`tabgo`}),` | `,Q($,{to:`lib-gpu`,children:`gpu`}),` | `,Q($,{to:`lib-pgm`,children:`pgm`}),` | `,Q($,{to:`lib-tensorflow`,children:`tensorflow`})]}),Q(`section`,{className:`section`,id:`lib-overview`,children:[Q(`h2`,{children:`Overview`}),Q(`p`,{children:[`The datascience library is organized into independent, composable packages under `,Q(`code`,{children:`lib/`}),`. Each package can be imported and used on its own. The primitive packages (numgo, scigo, graphgo, tabgo) provide general-purpose data science foundations, while the domain packages (pgm, tensorflow) build on them for specific use cases.`]}),Q(`pre`,{children:Q(`code`,{children:`go get github.com/asymmetric-effort/datascience`})}),Q(`table`,{children:[Q(`thead`,{children:Q(`tr`,{children:[Q(`th`,{children:`Package`}),Q(`th`,{children:`Import Path`}),Q(`th`,{children:`Description`}),Q(`th`,{children:`Python Equivalent`})]})}),Q(`tbody`,{children:[Q(`tr`,{children:[Q(`td`,{children:Q(`strong`,{children:`numgo`})}),Q(`td`,{children:Q(`code`,{children:`lib/numgo`})}),Q(`td`,{children:`N-dimensional arrays, matrices, vectors, BLAS`}),Q(`td`,{children:`numpy`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`strong`,{children:`scigo`})}),Q(`td`,{children:Q(`code`,{children:`lib/scigo`})}),Q(`td`,{children:`Distributions, optimization, special functions`}),Q(`td`,{children:`scipy`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`strong`,{children:`graphgo`})}),Q(`td`,{children:Q(`code`,{children:`lib/graphgo`})}),Q(`td`,{children:`Directed/undirected graphs, algorithms`}),Q(`td`,{children:`networkx`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`strong`,{children:`tabgo`})}),Q(`td`,{children:Q(`code`,{children:`lib/tabgo`})}),Q(`td`,{children:`DataFrames, Series, CSV/Parquet I/O`}),Q(`td`,{children:`pandas`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`strong`,{children:`gpu`})}),Q(`td`,{children:Q(`code`,{children:`lib/gpu`})}),Q(`td`,{children:`GPU compute backend`}),Q(`td`,{children:`cupy / CUDA`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`strong`,{children:`pgm`})}),Q(`td`,{children:Q(`code`,{children:`lib/pgm/...`})}),Q(`td`,{children:`Probabilistic graphical models`}),Q(`td`,{children:`pgmpy`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`strong`,{children:`tensorflow`})}),Q(`td`,{children:Q(`code`,{children:`lib/tensorflow`})}),Q(`td`,{children:`Deep learning`}),Q(`td`,{children:`tensorflow`})]})]})]})]}),Q(`section`,{className:`section`,id:`lib-numgo`,children:[Q(`h2`,{children:`numgo -- Arrays, Matrices, and BLAS`}),Q(`p`,{children:[`Import: `,Q(`code`,{children:`github.com/asymmetric-effort/datascience/lib/numgo`})]}),Q(`p`,{children:`Pure Go implementation of N-dimensional arrays, 2D matrices, and 1D vectors with BLAS-level linear algebra operations. Provides the numerical foundation for all other packages.`}),Q(`h3`,{children:`Key Types`}),Q(`table`,{children:[Q(`thead`,{children:Q(`tr`,{children:[Q(`th`,{children:`Type`}),Q(`th`,{children:`Description`})]})}),Q(`tbody`,{children:[Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`NDArray`})}),Q(`td`,{children:`N-dimensional array with shape, stride, broadcasting, element-wise operations`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`Matrix`})}),Q(`td`,{children:`2D matrix with multiply, transpose, inverse, determinant, eigenvalues, decompositions`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`Vector`})}),Q(`td`,{children:`1D vector with dot product, norm, cross product, element-wise operations`})]})]})]}),Q(`h3`,{children:`Example`}),Q(`pre`,{children:Q(`code`,{children:`import "github.com/asymmetric-effort/datascience/lib/numgo"
+// numerical tolerances, and other global settings.`})}),Q(`p`,{children:`Configuration options include numerical tolerances for probability comparisons, default inference methods, default scoring functions for structure learning, convergence thresholds for iterative algorithms (EM, Belief Propagation), and logging verbosity.`})]}),Q(`section`,{className:`section`,id:`contributing`,children:[Q(`h2`,{children:`Contributing`}),Q(`p`,{children:[`Contributions are welcome. See the full`,` `,Q(`a`,{href:`https://github.com/asymmetric-effort/datascience/blob/main/CONTRIBUTING.md`,target:`_blank`,rel:`noopener noreferrer`,children:`CONTRIBUTING.md`}),` `,`for details.`]}),Q(`h3`,{children:`Development Workflow`}),Q(`ol`,{children:[Q(`li`,{children:`Fork the repository and clone your fork`}),Q(`li`,{children:[`Create a feature branch: `,Q(`code`,{children:`git checkout -b feature/my-feature`})]}),Q(`li`,{children:`Make changes and add tests`}),Q(`li`,{children:[`Run `,Q(`code`,{children:`go test ./...`}),` to verify all tests pass`]}),Q(`li`,{children:[`Run `,Q(`code`,{children:`go vet ./...`}),` for static analysis`]}),Q(`li`,{children:`Commit with a clear message and submit a pull request`})]}),Q(`h3`,{children:`Guidelines`}),Q(`ul`,{children:[Q(`li`,{children:[Q(`strong`,{children:`Near-zero dependencies:`}),` Do not add third-party modules. All functionality must be implemented in pure Go using only the standard library.`]}),Q(`li`,{children:[Q(`strong`,{children:`Tests required:`}),` All new functionality must include unit tests. Cross-validation tests against pgmpy are strongly encouraged.`]}),Q(`li`,{children:[Q(`strong`,{children:`Backward compatibility:`}),` Public API changes require discussion in an issue before implementation.`]}),Q(`li`,{children:[Q(`strong`,{children:`Documentation:`}),` Exported types and functions must have godoc comments.`]})]})]}),Q(`section`,{className:`section`,id:`arch-vizgo`,children:[Q(`h2`,{children:`vizgo -- Visualization Package Architecture`}),Q(`p`,{children:[Q(`code`,{children:`vizgo`}),` is a pure Go charting and visualization library. It provides a device-independent rendering pipeline built on the `,Q(`code`,{children:`canvas.Canvas`}),` interface, with concrete renderers for SVG and PNG output. The library follows a strict layering: chart types use the canvas API, renderers implement the canvas API, and nothing outside `,Q(`code`,{children:`vizgo`}),` depends on a specific renderer.`]}),Q(`h3`,{children:`Package Layout`}),Q(`pre`,{children:Q(`code`,{children:`lib/vizgo/
+  canvas/      # Canvas interface and shared drawing primitives (Style, Point, etc.)
+  svg/         # SVG renderer: writes W3C SVG 1.1 output
+  png/         # PNG renderer: rasterizes to PNG at configurable DPI
+  chart/       # Chart types: LineChart, ScatterPlot, BarChart, Histogram, Heatmap, PieChart
+               # Figure grid for multi-chart layouts
+  color/       # Color representation, palettes, and color-scale functions
+  scale/       # Axis scale types: linear, log, ordinal, time
+  theme/       # Visual themes (Default, Dark, Minimal)
+  ml/          # ML-specific charts: ROCCurve, PRCurve, ConfusionMatrix
+  graph/       # Graph visualization: GraphViz layout and rendering for BN/DiGraph
+  latex/       # LaTeX math label rendering via embedded font metrics
+  integrate/   # Integration helpers for embedding charts in tabgo DataFrames and reports`})}),Q(`h3`,{children:`Rendering Pipeline`}),Q(`pre`,{children:Q(`code`,{children:`         User code
+              |
+     chart.LineChart.Render(canvas.Canvas)
+              |
+       canvas.Canvas interface
+           /         svg.Renderer   png.Renderer
+       |               |
+  .svg file       .png file`})}),Q(`h3`,{children:`Design Principles`}),Q(`ul`,{children:[Q(`li`,{children:[Q(`strong`,{children:`No CGO, no system graphics libraries:`}),` Both renderers are pure Go. The PNG renderer uses Go's standard `,Q(`code`,{children:`image/png`}),` and `,Q(`code`,{children:`image/color`}),` packages; the SVG renderer emits text.`]}),Q(`li`,{children:[Q(`strong`,{children:`Separation of concerns:`}),` Chart logic (axes, scales, series) is independent of output format. Swap the renderer to change output format without changing chart code.`]}),Q(`li`,{children:[Q(`strong`,{children:`Composable themes:`}),` All style values (colors, fonts, line widths) are carried in a `,Q(`code`,{children:`theme.Theme`}),` struct and injected at render time.`]}),Q(`li`,{children:[Q(`strong`,{children:`Figure grid:`}),` Multiple charts can be arranged in a grid layout via `,Q(`code`,{children:`chart.Figure`}),`, which computes sub-canvas regions and delegates rendering.`]})]})]}),Q(`section`,{className:`section`,id:`arch-ml`,children:[Q(`h2`,{children:`ml -- Machine Learning Package Architecture`}),Q(`p`,{children:[Q(`code`,{children:`ml`}),` is a pure Go machine learning library modelled after scikit-learn's API conventions. All supervised algorithms implement the `,Q(`code`,{children:`base.Estimator`}),`,`,Q(`code`,{children:`base.Predictor`}),`, and `,Q(`code`,{children:`base.Scorer`}),` interfaces defined in`,Q(`code`,{children:`ml/base`}),`, enabling uniform use in pipelines and cross-validation.`]}),Q(`h3`,{children:`Package Layout`}),Q(`pre`,{children:Q(`code`,{children:`lib/ml/
+  base/           # Core interfaces: Estimator, Predictor, Scorer, Transformer
+  metrics/        # Evaluation: Accuracy, Precision, Recall, F1, ROC AUC, MSE, R²,
+                  #             ConfusionMatrix, SilhouetteScore
+  selection/      # Data splitting: TrainTestSplit, KFold, StratifiedKFold
+  tuning/         # Hyperparameter search: GridSearchCV, RandomizedSearchCV
+  pipeline/       # Pipeline: chain of Transformers ending in an Estimator
+  linear/         # Linear models: LogisticRegression, Ridge, Lasso, SGDClassifier
+  tree/           # Decision trees: DecisionTree (classifier + regressor)
+  ensemble/       # Ensemble methods: RandomForest, GradientBoosting, ExtraTrees
+  neighbors/      # Instance-based: KNN (classifier + regressor)
+  svm/            # Support vectors: LinearSVC, LinearSVR
+  cluster/        # Clustering: KMeans, DBSCAN, GaussianMixture
+  decomposition/  # Dimensionality reduction: PCA, TruncatedSVD, NMF
+  discriminant/   # LDA (Linear Discriminant Analysis)
+  naive_bayes/    # Probabilistic classifiers: GaussianNB, MultinomialNB, BernoulliNB
+  persist/        # Model serialization: Save/Load to JSON or binary
+  multioutput/    # Multi-label and multi-output wrappers`})}),Q(`h3`,{children:`Dependency Flow`}),Q(`pre`,{children:Q(`code`,{children:`tuning, pipeline          (orchestration layer)
+       |
+linear, tree, ensemble,   (algorithm packages)
+neighbors, svm, cluster,
+decomposition, discriminant,
+naive_bayes
+       |
+     base                  (interfaces)
+       |
+   lib/numgo               (matrix math)
+       |
+ Go standard library`})}),Q(`h3`,{children:`Design Principles`}),Q(`ul`,{children:[Q(`li`,{children:[Q(`strong`,{children:`Interface-driven:`}),` All algorithms are expressed through `,Q(`code`,{children:`base`}),` interfaces. The pipeline and cross-validation code operate on interfaces, never on concrete types.`]}),Q(`li`,{children:[Q(`strong`,{children:`Fit/Transform/Predict separation:`}),` Transformers use `,Q(`code`,{children:`FitTransform`}),` (training) and `,Q(`code`,{children:`Transform`}),` (inference) to prevent data leakage when used inside a pipeline.`]}),Q(`li`,{children:[Q(`strong`,{children:`No CGO:`}),` All numerical operations use `,Q(`code`,{children:`lib/numgo`}),`. BLAS operations are implemented in pure Go.`]}),Q(`li`,{children:[Q(`strong`,{children:`Persistence:`}),` The `,Q(`code`,{children:`persist`}),` package provides `,Q(`code`,{children:`Save`}),` and `,Q(`code`,{children:`Load`}),` for any type registered with the model registry.`]})]})]}),Q(`section`,{className:`section`,id:`arch-prep`,children:[Q(`h2`,{children:`prep -- Preprocessing Package Architecture`}),Q(`p`,{children:[Q(`code`,{children:`prep`}),` provides data preprocessing primitives for the machine learning pipeline. All transformers implement `,Q(`code`,{children:`ml/base.Transformer`}),`, making them composable with`,Q(`code`,{children:`ml/pipeline.Pipeline`}),`. The package is split by function: numeric transforms, feature engineering, feature selection, text vectorization, and validation utilities.`]}),Q(`h3`,{children:`Package Layout`}),Q(`pre`,{children:Q(`code`,{children:`lib/prep/
+  transform/   # Numeric/categorical transforms:
+               #   StandardScaler, MinMaxScaler, RobustScaler
+               #   LabelEncoder, OrdinalEncoder, OneHotEncoder
+               #   SimpleImputer (mean/median/mode/constant)
+               #   Binarizer, Normalizer
+  feature/     # Feature engineering:
+               #   PolynomialFeatures (degree d, with/without interaction terms)
+               #   KBinsDiscretizer (uniform/quantile/kmeans binning)
+               #   FunctionTransformer (apply any func(Matrix) Matrix)
+  selection/   # Feature selection:
+               #   VarianceThreshold (remove low-variance features)
+               #   SelectKBest (univariate statistical tests: F, chi2, mutual_info)
+               #   RFE (recursive feature elimination, wraps any ml.Estimator)
+  text/        # Text vectorization:
+               #   CountVectorizer (bag-of-words)
+               #   TfidfVectorizer (TF-IDF weighted bag-of-words)
+               #   HashingVectorizer (memory-efficient hashing trick)
+  validate/    # Input validation helpers used internally`})}),Q(`h3`,{children:`Design Principles`}),Q(`ul`,{children:[Q(`li`,{children:[Q(`strong`,{children:`Fit/Transform split:`}),` `,Q(`code`,{children:`FitTransform(XTrain)`}),` learns parameters and applies them. `,Q(`code`,{children:`Transform(XTest)`}),` applies learned parameters without re-fitting. This contract prevents data leakage.`]}),Q(`li`,{children:[Q(`strong`,{children:`Pipeline-first:`}),` Every transformer satisfies `,Q(`code`,{children:`ml/base.Transformer`}),`, so it can be used as any step in an `,Q(`code`,{children:`ml/pipeline.Pipeline`}),`.`]}),Q(`li`,{children:[Q(`strong`,{children:`Stateless validation:`}),` The `,Q(`code`,{children:`validate`}),` sub-package provides input checks (NaN detection, shape compatibility) used by all transformers internally.`]}),Q(`li`,{children:[Q(`strong`,{children:`No CGO:`}),` Text tokenization, unicode normalization, and all numeric operations are pure Go.`]})]})]})]})}function iu(){return m({title:`Libraries — datascience.asymmetric-effort.com`,description:`Overview of all library packages in datascience: numgo, scigo, graphgo, tabgo, gpu, pgm, and tensorflow.`,canonical:`https://datascience.asymmetric-effort.com/#/libraries`}),Q(`div`,{className:`page`,children:[Q(`h1`,{children:`Libraries`}),Q(`nav`,{className:`page-toc`,children:[Q(`strong`,{children:`Packages:`}),` `,Q($,{to:`lib-overview`,children:`Overview`}),` | `,Q($,{to:`lib-numgo`,children:`numgo`}),` | `,Q($,{to:`lib-scigo`,children:`scigo`}),` | `,Q($,{to:`lib-graphgo`,children:`graphgo`}),` | `,Q($,{to:`lib-tabgo`,children:`tabgo`}),` | `,Q($,{to:`lib-gpu`,children:`gpu`}),` | `,Q($,{to:`lib-pgm`,children:`pgm`}),` | `,Q($,{to:`lib-tensorflow`,children:`tensorflow`})]}),Q(`section`,{className:`section`,id:`lib-overview`,children:[Q(`h2`,{children:`Overview`}),Q(`p`,{children:[`The datascience library is organized into independent, composable packages under `,Q(`code`,{children:`lib/`}),`. Each package can be imported and used on its own. The primitive packages (numgo, scigo, graphgo, tabgo) provide general-purpose data science foundations, while the domain packages (pgm, tensorflow) build on them for specific use cases.`]}),Q(`pre`,{children:Q(`code`,{children:`go get github.com/asymmetric-effort/datascience`})}),Q(`table`,{children:[Q(`thead`,{children:Q(`tr`,{children:[Q(`th`,{children:`Package`}),Q(`th`,{children:`Import Path`}),Q(`th`,{children:`Description`}),Q(`th`,{children:`Python Equivalent`})]})}),Q(`tbody`,{children:[Q(`tr`,{children:[Q(`td`,{children:Q(`strong`,{children:`numgo`})}),Q(`td`,{children:Q(`code`,{children:`lib/numgo`})}),Q(`td`,{children:`N-dimensional arrays, matrices, vectors, BLAS`}),Q(`td`,{children:`numpy`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`strong`,{children:`scigo`})}),Q(`td`,{children:Q(`code`,{children:`lib/scigo`})}),Q(`td`,{children:`Distributions, optimization, special functions`}),Q(`td`,{children:`scipy`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`strong`,{children:`graphgo`})}),Q(`td`,{children:Q(`code`,{children:`lib/graphgo`})}),Q(`td`,{children:`Directed/undirected graphs, algorithms`}),Q(`td`,{children:`networkx`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`strong`,{children:`tabgo`})}),Q(`td`,{children:Q(`code`,{children:`lib/tabgo`})}),Q(`td`,{children:`DataFrames, Series, CSV/Parquet I/O`}),Q(`td`,{children:`pandas`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`strong`,{children:`gpu`})}),Q(`td`,{children:Q(`code`,{children:`lib/gpu`})}),Q(`td`,{children:`GPU compute backend`}),Q(`td`,{children:`cupy / CUDA`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`strong`,{children:`pgm`})}),Q(`td`,{children:Q(`code`,{children:`lib/pgm/...`})}),Q(`td`,{children:`Probabilistic graphical models`}),Q(`td`,{children:`pgmpy`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`strong`,{children:`tensorflow`})}),Q(`td`,{children:Q(`code`,{children:`lib/tensorflow`})}),Q(`td`,{children:`Deep learning`}),Q(`td`,{children:`tensorflow`})]})]})]})]}),Q(`section`,{className:`section`,id:`lib-numgo`,children:[Q(`h2`,{children:`numgo -- Arrays, Matrices, and BLAS`}),Q(`p`,{children:[`Import: `,Q(`code`,{children:`github.com/asymmetric-effort/datascience/lib/numgo`})]}),Q(`p`,{children:`Pure Go implementation of N-dimensional arrays, 2D matrices, and 1D vectors with BLAS-level linear algebra operations. Provides the numerical foundation for all other packages.`}),Q(`h3`,{children:`Key Types`}),Q(`table`,{children:[Q(`thead`,{children:Q(`tr`,{children:[Q(`th`,{children:`Type`}),Q(`th`,{children:`Description`})]})}),Q(`tbody`,{children:[Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`NDArray`})}),Q(`td`,{children:`N-dimensional array with shape, stride, broadcasting, element-wise operations`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`Matrix`})}),Q(`td`,{children:`2D matrix with multiply, transpose, inverse, determinant, eigenvalues, decompositions`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`Vector`})}),Q(`td`,{children:`1D vector with dot product, norm, cross product, element-wise operations`})]})]})]}),Q(`h3`,{children:`Example`}),Q(`pre`,{children:Q(`code`,{children:`import "github.com/asymmetric-effort/datascience/lib/numgo"
 
 // Matrix operations
 m := numgo.NewMatrixFromData(3, 3, []float64{
@@ -515,7 +580,7 @@ bn.SetCPD("B", factors.NewTabularCPD("B", 2, []float64{0.2, 0.8, 0.75, 0.25}, []
 facs, _ := bn.ToMarkovFactors()
 ve := inference.NewVariableElimination(facs)
 result, _ := ve.Query([]string{"B"}, map[string]int{"A": 1})
-fmt.Println("P(B | A=1):", result.Values().Data())`})}),Q(`p`,{children:[`See the `,Q(x,{to:`/docs`,children:`Documentation`}),` and `,Q(x,{to:`/api`,children:`API Reference`}),` for complete details.`]})]}),Q(`section`,{className:`section`,id:`lib-tensorflow`,children:[Q(`h2`,{children:`tensorflow -- Deep Learning`}),Q(`p`,{children:[`Import: `,Q(`code`,{children:`github.com/asymmetric-effort/datascience/lib/tensorflow`})]}),Q(`p`,{children:[`TensorFlow-compatible deep learning in pure Go. Provides neural network construction, training, and inference capabilities. Builds on `,Q(`code`,{children:`numgo`}),` for tensor operations and `,Q(`code`,{children:`gpu`}),` for optional hardware acceleration.`]}),Q(`p`,{children:[`The tensorflow package brings deep learning capabilities to the datascience library, complementing the probabilistic graphical models in `,Q(`code`,{children:`lib/pgm`}),`. Together, they cover both classical statistical modeling and modern neural network approaches.`]})]})]})}function au(){return m({title:`API Reference — datascience.asymmetric-effort.com`,description:`Complete Go API reference for datascience: PGM models, factors, inference, sampling, learning, TensorFlow, BLAS, financial modeling, and library packages.`,canonical:`https://datascience.asymmetric-effort.com/#/api`}),Q(`div`,{className:`page`,children:[Q(`h1`,{children:`API Reference`}),Q(`nav`,{className:`page-toc`,children:[Q(`strong`,{children:`Packages:`}),` `,Q($,{to:`import-paths`,children:`Import Paths`}),` | `,Q($,{to:`api-models`,children:`Models`}),` | `,Q($,{to:`api-factors`,children:`Factors`}),` | `,Q($,{to:`api-inference`,children:`Inference`}),` | `,Q($,{to:`api-sampling`,children:`Sampling`}),` | `,Q($,{to:`api-learning`,children:`Learning`}),` | `,Q($,{to:`api-ci-tests`,children:`CI Tests`}),` | `,Q($,{to:`api-structure-score`,children:`Structure Scores`}),` | `,Q($,{to:`api-identification`,children:`Identification`}),` | `,Q($,{to:`api-prediction`,children:`Prediction`}),` | `,Q($,{to:`api-metrics`,children:`Metrics`}),` | `,Q($,{to:`api-readwrite`,children:`Readwrite`}),` | `,Q($,{to:`api-base`,children:`Base`}),` | `,Q($,{to:`api-independencies`,children:`Independencies`}),` | `,Q($,{to:`api-config`,children:`Config`}),` | `,Q($,{to:`api-utils`,children:`Utils`}),` | `,Q($,{to:`api-numgo`,children:`numgo`}),` | `,Q($,{to:`api-scigo`,children:`scigo`}),` | `,Q($,{to:`api-graphgo`,children:`graphgo`}),` | `,Q($,{to:`api-tabgo`,children:`tabgo`}),` | `,Q($,{to:`api-gpu`,children:`gpu`}),` | `,Q($,{to:`api-tensorflow`,children:`tensorflow`}),` | `,Q($,{to:`api-example-models`,children:`example_models`})]}),Q(`section`,{className:`section`,id:`import-paths`,children:[Q(`h2`,{children:`Import Paths`}),Q(`pre`,{children:Q(`code`,{children:`import (
+fmt.Println("P(B | A=1):", result.Values().Data())`})}),Q(`p`,{children:[`See the `,Q(x,{to:`/docs`,children:`Documentation`}),` and `,Q(x,{to:`/api`,children:`API Reference`}),` for complete details.`]})]}),Q(`section`,{className:`section`,id:`lib-tensorflow`,children:[Q(`h2`,{children:`tensorflow -- Deep Learning`}),Q(`p`,{children:[`Import: `,Q(`code`,{children:`github.com/asymmetric-effort/datascience/lib/tensorflow`})]}),Q(`p`,{children:[`TensorFlow-compatible deep learning in pure Go. Provides neural network construction, training, and inference capabilities. Builds on `,Q(`code`,{children:`numgo`}),` for tensor operations and `,Q(`code`,{children:`gpu`}),` for optional hardware acceleration.`]}),Q(`p`,{children:[`The tensorflow package brings deep learning capabilities to the datascience library, complementing the probabilistic graphical models in `,Q(`code`,{children:`lib/pgm`}),`. Together, they cover both classical statistical modeling and modern neural network approaches.`]})]})]})}function au(){return m({title:`API Reference — datascience.asymmetric-effort.com`,description:`Complete Go API reference for datascience: PGM models, factors, inference, sampling, learning, TensorFlow, BLAS, financial modeling, and library packages.`,canonical:`https://datascience.asymmetric-effort.com/#/api`}),Q(`div`,{className:`page`,children:[Q(`h1`,{children:`API Reference`}),Q(`nav`,{className:`page-toc`,children:[Q(`strong`,{children:`Packages:`}),` `,Q($,{to:`import-paths`,children:`Import Paths`}),` | `,Q($,{to:`api-models`,children:`Models`}),` | `,Q($,{to:`api-factors`,children:`Factors`}),` | `,Q($,{to:`api-inference`,children:`Inference`}),` | `,Q($,{to:`api-sampling`,children:`Sampling`}),` | `,Q($,{to:`api-learning`,children:`Learning`}),` | `,Q($,{to:`api-ci-tests`,children:`CI Tests`}),` | `,Q($,{to:`api-structure-score`,children:`Structure Scores`}),` | `,Q($,{to:`api-identification`,children:`Identification`}),` | `,Q($,{to:`api-prediction`,children:`Prediction`}),` | `,Q($,{to:`api-metrics`,children:`Metrics`}),` | `,Q($,{to:`api-readwrite`,children:`Readwrite`}),` | `,Q($,{to:`api-base`,children:`Base`}),` | `,Q($,{to:`api-independencies`,children:`Independencies`}),` | `,Q($,{to:`api-config`,children:`Config`}),` | `,Q($,{to:`api-utils`,children:`Utils`}),` | `,Q($,{to:`api-numgo`,children:`numgo`}),` | `,Q($,{to:`api-scigo`,children:`scigo`}),` | `,Q($,{to:`api-graphgo`,children:`graphgo`}),` | `,Q($,{to:`api-tabgo`,children:`tabgo`}),` | `,Q($,{to:`api-gpu`,children:`gpu`}),` | `,Q($,{to:`api-tensorflow`,children:`tensorflow`}),` | `,Q($,{to:`api-example-models`,children:`example_models`}),` | `,Q($,{to:`api-vizgo`,children:`vizgo`}),` | `,Q($,{to:`api-ml`,children:`ml`}),` | `,Q($,{to:`api-prep`,children:`prep`})]}),Q(`section`,{className:`section`,id:`import-paths`,children:[Q(`h2`,{children:`Import Paths`}),Q(`pre`,{children:Q(`code`,{children:`import (
     // PGM packages (lib/pgm/)
     "github.com/asymmetric-effort/datascience/lib/pgm/base"
     "github.com/asymmetric-effort/datascience/lib/pgm/models"
@@ -783,7 +848,162 @@ bn, err := example_models.Get("asia")
 if err != nil {
     log.Fatal(err)
 }
-fmt.Printf("%d nodes, %d edges\\n", len(bn.Nodes()), len(bn.Edges()))`})})]})]})}function ou(){return m({title:`Tutorials — datascience.asymmetric-effort.com`,description:`Step-by-step tutorials for building Bayesian networks, inference, structure learning, causal inference, file formats, sampling, advanced models, and internal libraries with datascience.`,canonical:`https://datascience.asymmetric-effort.com/#/tutorials`}),Q(`div`,{className:`page`,children:[Q(`h1`,{children:`Tutorials`}),Q(`nav`,{className:`page-toc`,children:[Q(`strong`,{children:`Tutorials:`}),` `,Q($,{to:`tutorial-1`,children:`1. First Bayesian Network`}),` | `,Q($,{to:`tutorial-2`,children:`2. Probabilistic Inference`}),` | `,Q($,{to:`tutorial-3`,children:`3. Learning from Data`}),` | `,Q($,{to:`tutorial-4`,children:`4. Causal Inference`}),` | `,Q($,{to:`tutorial-5`,children:`5. File Formats`}),` | `,Q($,{to:`tutorial-6`,children:`6. Sampling`}),` | `,Q($,{to:`tutorial-7`,children:`7. Advanced Models`}),` | `,Q($,{to:`tutorial-8`,children:`8. Internal Libraries`})]}),Q(`section`,{className:`section`,id:`tutorial-1`,children:[Q(`h2`,{children:`Tutorial 1: Building Your First Bayesian Network`}),Q(`p`,{children:`This tutorial walks through creating a Bayesian network from scratch. You will create the classic "wet grass" model, add conditional probability distributions, validate the model, run an inference query, and save it to a file. By the end you will understand the core workflow for using datascience.`}),Q(`h3`,{children:`Prerequisites`}),Q(`ul`,{children:[Q(`li`,{children:`Go 1.21+ installed`}),Q(`li`,{children:[`datascience installed: `,Q(`code`,{children:`go get github.com/asymmetric-effort/datascience`})]})]}),Q(`h3`,{children:`Introduction`}),Q(`p`,{children:`A Bayesian network (BN) is a directed acyclic graph (DAG) where each node represents a random variable and each directed edge represents a conditional dependency. The key idea: each variable's probability distribution depends only on its parents in the graph. This allows compact representation of joint probability distributions.`}),Q(`p`,{children:`We will model the classic "wet grass" scenario. On a given day, it might be cloudy. Cloudy weather makes rain more likely and the sprinkler less likely. Both rain and the sprinkler can cause the grass to be wet.`}),Q(`h3`,{children:`Step 1: Create the Network Structure`}),Q(`p`,{children:`Start by creating an empty BayesianNetwork, then add nodes (random variables) and directed edges (causal relationships).`}),Q(`pre`,{children:Q(`code`,{children:`package main
+fmt.Printf("%d nodes, %d edges\\n", len(bn.Nodes()), len(bn.Edges()))`})})]}),Q(`section`,{className:`section`,id:`api-vizgo`,children:[Q(`h2`,{children:`vizgo -- Visualization and Charting`}),Q(`p`,{children:`Import paths for all vizgo sub-packages:`}),Q(`pre`,{children:Q(`code`,{children:`import (
+    "github.com/asymmetric-effort/datascience/lib/vizgo/canvas"
+    "github.com/asymmetric-effort/datascience/lib/vizgo/svg"
+    "github.com/asymmetric-effort/datascience/lib/vizgo/png"
+    "github.com/asymmetric-effort/datascience/lib/vizgo/chart"
+    "github.com/asymmetric-effort/datascience/lib/vizgo/color"
+    "github.com/asymmetric-effort/datascience/lib/vizgo/scale"
+    "github.com/asymmetric-effort/datascience/lib/vizgo/theme"
+    "github.com/asymmetric-effort/datascience/lib/vizgo/ml"
+    "github.com/asymmetric-effort/datascience/lib/vizgo/graph"
+    "github.com/asymmetric-effort/datascience/lib/vizgo/latex"
+    "github.com/asymmetric-effort/datascience/lib/vizgo/integrate"
+)`})}),Q(`h3`,{children:`Chart Types`}),Q(`table`,{children:[Q(`thead`,{children:Q(`tr`,{children:[Q(`th`,{children:`Type`}),Q(`th`,{children:`Package`}),Q(`th`,{children:`Description`})]})}),Q(`tbody`,{children:[Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`LineChart`})}),Q(`td`,{children:Q(`code`,{children:`vizgo/chart`})}),Q(`td`,{children:`Line chart with optional multiple series and markers`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`ScatterPlot`})}),Q(`td`,{children:Q(`code`,{children:`vizgo/chart`})}),Q(`td`,{children:`Scatter plot with configurable point shapes and color encoding`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`BarChart`})}),Q(`td`,{children:Q(`code`,{children:`vizgo/chart`})}),Q(`td`,{children:`Vertical and horizontal bar charts with grouped/stacked modes`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`Histogram`})}),Q(`td`,{children:Q(`code`,{children:`vizgo/chart`})}),Q(`td`,{children:`Histogram with automatic or manual bin edges`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`Heatmap`})}),Q(`td`,{children:Q(`code`,{children:`vizgo/chart`})}),Q(`td`,{children:`Grid heatmap with customizable color scale`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`PieChart`})}),Q(`td`,{children:Q(`code`,{children:`vizgo/chart`})}),Q(`td`,{children:`Pie and donut charts with label rendering`})]})]})]}),Q(`h3`,{children:`Figure Grid Layout`}),Q(`pre`,{children:Q(`code`,{children:`// Arrange multiple charts in a grid
+fig := chart.NewFigure(chart.FigureConfig{
+    Rows: 2,
+    Cols: 2,
+    Width: 1200,
+    Height: 900,
+    Title: "Model Diagnostics",
+})
+fig.Add(0, 0, lineChart)
+fig.Add(0, 1, scatterPlot)
+fig.Add(1, 0, histogram)
+fig.Add(1, 1, heatmap)
+err := fig.RenderSVG("diagnostics.svg")`})}),Q(`h3`,{children:`Canvas Interface`}),Q(`p`,{children:[`All vizgo renderers implement the `,Q(`code`,{children:`canvas.Canvas`}),` interface, which provides a device-independent drawing API. Renderers include SVG, PNG, and an integration layer for embedding charts in larger documents.`]}),Q(`pre`,{children:Q(`code`,{children:`// canvas.Canvas interface
+type Canvas interface {
+    DrawLine(x1, y1, x2, y2 float64, style Style)
+    DrawRect(x, y, w, h float64, style Style)
+    DrawCircle(cx, cy, r float64, style Style)
+    DrawText(x, y float64, text string, style TextStyle)
+    DrawPath(points []Point, style Style)
+    Save(path string) error
+}`})}),Q(`h3`,{children:`PNG Renderer with DPI Scaling`}),Q(`pre`,{children:Q(`code`,{children:`// Render a chart to PNG at 300 DPI
+renderer := png.NewRenderer(png.Config{
+    Width:  1600,
+    Height: 1200,
+    DPI:    300,
+})
+lc := chart.NewLineChart(chart.LineChartConfig{
+    Title:  "Training Loss",
+    XLabel: "Epoch",
+    YLabel: "Loss",
+})
+lc.AddSeries("train", epochs, trainLoss)
+lc.AddSeries("val", epochs, valLoss)
+lc.Render(renderer)
+renderer.Save("loss_curve_300dpi.png")`})}),Q(`h3`,{children:`ML Charts`}),Q(`table`,{children:[Q(`thead`,{children:Q(`tr`,{children:[Q(`th`,{children:`Type`}),Q(`th`,{children:`Package`}),Q(`th`,{children:`Description`})]})}),Q(`tbody`,{children:[Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`ROCCurve`})}),Q(`td`,{children:Q(`code`,{children:`vizgo/ml`})}),Q(`td`,{children:`Receiver operating characteristic curve with AUC annotation`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`PRCurve`})}),Q(`td`,{children:Q(`code`,{children:`vizgo/ml`})}),Q(`td`,{children:`Precision-recall curve with average precision annotation`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`ConfusionMatrix`})}),Q(`td`,{children:Q(`code`,{children:`vizgo/ml`})}),Q(`td`,{children:`Confusion matrix heatmap with per-class accuracy labels`})]})]})]}),Q(`pre`,{children:Q(`code`,{children:`// ROC curve from scores and binary labels
+rocChart := ml.NewROCCurve(scores, labels)
+rocChart.RenderSVG("roc.svg")
+
+// PR curve
+prChart := ml.NewPRCurve(scores, labels)
+prChart.RenderSVG("pr.svg")
+
+// Confusion matrix from predicted and true class indices
+cmChart := ml.NewConfusionMatrix(predicted, actual, classNames)
+cmChart.RenderSVG("cm.svg")`})}),Q(`h3`,{children:`Network Graph Visualization`}),Q(`pre`,{children:Q(`code`,{children:`// Visualize a Bayesian network or any graph
+import "github.com/asymmetric-effort/datascience/lib/vizgo/graph"
+
+gv := graph.NewGraphViz(graph.Config{
+    Layout:    graph.LayoutDot,     // hierarchical layout for DAGs
+    NodeShape: graph.ShapeEllipse,
+    Theme:     theme.Default(),
+})
+gv.FromBayesianNetwork(bn)
+gv.RenderSVG("network.svg")`})})]}),Q(`section`,{className:`section`,id:`api-ml`,children:[Q(`h2`,{children:`ml -- Machine Learning Algorithms`}),Q(`p`,{children:`Import paths for all ml sub-packages:`}),Q(`pre`,{children:Q(`code`,{children:`import (
+    "github.com/asymmetric-effort/datascience/lib/ml/base"
+    "github.com/asymmetric-effort/datascience/lib/ml/metrics"
+    "github.com/asymmetric-effort/datascience/lib/ml/selection"
+    "github.com/asymmetric-effort/datascience/lib/ml/tuning"
+    "github.com/asymmetric-effort/datascience/lib/ml/pipeline"
+    "github.com/asymmetric-effort/datascience/lib/ml/linear"
+    "github.com/asymmetric-effort/datascience/lib/ml/tree"
+    "github.com/asymmetric-effort/datascience/lib/ml/ensemble"
+    "github.com/asymmetric-effort/datascience/lib/ml/neighbors"
+    "github.com/asymmetric-effort/datascience/lib/ml/svm"
+    "github.com/asymmetric-effort/datascience/lib/ml/cluster"
+    "github.com/asymmetric-effort/datascience/lib/ml/decomposition"
+    "github.com/asymmetric-effort/datascience/lib/ml/discriminant"
+    "github.com/asymmetric-effort/datascience/lib/ml/naive_bayes"
+    "github.com/asymmetric-effort/datascience/lib/ml/persist"
+    "github.com/asymmetric-effort/datascience/lib/ml/multioutput"
+)`})}),Q(`h3`,{children:`Core Interfaces`}),Q(`pre`,{children:Q(`code`,{children:`// All supervised models implement Estimator + Predictor
+type Estimator interface {
+    Fit(X *numgo.Matrix, y []float64) error
+}
+
+type Predictor interface {
+    Predict(X *numgo.Matrix) ([]float64, error)
+}
+
+type Scorer interface {
+    Score(X *numgo.Matrix, y []float64) (float64, error)
+}
+
+type Transformer interface {
+    FitTransform(X *numgo.Matrix) (*numgo.Matrix, error)
+    Transform(X *numgo.Matrix) (*numgo.Matrix, error)
+}`})}),Q(`h3`,{children:`Key Algorithms`}),Q(`table`,{children:[Q(`thead`,{children:Q(`tr`,{children:[Q(`th`,{children:`Algorithm`}),Q(`th`,{children:`Package`}),Q(`th`,{children:`Description`})]})}),Q(`tbody`,{children:[Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`LogisticRegression`})}),Q(`td`,{children:Q(`code`,{children:`ml/linear`})}),Q(`td`,{children:`Binary and multiclass logistic regression with L1/L2 regularization`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`Ridge`})}),Q(`td`,{children:Q(`code`,{children:`ml/linear`})}),Q(`td`,{children:`Ridge regression (L2 regularized linear regression)`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`Lasso`})}),Q(`td`,{children:Q(`code`,{children:`ml/linear`})}),Q(`td`,{children:`Lasso regression (L1 regularized, sparse solutions)`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`SGDClassifier`})}),Q(`td`,{children:Q(`code`,{children:`ml/linear`})}),Q(`td`,{children:`Stochastic gradient descent classifier with configurable loss`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`DecisionTree`})}),Q(`td`,{children:Q(`code`,{children:`ml/tree`})}),Q(`td`,{children:`Decision tree for classification and regression (Gini/entropy/MSE)`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`RandomForest`})}),Q(`td`,{children:Q(`code`,{children:`ml/ensemble`})}),Q(`td`,{children:`Random forest with configurable n_estimators and max_features`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`GradientBoosting`})}),Q(`td`,{children:Q(`code`,{children:`ml/ensemble`})}),Q(`td`,{children:`Gradient boosted trees for classification and regression`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`KNN`})}),Q(`td`,{children:Q(`code`,{children:`ml/neighbors`})}),Q(`td`,{children:`K-nearest neighbors classifier and regressor`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`LinearSVC`})}),Q(`td`,{children:Q(`code`,{children:`ml/svm`})}),Q(`td`,{children:`Linear support vector classifier`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`KMeans`})}),Q(`td`,{children:Q(`code`,{children:`ml/cluster`})}),Q(`td`,{children:`K-means clustering with k-means++ initialization`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`DBSCAN`})}),Q(`td`,{children:Q(`code`,{children:`ml/cluster`})}),Q(`td`,{children:`Density-based clustering, handles arbitrary shapes and noise`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`GaussianMixture`})}),Q(`td`,{children:Q(`code`,{children:`ml/cluster`})}),Q(`td`,{children:`Gaussian mixture model fitted via EM`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`PCA`})}),Q(`td`,{children:Q(`code`,{children:`ml/decomposition`})}),Q(`td`,{children:`Principal component analysis via SVD`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`LDA`})}),Q(`td`,{children:Q(`code`,{children:`ml/discriminant`})}),Q(`td`,{children:`Linear discriminant analysis for supervised dimensionality reduction`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`GaussianNB`})}),Q(`td`,{children:Q(`code`,{children:`ml/naive_bayes`})}),Q(`td`,{children:`Gaussian Naive Bayes classifier`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`ElasticNet`})}),Q(`td`,{children:Q(`code`,{children:`ml/linear`})}),Q(`td`,{children:`L1+L2 combined regularization via coordinate descent`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`AdaBoost`})}),Q(`td`,{children:Q(`code`,{children:`ml/ensemble`})}),Q(`td`,{children:`Adaptive boosting with decision stumps (SAMME)`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`BaggingClassifier`})}),Q(`td`,{children:Q(`code`,{children:`ml/ensemble`})}),Q(`td`,{children:`Bootstrap aggregation of any base classifier`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`ExtraTrees`})}),Q(`td`,{children:Q(`code`,{children:`ml/ensemble`})}),Q(`td`,{children:`Extremely randomized trees (random split thresholds)`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`SVC`})}),Q(`td`,{children:Q(`code`,{children:`ml/svm`})}),Q(`td`,{children:`Kernel SVM classifier (linear, RBF, polynomial)`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`SVR`})}),Q(`td`,{children:Q(`code`,{children:`ml/svm`})}),Q(`td`,{children:`Support vector regression (epsilon-insensitive)`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`AgglomerativeClustering`})}),Q(`td`,{children:Q(`code`,{children:`ml/cluster`})}),Q(`td`,{children:`Bottom-up hierarchical clustering (ward/complete/single/average)`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`TruncatedSVD`})}),Q(`td`,{children:Q(`code`,{children:`ml/decomposition`})}),Q(`td`,{children:`SVD without centering (works on sparse data)`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`KernelPCA`})}),Q(`td`,{children:Q(`code`,{children:`ml/decomposition`})}),Q(`td`,{children:`PCA with kernel trick (linear, RBF, polynomial)`})]})]})]}),Q(`h4`,{children:`Pipeline and Model Selection`}),Q(`table`,{children:[Q(`thead`,{children:Q(`tr`,{children:[Q(`th`,{children:`Type`}),Q(`th`,{children:`Package`}),Q(`th`,{children:`Description`})]})}),Q(`tbody`,{children:[Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`Pipeline`})}),Q(`td`,{children:Q(`code`,{children:`ml/pipeline`})}),Q(`td`,{children:`Chain transforms + final estimator with step__param naming`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`FeatureUnion`})}),Q(`td`,{children:Q(`code`,{children:`ml/pipeline`})}),Q(`td`,{children:`Concatenate outputs of multiple transformers column-wise`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`ColumnTransformer`})}),Q(`td`,{children:Q(`code`,{children:`ml/pipeline`})}),Q(`td`,{children:`Route column subsets to different transformers`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`CrossValScore`})}),Q(`td`,{children:Q(`code`,{children:`ml/selection`})}),Q(`td`,{children:`K-fold cross-validation scores`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`CrossValPredict`})}),Q(`td`,{children:Q(`code`,{children:`ml/selection`})}),Q(`td`,{children:`Out-of-fold predictions for every sample`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`MultiOutputClassifier`})}),Q(`td`,{children:Q(`code`,{children:`ml/multioutput`})}),Q(`td`,{children:`Wrap single-output classifier for multi-target problems`})]})]})]}),Q(`h3`,{children:`Metrics`}),Q(`table`,{children:[Q(`thead`,{children:Q(`tr`,{children:[Q(`th`,{children:`Metric`}),Q(`th`,{children:`Function`}),Q(`th`,{children:`Description`})]})}),Q(`tbody`,{children:[Q(`tr`,{children:[Q(`td`,{children:`Accuracy`}),Q(`td`,{children:Q(`code`,{children:`metrics.Accuracy(yTrue, yPred)`})}),Q(`td`,{children:`Fraction of correct predictions`})]}),Q(`tr`,{children:[Q(`td`,{children:`Precision`}),Q(`td`,{children:Q(`code`,{children:`metrics.Precision(yTrue, yPred, average)`})}),Q(`td`,{children:`TP / (TP + FP), per class or averaged`})]}),Q(`tr`,{children:[Q(`td`,{children:`Recall`}),Q(`td`,{children:Q(`code`,{children:`metrics.Recall(yTrue, yPred, average)`})}),Q(`td`,{children:`TP / (TP + FN), per class or averaged`})]}),Q(`tr`,{children:[Q(`td`,{children:`F1`}),Q(`td`,{children:Q(`code`,{children:`metrics.F1Score(yTrue, yPred, average)`})}),Q(`td`,{children:`Harmonic mean of precision and recall`})]}),Q(`tr`,{children:[Q(`td`,{children:`ROC AUC`}),Q(`td`,{children:Q(`code`,{children:`metrics.ROCAUC(yTrue, yScore)`})}),Q(`td`,{children:`Area under the ROC curve`})]}),Q(`tr`,{children:[Q(`td`,{children:`ConfusionMatrix`}),Q(`td`,{children:Q(`code`,{children:`metrics.ConfusionMatrix(yTrue, yPred)`})}),Q(`td`,{children:`NxN confusion matrix as numgo.Matrix`})]}),Q(`tr`,{children:[Q(`td`,{children:`MSE`}),Q(`td`,{children:Q(`code`,{children:`metrics.MSE(yTrue, yPred)`})}),Q(`td`,{children:`Mean squared error for regression`})]}),Q(`tr`,{children:[Q(`td`,{children:`R²`}),Q(`td`,{children:Q(`code`,{children:`metrics.R2Score(yTrue, yPred)`})}),Q(`td`,{children:`Coefficient of determination`})]}),Q(`tr`,{children:[Q(`td`,{children:`SilhouetteScore`}),Q(`td`,{children:Q(`code`,{children:`metrics.SilhouetteScore(X, labels)`})}),Q(`td`,{children:`Clustering quality measure [-1, 1]`})]})]})]}),Q(`h3`,{children:`Pipeline and GridSearchCV`}),Q(`pre`,{children:Q(`code`,{children:`import (
+    "github.com/asymmetric-effort/datascience/lib/ml/pipeline"
+    "github.com/asymmetric-effort/datascience/lib/ml/tuning"
+    "github.com/asymmetric-effort/datascience/lib/prep/transform"
+    "github.com/asymmetric-effort/datascience/lib/ml/ensemble"
+)
+
+// Build a pipeline: scaler -> classifier
+pipe := pipeline.New(
+    pipeline.Step{"scaler", transform.NewStandardScaler()},
+    pipeline.Step{"clf", ensemble.NewRandomForest(100)},
+)
+
+// Fit and score
+pipe.Fit(XTrain, yTrain)
+acc, _ := pipe.Score(XTest, yTest)
+fmt.Printf("Pipeline accuracy: %.4f\\n", acc)
+
+// Grid search over hyperparameters
+param_grid := tuning.ParamGrid{
+    "clf__n_estimators": {50, 100, 200},
+    "clf__max_depth":    {5, 10, nil},
+}
+gs := tuning.NewGridSearchCV(pipe, param_grid, 5) // 5-fold CV
+gs.Fit(X, y)
+fmt.Println("Best params:", gs.BestParams())
+fmt.Printf("Best CV score: %.4f\\n", gs.BestScore())`})})]}),Q(`section`,{className:`section`,id:`api-prep`,children:[Q(`h2`,{children:`prep -- Data Preprocessing`}),Q(`p`,{children:`Import paths for all prep sub-packages:`}),Q(`pre`,{children:Q(`code`,{children:`import (
+    "github.com/asymmetric-effort/datascience/lib/prep/transform"
+    "github.com/asymmetric-effort/datascience/lib/prep/feature"
+    "github.com/asymmetric-effort/datascience/lib/prep/selection"
+    "github.com/asymmetric-effort/datascience/lib/prep/text"
+    "github.com/asymmetric-effort/datascience/lib/prep/validate"
+)`})}),Q(`h3`,{children:`Key Transformers`}),Q(`table`,{children:[Q(`thead`,{children:Q(`tr`,{children:[Q(`th`,{children:`Type`}),Q(`th`,{children:`Package`}),Q(`th`,{children:`Description`})]})}),Q(`tbody`,{children:[Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`StandardScaler`})}),Q(`td`,{children:Q(`code`,{children:`prep/transform`})}),Q(`td`,{children:`Standardize features to zero mean and unit variance`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`MinMaxScaler`})}),Q(`td`,{children:Q(`code`,{children:`prep/transform`})}),Q(`td`,{children:`Scale features to a fixed range (default [0, 1])`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`LabelEncoder`})}),Q(`td`,{children:Q(`code`,{children:`prep/transform`})}),Q(`td`,{children:`Encode string labels as integers`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`OneHotEncoder`})}),Q(`td`,{children:Q(`code`,{children:`prep/transform`})}),Q(`td`,{children:`One-hot encode categorical features into binary columns`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`SimpleImputer`})}),Q(`td`,{children:Q(`code`,{children:`prep/transform`})}),Q(`td`,{children:`Fill missing values with mean, median, or mode`})]})]})]}),Q(`pre`,{children:Q(`code`,{children:`scaler := transform.NewStandardScaler()
+XTrain, _ := scaler.FitTransform(XTrain)
+XTest, _  := scaler.Transform(XTest)
+
+enc := transform.NewOneHotEncoder()
+XEncoded, _ := enc.FitTransform(XCategorical)
+
+imp := transform.NewSimpleImputer(transform.ImputeStrategyMean)
+XImputed, _ := imp.FitTransform(XWithNaNs)`})}),Q(`h3`,{children:`Feature Engineering`}),Q(`table`,{children:[Q(`thead`,{children:Q(`tr`,{children:[Q(`th`,{children:`Type`}),Q(`th`,{children:`Package`}),Q(`th`,{children:`Description`})]})}),Q(`tbody`,{children:[Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`PolynomialFeatures`})}),Q(`td`,{children:Q(`code`,{children:`prep/feature`})}),Q(`td`,{children:`Generate polynomial and interaction features up to degree d`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`KBinsDiscretizer`})}),Q(`td`,{children:Q(`code`,{children:`prep/feature`})}),Q(`td`,{children:`Bin continuous features into discrete intervals`})]})]})]}),Q(`pre`,{children:Q(`code`,{children:`poly := feature.NewPolynomialFeatures(2, true) // degree=2, include_bias=true
+XPoly, _ := poly.FitTransform(X)
+
+binner := feature.NewKBinsDiscretizer(5, feature.StrategyQuantile)
+XBinned, _ := binner.FitTransform(X)`})}),Q(`h3`,{children:`Text Preprocessing`}),Q(`table`,{children:[Q(`thead`,{children:Q(`tr`,{children:[Q(`th`,{children:`Type`}),Q(`th`,{children:`Package`}),Q(`th`,{children:`Description`})]})}),Q(`tbody`,{children:[Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`CountVectorizer`})}),Q(`td`,{children:Q(`code`,{children:`prep/text`})}),Q(`td`,{children:`Convert a collection of text documents to a bag-of-words matrix`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`TfidfVectorizer`})}),Q(`td`,{children:Q(`code`,{children:`prep/text`})}),Q(`td`,{children:`Convert documents to a TF-IDF weighted term-document matrix`})]})]})]}),Q(`pre`,{children:Q(`code`,{children:`corpus := []string{
+    "the quick brown fox",
+    "the lazy dog",
+}
+
+cv := text.NewCountVectorizer()
+X, _ := cv.FitTransform(corpus)
+
+tfidf := text.NewTfidfVectorizer()
+XTfidf, _ := tfidf.FitTransform(corpus)`})}),Q(`h3`,{children:`Feature Selection`}),Q(`table`,{children:[Q(`thead`,{children:Q(`tr`,{children:[Q(`th`,{children:`Type`}),Q(`th`,{children:`Package`}),Q(`th`,{children:`Description`})]})}),Q(`tbody`,{children:[Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`VarianceThreshold`})}),Q(`td`,{children:Q(`code`,{children:`prep/selection`})}),Q(`td`,{children:`Remove features with variance below a threshold`})]}),Q(`tr`,{children:[Q(`td`,{children:Q(`code`,{children:`SelectKBest`})}),Q(`td`,{children:Q(`code`,{children:`prep/selection`})}),Q(`td`,{children:`Select the k highest-scoring features using a statistical test`})]})]})]}),Q(`pre`,{children:Q(`code`,{children:`vt := selection.NewVarianceThreshold(0.01)
+XFiltered, _ := vt.FitTransform(X)
+
+skb := selection.NewSelectKBest(selection.ScoreFuncF, 10) // top 10 features by ANOVA F
+XSelected, _ := skb.FitTransform(X, y)`})})]})]})}function ou(){return m({title:`Tutorials — datascience.asymmetric-effort.com`,description:`Step-by-step tutorials for building Bayesian networks, inference, structure learning, causal inference, file formats, sampling, advanced models, and internal libraries with datascience.`,canonical:`https://datascience.asymmetric-effort.com/#/tutorials`}),Q(`div`,{className:`page`,children:[Q(`h1`,{children:`Tutorials`}),Q(`nav`,{className:`page-toc`,children:[Q(`strong`,{children:`Tutorials:`}),` `,Q($,{to:`tutorial-1`,children:`1. First Bayesian Network`}),` | `,Q($,{to:`tutorial-2`,children:`2. Probabilistic Inference`}),` | `,Q($,{to:`tutorial-3`,children:`3. Learning from Data`}),` | `,Q($,{to:`tutorial-4`,children:`4. Causal Inference`}),` | `,Q($,{to:`tutorial-5`,children:`5. File Formats`}),` | `,Q($,{to:`tutorial-6`,children:`6. Sampling`}),` | `,Q($,{to:`tutorial-7`,children:`7. Advanced Models`}),` | `,Q($,{to:`tutorial-8`,children:`8. Internal Libraries`}),` | `,Q($,{to:`tutorial-9`,children:`9. Your First Chart`}),` | `,Q($,{to:`tutorial-10`,children:`10. Machine Learning Pipeline`}),` | `,Q($,{to:`tutorial-11`,children:`11. Data Preprocessing`})]}),Q(`section`,{className:`section`,id:`tutorial-1`,children:[Q(`h2`,{children:`Tutorial 1: Building Your First Bayesian Network`}),Q(`p`,{children:`This tutorial walks through creating a Bayesian network from scratch. You will create the classic "wet grass" model, add conditional probability distributions, validate the model, run an inference query, and save it to a file. By the end you will understand the core workflow for using datascience.`}),Q(`h3`,{children:`Prerequisites`}),Q(`ul`,{children:[Q(`li`,{children:`Go 1.21+ installed`}),Q(`li`,{children:[`datascience installed: `,Q(`code`,{children:`go get github.com/asymmetric-effort/datascience`})]})]}),Q(`h3`,{children:`Introduction`}),Q(`p`,{children:`A Bayesian network (BN) is a directed acyclic graph (DAG) where each node represents a random variable and each directed edge represents a conditional dependency. The key idea: each variable's probability distribution depends only on its parents in the graph. This allows compact representation of joint probability distributions.`}),Q(`p`,{children:`We will model the classic "wet grass" scenario. On a given day, it might be cloudy. Cloudy weather makes rain more likely and the sprinkler less likely. Both rain and the sprinkler can cause the grass to be wet.`}),Q(`h3`,{children:`Step 1: Create the Network Structure`}),Q(`p`,{children:`Start by creating an empty BayesianNetwork, then add nodes (random variables) and directed edges (causal relationships).`}),Q(`pre`,{children:Q(`code`,{children:`package main
 
 import (
     "fmt"
@@ -1845,4 +2065,193 @@ for i := 0; i < n; i++ {
         corrMatrix.Set(i, j, scigo.PearsonCorrelation(vi, vj))
     }
 }
-fmt.Println("Correlation matrix:", corrMatrix.Data())`})}),Q(`h3`,{children:`What's Next`}),Q(`ul`,{children:[Q(`li`,{children:[Q(x,{to:`/docs`,children:`Documentation`}),`: Full package reference for all types and methods`]}),Q(`li`,{children:[Q(x,{to:`/api`,children:`API Reference`}),`: Detailed API documentation with signatures and examples`]})]})]})]})}var su=document.getElementById(`root`);su&&function(e,t){var n;if(!e||!(e instanceof Element)&&!(e instanceof DocumentFragment))throw Error(`createRoot: container must be a DOM element or DocumentFragment`);let r=(n=O(u.HostRoot,null,null,null,{},0),n.stateNode=e,{containerNode:e,current:n,pendingChildren:null,callbackScheduled:!1,pendingLanes:0,suspendedLanes:0,expirationTimes:Array(8).fill(-1),callbackNode:null,callbackPriority:0,isHydrating:!1});oo.set(e,r);let i=!1;return{render(e){i=!0,so(r,e)},unmount(){i&&(i=!1,so(r,null),oo.delete(e))}}}(su).render(Q(function(){return Q(at,{children:Q(`div`,{id:`app`,children:[Q(eu,{}),Q(`main`,{children:[Q(b,{path:`/`,component:nu,exact:!0}),Q(b,{path:`/docs`,component:ru}),Q(b,{path:`/libraries`,component:iu}),Q(b,{path:`/api`,component:au}),Q(b,{path:`/tutorials`,component:ou})]}),Q(tu,{})]})})},{}));
+fmt.Println("Correlation matrix:", corrMatrix.Data())`})}),Q(`h3`,{children:`What's Next`}),Q(`ul`,{children:[Q(`li`,{children:[Q(x,{to:`/docs`,children:`Documentation`}),`: Full package reference for all types and methods`]}),Q(`li`,{children:[Q(x,{to:`/api`,children:`API Reference`}),`: Detailed API documentation with signatures and examples`]})]})]}),Q(`section`,{className:`section`,id:`tutorial-9`,children:[Q(`h2`,{children:`Tutorial 9: Your First Chart`}),Q(`p`,{children:`This tutorial walks through creating a line chart from raw data and rendering it to an SVG file using the vizgo package. By the end you will understand the core charting workflow: prepare data, configure a chart, attach a renderer, and save the output.`}),Q(`h3`,{children:`Prerequisites`}),Q(`ul`,{children:[Q(`li`,{children:`Go 1.21+ installed`}),Q(`li`,{children:[`datascience installed: `,Q(`code`,{children:`go get github.com/asymmetric-effort/datascience`})]})]}),Q(`h3`,{children:`Step 1: Prepare Your Data`}),Q(`pre`,{children:Q(`code`,{children:`package main
+
+import (
+    "fmt"
+    "math"
+
+    "github.com/asymmetric-effort/datascience/lib/vizgo/chart"
+    "github.com/asymmetric-effort/datascience/lib/vizgo/svg"
+    "github.com/asymmetric-effort/datascience/lib/vizgo/theme"
+)
+
+func main() {
+    // Generate x values: 0 to 4*pi in 200 steps
+    n := 200
+    x := make([]float64, n)
+    sinY := make([]float64, n)
+    cosY := make([]float64, n)
+    for i := 0; i < n; i++ {
+        x[i] = float64(i) * 4 * math.Pi / float64(n-1)
+        sinY[i] = math.Sin(x[i])
+        cosY[i] = math.Cos(x[i])
+    }
+    fmt.Println("Data prepared:", n, "points")`})}),Q(`h3`,{children:`Step 2: Create a Line Chart`}),Q(`pre`,{children:Q(`code`,{children:`    // Configure the chart
+    lc := chart.NewLineChart(chart.LineChartConfig{
+        Title:  "Sine and Cosine",
+        XLabel: "x (radians)",
+        YLabel: "y",
+        Width:  800,
+        Height: 500,
+        Theme:  theme.Default(),
+    })
+
+    // Add two series
+    lc.AddSeries("sin(x)", x, sinY)
+    lc.AddSeries("cos(x)", x, cosY)`})}),Q(`h3`,{children:`Step 3: Render to SVG`}),Q(`pre`,{children:Q(`code`,{children:`    // Create an SVG renderer and render the chart
+    renderer := svg.NewRenderer(svg.Config{
+        Width:  800,
+        Height: 500,
+    })
+    if err := lc.Render(renderer); err != nil {
+        panic(err)
+    }
+
+    // Save to file
+    if err := renderer.Save("sine_cosine.svg"); err != nil {
+        panic(err)
+    }
+    fmt.Println("Chart saved to sine_cosine.svg")
+}`})}),Q(`h3`,{children:`Expected Output`}),Q(`pre`,{children:Q(`code`,{children:`Data prepared: 200 points
+Chart saved to sine_cosine.svg`})}),Q(`h3`,{children:`What's Next`}),Q(`ul`,{children:[Q(`li`,{children:[Q($,{to:`tutorial-10`,children:`Tutorial 10`}),`: Build a full machine learning pipeline with ml`]}),Q(`li`,{children:[Q($,{to:`tutorial-11`,children:`Tutorial 11`}),`: Preprocess raw data with prep before training`]})]})]}),Q(`section`,{className:`section`,id:`tutorial-10`,children:[Q(`h2`,{children:`Tutorial 10: Machine Learning Pipeline`}),Q(`p`,{children:`This tutorial covers the complete fit/predict/score workflow using the ml package. You will load a dataset, build a pipeline, train a RandomForest classifier, evaluate it, and tune hyperparameters with GridSearchCV.`}),Q(`h3`,{children:`Prerequisites`}),Q(`ul`,{children:[Q(`li`,{children:[`Completed `,Q($,{to:`tutorial-11`,children:`Tutorial 11`}),` (preprocessing concepts)`]}),Q(`li`,{children:`Basic familiarity with supervised learning`})]}),Q(`h3`,{children:`Step 1: Load and Split Data`}),Q(`pre`,{children:Q(`code`,{children:`package main
+
+import (
+    "fmt"
+    "log"
+
+    "github.com/asymmetric-effort/datascience/examples/datasets"
+    "github.com/asymmetric-effort/datascience/lib/ml/ensemble"
+    "github.com/asymmetric-effort/datascience/lib/ml/metrics"
+    "github.com/asymmetric-effort/datascience/lib/ml/pipeline"
+    "github.com/asymmetric-effort/datascience/lib/ml/selection"
+    "github.com/asymmetric-effort/datascience/lib/ml/tuning"
+    "github.com/asymmetric-effort/datascience/lib/prep/transform"
+)
+
+func main() {
+    // Load the built-in breast cancer dataset
+    df, err := datasets.Load("breast_cancer")
+    if err != nil {
+        log.Fatal(err)
+    }
+    fmt.Printf("Dataset: %d rows, %d columns\\n", df.NRows(), len(df.Columns()))
+
+    // Convert to feature matrix X and label vector y
+    X := df.ToMatrix(df.FeatureColumns())
+    y := df.ToFloatSlice("label")
+
+    // 80/20 train-test split with seed=42
+    XTrain, XTest, yTrain, yTest := selection.TrainTestSplit(X, y, 0.2, 42)
+    fmt.Printf("Train: %d, Test: %d\\n", XTrain.Rows(), XTest.Rows())`})}),Q(`h3`,{children:`Step 2: Build and Fit a Pipeline`}),Q(`pre`,{children:Q(`code`,{children:`    // Pipeline: StandardScaler -> RandomForest
+    pipe := pipeline.New(
+        pipeline.Step{"scaler", transform.NewStandardScaler()},
+        pipeline.Step{"clf", ensemble.NewRandomForest(100)},
+    )
+
+    if err := pipe.Fit(XTrain, yTrain); err != nil {
+        log.Fatal(err)
+    }
+    fmt.Println("Model fitted")`})}),Q(`h3`,{children:`Step 3: Predict and Score`}),Q(`pre`,{children:Q(`code`,{children:`    // Predict on the test set
+    yPred, err := pipe.Predict(XTest)
+    if err != nil {
+        log.Fatal(err)
+    }
+
+    // Compute metrics
+    acc := metrics.Accuracy(yTest, yPred)
+    f1  := metrics.F1Score(yTest, yPred, "macro")
+    fmt.Printf("Accuracy: %.4f\\n", acc)
+    fmt.Printf("F1 (macro): %.4f\\n", f1)
+
+    // Confusion matrix
+    cm := metrics.ConfusionMatrix(yTest, yPred)
+    fmt.Println("Confusion matrix:\\n", cm.Data())`})}),Q(`h3`,{children:`Step 4: Tune with GridSearchCV`}),Q(`pre`,{children:Q(`code`,{children:`    // Search over n_estimators and max_depth
+    paramGrid := tuning.ParamGrid{
+        "clf__n_estimators": {50, 100, 200},
+        "clf__max_depth":    {5, 10, 20},
+    }
+    gs := tuning.NewGridSearchCV(pipe, paramGrid, 5) // 5-fold CV
+    if err := gs.Fit(XTrain, yTrain); err != nil {
+        log.Fatal(err)
+    }
+    fmt.Println("Best params:", gs.BestParams())
+    fmt.Printf("Best CV score: %.4f\\n", gs.BestScore())
+
+    // Evaluate best model on held-out test set
+    bestScore, _ := gs.BestEstimator().Score(XTest, yTest)
+    fmt.Printf("Test accuracy (best): %.4f\\n", bestScore)
+}`})}),Q(`h3`,{children:`Expected Output`}),Q(`pre`,{children:Q(`code`,{children:`Dataset: 569 rows, 31 columns
+Train: 455, Test: 114
+Model fitted
+Accuracy: 0.9649
+F1 (macro): 0.9640
+Best params: map[clf__max_depth:10 clf__n_estimators:200]
+Best CV score: 0.9714
+Test accuracy (best): 0.9737`})}),Q(`h3`,{children:`What's Next`}),Q(`ul`,{children:[Q(`li`,{children:[Q($,{to:`tutorial-11`,children:`Tutorial 11`}),`: Preprocessing techniques that improve model performance`]}),Q(`li`,{children:[Q($,{to:`tutorial-9`,children:`Tutorial 9`}),`: Visualize model outputs with vizgo`]})]})]}),Q(`section`,{className:`section`,id:`tutorial-11`,children:[Q(`h2`,{children:`Tutorial 11: Data Preprocessing`}),Q(`p`,{children:`This tutorial covers data preprocessing with the prep package: scaling features, encoding categoricals, handling missing values, and performing a train/test split. Good preprocessing is often the difference between a mediocre and an excellent model.`}),Q(`h3`,{children:`Prerequisites`}),Q(`ul`,{children:[Q(`li`,{children:`Go 1.21+ installed`}),Q(`li`,{children:[`datascience installed: `,Q(`code`,{children:`go get github.com/asymmetric-effort/datascience`})]})]}),Q(`h3`,{children:`Step 1: Load Data and Handle Missing Values`}),Q(`pre`,{children:Q(`code`,{children:`package main
+
+import (
+    "fmt"
+    "log"
+
+    "github.com/asymmetric-effort/datascience/lib/tabgo"
+    "github.com/asymmetric-effort/datascience/lib/prep/transform"
+    "github.com/asymmetric-effort/datascience/lib/ml/selection"
+)
+
+func main() {
+    df, err := tabgo.ReadCSV("raw_data.csv")
+    if err != nil {
+        log.Fatal(err)
+    }
+    fmt.Printf("Raw data: %d rows\\n", df.NRows())
+
+    // Convert to matrix (NaN for missing values)
+    X := df.ToMatrix(df.FeatureColumns())
+
+    // Impute missing values with column means
+    imp := transform.NewSimpleImputer(transform.ImputeStrategyMean)
+    XImputed, err := imp.FitTransform(X)
+    if err != nil {
+        log.Fatal(err)
+    }
+    fmt.Println("Missing values filled with column means")`})}),Q(`h3`,{children:`Step 2: Scale with StandardScaler`}),Q(`pre`,{children:Q(`code`,{children:`    // StandardScaler: subtract mean, divide by std dev
+    // IMPORTANT: fit only on training data, then transform both sets
+    y := df.ToFloatSlice("label")
+    XTrain, XTest, yTrain, yTest := selection.TrainTestSplit(XImputed, y, 0.2, 42)
+
+    scaler := transform.NewStandardScaler()
+    XTrainScaled, err := scaler.FitTransform(XTrain)
+    if err != nil {
+        log.Fatal(err)
+    }
+    // Apply the same scaling parameters to the test set
+    XTestScaled, err := scaler.Transform(XTest)
+    if err != nil {
+        log.Fatal(err)
+    }
+    fmt.Printf("Scaled train: %d rows, test: %d rows\\n",
+        XTrainScaled.Rows(), XTestScaled.Rows())
+    _ = yTrain
+    _ = yTest`})}),Q(`h3`,{children:`Step 3: Encode Categorical Features`}),Q(`pre`,{children:Q(`code`,{children:`    // OneHotEncoder: convert categories to binary columns
+    XCat := df.ToMatrix([]string{"color", "size", "material"})
+    enc := transform.NewOneHotEncoder()
+    XEncoded, err := enc.FitTransform(XCat)
+    if err != nil {
+        log.Fatal(err)
+    }
+    fmt.Printf("OneHot encoded: %d columns -> %d columns\\n",
+        XCat.Cols(), XEncoded.Cols())
+
+    // LabelEncoder: encode string labels as integers
+    le := transform.NewLabelEncoder()
+    yEncoded, err := le.FitTransformStrings(df.Column("label").Strings())
+    if err != nil {
+        log.Fatal(err)
+    }
+    fmt.Println("Label classes:", le.Classes())`})}),Q(`h3`,{children:`Step 4: MinMaxScaler for Bounded Features`}),Q(`pre`,{children:Q(`code`,{children:`    // MinMaxScaler: scale to [0, 1] range
+    mms := transform.NewMinMaxScaler()
+    XNorm, _ := mms.FitTransform(XTrain)
+    _ = XNorm
+    fmt.Println("MinMax scaled to [0, 1]")
+}`})}),Q(`h3`,{children:`Key Rule: Fit on Train, Transform Both`}),Q(`p`,{children:`Always fit preprocessing transformers on the training set only, then apply the fitted transformer to both train and test sets. Fitting on the full dataset causes data leakage -- the test set influences the scaler's mean and variance, giving overly optimistic evaluation scores.`}),Q(`table`,{children:[Q(`thead`,{children:Q(`tr`,{children:[Q(`th`,{children:`Step`}),Q(`th`,{children:`Training set`}),Q(`th`,{children:`Test set`})]})}),Q(`tbody`,{children:[Q(`tr`,{children:[Q(`td`,{children:`StandardScaler`}),Q(`td`,{children:Q(`code`,{children:`FitTransform(XTrain)`})}),Q(`td`,{children:Q(`code`,{children:`Transform(XTest)`})})]}),Q(`tr`,{children:[Q(`td`,{children:`OneHotEncoder`}),Q(`td`,{children:Q(`code`,{children:`FitTransform(XTrain)`})}),Q(`td`,{children:Q(`code`,{children:`Transform(XTest)`})})]}),Q(`tr`,{children:[Q(`td`,{children:`SimpleImputer`}),Q(`td`,{children:Q(`code`,{children:`FitTransform(XTrain)`})}),Q(`td`,{children:Q(`code`,{children:`Transform(XTest)`})})]})]})]}),Q(`h3`,{children:`What's Next`}),Q(`ul`,{children:[Q(`li`,{children:[Q($,{to:`tutorial-10`,children:`Tutorial 10`}),`: Use preprocessed data in a full ML pipeline`]}),Q(`li`,{children:[Q($,{to:`tutorial-9`,children:`Tutorial 9`}),`: Visualize feature distributions before and after scaling`]})]})]})]})}var su=document.getElementById(`root`);su&&function(e,t){var n;if(!e||!(e instanceof Element)&&!(e instanceof DocumentFragment))throw Error(`createRoot: container must be a DOM element or DocumentFragment`);let r=(n=O(u.HostRoot,null,null,null,{},0),n.stateNode=e,{containerNode:e,current:n,pendingChildren:null,callbackScheduled:!1,pendingLanes:0,suspendedLanes:0,expirationTimes:Array(8).fill(-1),callbackNode:null,callbackPriority:0,isHydrating:!1});oo.set(e,r);let i=!1;return{render(e){i=!0,so(r,e)},unmount(){i&&(i=!1,so(r,null),oo.delete(e))}}}(su).render(Q(function(){return Q(at,{children:Q(`div`,{id:`app`,children:[Q(eu,{}),Q(`main`,{children:[Q(b,{path:`/`,component:nu,exact:!0}),Q(b,{path:`/docs`,component:ru}),Q(b,{path:`/libraries`,component:iu}),Q(b,{path:`/api`,component:au}),Q(b,{path:`/tutorials`,component:ou})]}),Q(tu,{})]})})},{}));
