@@ -60,3 +60,23 @@ test('docs page shows prep architecture section', async ({ page }) => {
   await page.goto('/#/docs');
   await expect(page.locator('text=prep -- Preprocessing Package Architecture').first()).toBeVisible();
 });
+
+test('api page shows audit-gap algorithms', async ({ page }) => {
+  await page.goto('/#/api');
+  await expect(page.locator('text=ElasticNet').first()).toBeVisible();
+  await expect(page.locator('text=AdaBoost').first()).toBeVisible();
+  await expect(page.locator('text=BaggingClassifier').first()).toBeVisible();
+  await expect(page.locator('text=ExtraTrees').first()).toBeVisible();
+  await expect(page.locator('text=SVR').first()).toBeVisible();
+  await expect(page.locator('text=AgglomerativeClustering').first()).toBeVisible();
+  await expect(page.locator('text=TruncatedSVD').first()).toBeVisible();
+  await expect(page.locator('text=KernelPCA').first()).toBeVisible();
+});
+
+test('api page shows pipeline and model selection types', async ({ page }) => {
+  await page.goto('/#/api');
+  await expect(page.locator('text=ColumnTransformer').first()).toBeVisible();
+  await expect(page.locator('text=FeatureUnion').first()).toBeVisible();
+  await expect(page.locator('text=CrossValScore').first()).toBeVisible();
+  await expect(page.locator('text=MultiOutputClassifier').first()).toBeVisible();
+});
