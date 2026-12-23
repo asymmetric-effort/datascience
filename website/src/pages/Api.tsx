@@ -1183,6 +1183,28 @@ type Transformer interface {
             <tr><td><code>PCA</code></td><td><code>ml/decomposition</code></td><td>Principal component analysis via SVD</td></tr>
             <tr><td><code>LDA</code></td><td><code>ml/discriminant</code></td><td>Linear discriminant analysis for supervised dimensionality reduction</td></tr>
             <tr><td><code>GaussianNB</code></td><td><code>ml/naive_bayes</code></td><td>Gaussian Naive Bayes classifier</td></tr>
+            <tr><td><code>ElasticNet</code></td><td><code>ml/linear</code></td><td>L1+L2 combined regularization via coordinate descent</td></tr>
+            <tr><td><code>AdaBoost</code></td><td><code>ml/ensemble</code></td><td>Adaptive boosting with decision stumps (SAMME)</td></tr>
+            <tr><td><code>BaggingClassifier</code></td><td><code>ml/ensemble</code></td><td>Bootstrap aggregation of any base classifier</td></tr>
+            <tr><td><code>ExtraTrees</code></td><td><code>ml/ensemble</code></td><td>Extremely randomized trees (random split thresholds)</td></tr>
+            <tr><td><code>SVC</code></td><td><code>ml/svm</code></td><td>Kernel SVM classifier (linear, RBF, polynomial)</td></tr>
+            <tr><td><code>SVR</code></td><td><code>ml/svm</code></td><td>Support vector regression (epsilon-insensitive)</td></tr>
+            <tr><td><code>AgglomerativeClustering</code></td><td><code>ml/cluster</code></td><td>Bottom-up hierarchical clustering (ward/complete/single/average)</td></tr>
+            <tr><td><code>TruncatedSVD</code></td><td><code>ml/decomposition</code></td><td>SVD without centering (works on sparse data)</td></tr>
+            <tr><td><code>KernelPCA</code></td><td><code>ml/decomposition</code></td><td>PCA with kernel trick (linear, RBF, polynomial)</td></tr>
+          </tbody>
+        </table>
+
+        <h4>Pipeline and Model Selection</h4>
+        <table>
+          <thead><tr><th>Type</th><th>Package</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>Pipeline</code></td><td><code>ml/pipeline</code></td><td>Chain transforms + final estimator with step__param naming</td></tr>
+            <tr><td><code>FeatureUnion</code></td><td><code>ml/pipeline</code></td><td>Concatenate outputs of multiple transformers column-wise</td></tr>
+            <tr><td><code>ColumnTransformer</code></td><td><code>ml/pipeline</code></td><td>Route column subsets to different transformers</td></tr>
+            <tr><td><code>CrossValScore</code></td><td><code>ml/selection</code></td><td>K-fold cross-validation scores</td></tr>
+            <tr><td><code>CrossValPredict</code></td><td><code>ml/selection</code></td><td>Out-of-fold predictions for every sample</td></tr>
+            <tr><td><code>MultiOutputClassifier</code></td><td><code>ml/multioutput</code></td><td>Wrap single-output classifier for multi-target problems</td></tr>
           </tbody>
         </table>
 
