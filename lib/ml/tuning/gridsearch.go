@@ -73,10 +73,8 @@ func (g *GridSearchCV) Fit(X, y *numgo.NDArray) error {
 		return fmt.Errorf("tuning: empty param grid")
 	}
 
+	// paramCombinations always returns ≥1 combo when paramGrid is non-empty
 	combos := paramCombinations(g.paramGrid)
-	if len(combos) == 0 {
-		return fmt.Errorf("tuning: no parameter combinations")
-	}
 
 	nSamples := X.Shape()[0]
 	kf := selection.KFold{NSplits: g.config.CV, Shuffle: true, Seed: 0}
