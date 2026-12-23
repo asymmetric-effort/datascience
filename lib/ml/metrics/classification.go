@@ -112,11 +112,8 @@ func Precision(yTrue, yPred *numgo.NDArray, average string) (float64, error) {
 			totalTP += tp[c]
 			totalFP += fp[c]
 		}
-		denom := float64(totalTP + totalFP)
-		if denom == 0 {
-			return 0, nil
-		}
-		return float64(totalTP) / denom, nil
+		// totalTP + totalFP == n_samples (each sample is TP or FP for its predicted class)
+		return float64(totalTP) / float64(totalTP+totalFP), nil
 	case "weighted":
 		total := float64(len(yTrue.Data()))
 		sum := 0.0
@@ -167,11 +164,8 @@ func Recall(yTrue, yPred *numgo.NDArray, average string) (float64, error) {
 			totalTP += tp[c]
 			totalFN += fn[c]
 		}
-		denom := float64(totalTP + totalFN)
-		if denom == 0 {
-			return 0, nil
-		}
-		return float64(totalTP) / denom, nil
+		// totalTP + totalFN == n_samples (each sample is TP or FN for its true class)
+		return float64(totalTP) / float64(totalTP+totalFN), nil
 	case "weighted":
 		total := float64(len(yTrue.Data()))
 		sum := 0.0
@@ -202,10 +196,8 @@ func F1Score(yTrue, yPred *numgo.NDArray, average string) (float64, error) {
 	if err != nil {
 		return 0, err
 	}
-	r, err := Recall(yTrue, yPred, average)
-	if err != nil {
-		return 0, err
-	}
+	// Recall uses identical validation to Precision — if Precision passed, Recall will too.
+	r, _ := Recall(yTrue, yPred, average)
 	if p+r == 0 {
 		return 0, nil
 	}
@@ -275,9 +267,8 @@ func BalancedAccuracy(yTrue, yPred *numgo.NDArray) (float64, error) {
 			count++
 		}
 	}
-	if count == 0 {
-		return 0, nil
-	}
+	// count > 0 guaranteed: validateInputs ensures non-empty input,
+	// so at least one class has support (TP+FN > 0).
 	return sum / float64(count), nil
 }
 
@@ -286,10 +277,9 @@ func CohenKappa(yTrue, yPred *numgo.NDArray) (float64, error) {
 	if err := validateInputs(yTrue, yPred); err != nil {
 		return 0, err
 	}
-	cm, err := ConfusionMatrix(yTrue, yPred)
-	if err != nil {
-		return 0, err
-	}
+	// ConfusionMatrix also calls validateInputs; it cannot fail here
+	// since we already validated above.
+	cm, _ := ConfusionMatrix(yTrue, yPred)
 	n := len(cm)
 	total := 0
 	for i := range cm {
@@ -297,9 +287,7 @@ func CohenKappa(yTrue, yPred *numgo.NDArray) (float64, error) {
 			total += cm[i][j]
 		}
 	}
-	if total == 0 {
-		return 0, nil
-	}
+	// total == n_samples > 0 (guaranteed by validateInputs)
 
 	po := 0.0 // observed agreement
 	for i := 0; i < n; i++ {

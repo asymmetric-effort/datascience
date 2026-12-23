@@ -433,3 +433,18 @@ func TestTransformerMixinFitTransform(t *testing.T) {
 		t.Error("FitTransform should fit the model")
 	}
 }
+
+// pureEstimator implements only Estimator (no Predictor, no Transformer).
+type pureEstimator struct{}
+
+func (p *pureEstimator) Fit(X, y *numgo.NDArray) error         { return nil }
+func (p *pureEstimator) GetParams() map[string]any             { return nil }
+func (p *pureEstimator) SetParams(params map[string]any) error { return nil }
+
+func TestIsFittedPureEstimator(t *testing.T) {
+	// Estimator with no Predict or Transform → IsFitted returns false
+	pe := &pureEstimator{}
+	if IsFitted(pe) {
+		t.Error("pure Estimator (no Predictor/Transformer) should return false")
+	}
+}
