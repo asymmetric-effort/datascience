@@ -107,13 +107,23 @@ func featureImportances(nodes []node, nFeats int) []float64 {
 // traverse iteratively follows a sample from root to leaf, returning leaf index.
 func traverse(nodes []node, xi []float64) int {
 	cur := 0
-	for !nodes[cur].IsLeaf {
+	n := len(nodes)
+	for cur >= 0 && cur < n && !nodes[cur].IsLeaf {
 		nd := nodes[cur]
+		if nd.FeatureIdx < 0 || nd.FeatureIdx >= len(xi) {
+			return cur // malformed node — treat as leaf
+		}
 		if xi[nd.FeatureIdx] <= nd.Threshold {
 			cur = nd.Left
 		} else {
 			cur = nd.Right
 		}
+		if cur < 0 || cur >= n {
+			return 0 // out-of-bounds child — fall back to root
+		}
+	}
+	if cur < 0 || cur >= n {
+		return 0
 	}
 	return cur
 }
