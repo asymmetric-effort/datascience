@@ -253,3 +253,45 @@ func TestPearsonCorrelationEmpty(t *testing.T) {
 		t.Errorf("empty: expected 0, got %.4f", r)
 	}
 }
+
+func TestScatterFromDFMissingXCol(t *testing.T) {
+	df := makeDF()
+	_, err := ScatterFromDF(df, "nonexistent", "y")
+	if err == nil {
+		t.Error("missing x column should return error")
+	}
+}
+
+func TestScatterFromDFEmptyColumn(t *testing.T) {
+	// Empty column → Float64 returns empty slice → error
+	df := tabgo.NewDataFrame(map[string]*tabgo.Series{
+		"x": tabgo.NewSeries("x", []any{}),
+		"y": tabgo.NewSeries("y", []any{}),
+	})
+	_, err := ScatterFromDF(df, "x", "y")
+	if err == nil {
+		t.Error("empty column should return error")
+	}
+}
+
+func TestHeatmapFromDFNoNumericCols(t *testing.T) {
+	df := tabgo.NewDataFrame(map[string]*tabgo.Series{
+		"a": tabgo.NewSeries("a", []any{"x", "y", "z"}),
+		"b": tabgo.NewSeries("b", []any{"p", "q", "r"}),
+	})
+	hm, err := HeatmapFromDF(df)
+	if err != nil {
+		t.Fatal(err)
+	}
+	svg := hm.SVG()
+	if !strings.Contains(svg, "<svg") {
+		t.Error("no-numeric DF should produce valid SVG")
+	}
+}
+
+func TestPearsonCorrelationLengthMismatch(t *testing.T) {
+	r := pearsonCorrelation([]float64{1, 2}, []float64{1, 2, 3})
+	if r != 0 {
+		t.Errorf("length mismatch: expected 0, got %.4f", r)
+	}
+}

@@ -10,6 +10,13 @@ import (
 
 // === Hierarchical Layout Tests ===
 
+func TestHierarchicalErr(t *testing.T) {
+	h := NewHierarchical([]string{"A", "B"}, [][2]string{{"A", "B"}})
+	if h.Err() != nil {
+		t.Error("valid DAG should have no construction error")
+	}
+}
+
 func TestHierarchicalBasic(t *testing.T) {
 	nodes := []string{"A", "B", "C", "D"}
 	edges := [][2]string{{"A", "B"}, {"A", "C"}, {"B", "D"}, {"C", "D"}}

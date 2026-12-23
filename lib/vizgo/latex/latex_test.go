@@ -140,6 +140,44 @@ func TestParseMathSegments(t *testing.T) {
 	}
 }
 
+func TestMathSubscriptWithCommand(t *testing.T) {
+	// Subscript with a LaTeX command like x_\alpha
+	result := RenderToPlainText(`$x_\alpha$`)
+	if !strings.Contains(result, "x") || !strings.Contains(result, "α") {
+		t.Errorf(`x_\alpha should contain x and α, got %q`, result)
+	}
+}
+
+func TestMathExtractBracedEmpty(t *testing.T) {
+	result := extractBraced("")
+	if result != "" {
+		t.Errorf(`empty extractBraced should return "", got %q`, result)
+	}
+}
+
+func TestMathFractionMalformed(t *testing.T) {
+	// Malformed fraction without proper closing
+	result := RenderToPlainText(`$\frac{a$`)
+	if !strings.Contains(result, "a") {
+		t.Errorf(`malformed frac should still contain a, got %q`, result)
+	}
+}
+
+func TestMathSuperscriptUnmapped(t *testing.T) {
+	// Character not in superscript map → passed through
+	result := RenderToPlainText(`$x^a$`)
+	if !strings.Contains(result, "x") || !strings.Contains(result, "a") {
+		t.Errorf(`x^a should contain x and a, got %q`, result)
+	}
+}
+
+func TestMathSubscriptUnmapped(t *testing.T) {
+	result := RenderToPlainText(`$x_a$`)
+	if !strings.Contains(result, "x") || !strings.Contains(result, "a") {
+		t.Errorf(`x_a should contain x and a, got %q`, result)
+	}
+}
+
 func TestRenderMathToUnicode(t *testing.T) {
 	result := RenderMathToUnicode(`\alpha + \beta`)
 	if result != "α + β" {

@@ -219,3 +219,39 @@ func TestBarMissingValues(t *testing.T) {
 		t.Error("should handle missing values")
 	}
 }
+
+func TestBarStackedMultiCategory(t *testing.T) {
+	// 3 categories, 3 series with mixed positive/negative
+	c := NewBarChart([]string{"A", "B", "C"},
+		BarSeries{Name: "S1", Values: []float64{10, 20, 30}},
+		BarSeries{Name: "S2", Values: []float64{15, -5, 25}},
+		BarSeries{Name: "S3", Values: []float64{5, 10, -10}},
+	).WithMode(BarStacked).WithGrid(true).WithValueLabels(true)
+	svg := c.SVG()
+	rectCount := strings.Count(svg, "<rect")
+	if rectCount < 10 { // bg + 9 bars
+		t.Errorf("stacked multi: expected ≥10 rects, got %d", rectCount)
+	}
+}
+
+func TestBarHorizontalGrouped(t *testing.T) {
+	c := NewBarChart([]string{"A", "B"},
+		BarSeries{Name: "S1", Values: []float64{10, 20}},
+		BarSeries{Name: "S2", Values: []float64{15, 25}},
+	).WithHorizontal(true)
+	svg := c.SVG()
+	if !strings.Contains(svg, "<rect") {
+		t.Error("horizontal grouped should produce rects")
+	}
+}
+
+func TestBarHorizontalStacked(t *testing.T) {
+	c := NewBarChart([]string{"A", "B"},
+		BarSeries{Name: "S1", Values: []float64{10, 20}},
+		BarSeries{Name: "S2", Values: []float64{15, 25}},
+	).WithHorizontal(true).WithMode(BarStacked)
+	svg := c.SVG()
+	if !strings.Contains(svg, "<rect") {
+		t.Error("horizontal stacked should produce rects")
+	}
+}
