@@ -762,6 +762,61 @@ func (d *DAG) ToDaft() string {
 	return b.String()
 }
 
+// ToMermaid returns a Mermaid diagram syntax string for the DAG.
+// Output uses "graph TD" (top-down) with deterministic alphabetical ordering.
+// Node names with spaces or special characters are quoted.
+func (d *DAG) ToMermaid() string {
+	var b strings.Builder
+	b.WriteString("graph TD\n")
+
+	nodes := d.Nodes()
+	edges := d.Edges()
+
+	// Track nodes that appear in edges
+	edgeNodes := make(map[string]bool)
+	for _, e := range edges {
+		edgeNodes[e.Src] = true
+		edgeNodes[e.Dst] = true
+	}
+
+	// Write edges
+	for _, e := range edges {
+		b.WriteString("    ")
+		b.WriteString(mermaidNodeName(e.Src))
+		b.WriteString(" --> ")
+		b.WriteString(mermaidNodeName(e.Dst))
+		b.WriteString("\n")
+	}
+
+	// Write isolated nodes (not in any edge)
+	for _, n := range nodes {
+		if !edgeNodes[n] {
+			b.WriteString("    ")
+			b.WriteString(mermaidNodeName(n))
+			b.WriteString("\n")
+		}
+	}
+
+	return b.String()
+}
+
+// mermaidNodeName returns a node name, quoted if it contains spaces or special chars.
+func mermaidNodeName(name string) string {
+	needsQuote := false
+	for _, c := range name {
+		if c == ' ' || c == '-' || c == '&' || c == '<' || c == '>' ||
+			c == '[' || c == ']' || c == '(' || c == ')' || c == '{' || c == '}' ||
+			c == '"' || c == '\'' || c == ';' || c == '#' {
+			needsQuote = true
+			break
+		}
+	}
+	if needsQuote {
+		return fmt.Sprintf("%q", name)
+	}
+	return name
+}
+
 // EdgeStrength computes a simple edge strength metric for each edge based on
 // how many d-separation relationships the edge participates in.
 func (d *DAG) EdgeStrength() map[[2]string]float64 {
