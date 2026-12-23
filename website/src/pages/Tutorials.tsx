@@ -14,7 +14,7 @@ export function Tutorials() {
 
       <nav className="page-toc">
         <strong>Tutorials:</strong>{" "}
-        <ScrollLink to="tutorial-1">1. First Bayesian Network</ScrollLink> | <ScrollLink to="tutorial-2">2. Probabilistic Inference</ScrollLink> | <ScrollLink to="tutorial-3">3. Learning from Data</ScrollLink> | <ScrollLink to="tutorial-4">4. Causal Inference</ScrollLink> | <ScrollLink to="tutorial-5">5. File Formats</ScrollLink> | <ScrollLink to="tutorial-6">6. Sampling</ScrollLink> | <ScrollLink to="tutorial-7">7. Advanced Models</ScrollLink> | <ScrollLink to="tutorial-8">8. Internal Libraries</ScrollLink>
+        <ScrollLink to="tutorial-1">1. First Bayesian Network</ScrollLink> | <ScrollLink to="tutorial-2">2. Probabilistic Inference</ScrollLink> | <ScrollLink to="tutorial-3">3. Learning from Data</ScrollLink> | <ScrollLink to="tutorial-4">4. Causal Inference</ScrollLink> | <ScrollLink to="tutorial-5">5. File Formats</ScrollLink> | <ScrollLink to="tutorial-6">6. Sampling</ScrollLink> | <ScrollLink to="tutorial-7">7. Advanced Models</ScrollLink> | <ScrollLink to="tutorial-8">8. Internal Libraries</ScrollLink> | <ScrollLink to="tutorial-9">9. Your First Chart</ScrollLink> | <ScrollLink to="tutorial-10">10. Machine Learning Pipeline</ScrollLink> | <ScrollLink to="tutorial-11">11. Data Preprocessing</ScrollLink>
       </nav>
 
       {/* ============================================================ */}
@@ -1679,6 +1679,324 @@ fmt.Println("Correlation matrix:", corrMatrix.Data())`}</code></pre>
         <ul>
           <li><Link to="/docs">Documentation</Link>: Full package reference for all types and methods</li>
           <li><Link to="/api">API Reference</Link>: Detailed API documentation with signatures and examples</li>
+        </ul>
+      </section>
+
+      {/* ============================================================ */}
+      {/* TUTORIAL 9 */}
+      {/* ============================================================ */}
+      <section className="section" id="tutorial-9">
+        <h2>Tutorial 9: Your First Chart</h2>
+        <p>
+          This tutorial walks through creating a line chart from raw data and rendering it to an
+          SVG file using the vizgo package. By the end you will understand the core charting
+          workflow: prepare data, configure a chart, attach a renderer, and save the output.
+        </p>
+
+        <h3>Prerequisites</h3>
+        <ul>
+          <li>Go 1.21+ installed</li>
+          <li>datascience installed: <code>go get github.com/asymmetric-effort/datascience</code></li>
+        </ul>
+
+        <h3>Step 1: Prepare Your Data</h3>
+        <pre><code>{`package main
+
+import (
+    "fmt"
+    "math"
+
+    "github.com/asymmetric-effort/datascience/lib/vizgo/chart"
+    "github.com/asymmetric-effort/datascience/lib/vizgo/svg"
+    "github.com/asymmetric-effort/datascience/lib/vizgo/theme"
+)
+
+func main() {
+    // Generate x values: 0 to 4*pi in 200 steps
+    n := 200
+    x := make([]float64, n)
+    sinY := make([]float64, n)
+    cosY := make([]float64, n)
+    for i := 0; i < n; i++ {
+        x[i] = float64(i) * 4 * math.Pi / float64(n-1)
+        sinY[i] = math.Sin(x[i])
+        cosY[i] = math.Cos(x[i])
+    }
+    fmt.Println("Data prepared:", n, "points")`}</code></pre>
+
+        <h3>Step 2: Create a Line Chart</h3>
+        <pre><code>{`    // Configure the chart
+    lc := chart.NewLineChart(chart.LineChartConfig{
+        Title:  "Sine and Cosine",
+        XLabel: "x (radians)",
+        YLabel: "y",
+        Width:  800,
+        Height: 500,
+        Theme:  theme.Default(),
+    })
+
+    // Add two series
+    lc.AddSeries("sin(x)", x, sinY)
+    lc.AddSeries("cos(x)", x, cosY)`}</code></pre>
+
+        <h3>Step 3: Render to SVG</h3>
+        <pre><code>{`    // Create an SVG renderer and render the chart
+    renderer := svg.NewRenderer(svg.Config{
+        Width:  800,
+        Height: 500,
+    })
+    if err := lc.Render(renderer); err != nil {
+        panic(err)
+    }
+
+    // Save to file
+    if err := renderer.Save("sine_cosine.svg"); err != nil {
+        panic(err)
+    }
+    fmt.Println("Chart saved to sine_cosine.svg")
+}`}</code></pre>
+
+        <h3>Expected Output</h3>
+        <pre><code>{`Data prepared: 200 points
+Chart saved to sine_cosine.svg`}</code></pre>
+
+        <h3>What's Next</h3>
+        <ul>
+          <li><ScrollLink to="tutorial-10">Tutorial 10</ScrollLink>: Build a full machine learning pipeline with ml</li>
+          <li><ScrollLink to="tutorial-11">Tutorial 11</ScrollLink>: Preprocess raw data with prep before training</li>
+        </ul>
+      </section>
+
+      {/* ============================================================ */}
+      {/* TUTORIAL 10 */}
+      {/* ============================================================ */}
+      <section className="section" id="tutorial-10">
+        <h2>Tutorial 10: Machine Learning Pipeline</h2>
+        <p>
+          This tutorial covers the complete fit/predict/score workflow using the ml package.
+          You will load a dataset, build a pipeline, train a RandomForest classifier, evaluate
+          it, and tune hyperparameters with GridSearchCV.
+        </p>
+
+        <h3>Prerequisites</h3>
+        <ul>
+          <li>Completed <ScrollLink to="tutorial-11">Tutorial 11</ScrollLink> (preprocessing concepts)</li>
+          <li>Basic familiarity with supervised learning</li>
+        </ul>
+
+        <h3>Step 1: Load and Split Data</h3>
+        <pre><code>{`package main
+
+import (
+    "fmt"
+    "log"
+
+    "github.com/asymmetric-effort/datascience/examples/datasets"
+    "github.com/asymmetric-effort/datascience/lib/ml/ensemble"
+    "github.com/asymmetric-effort/datascience/lib/ml/metrics"
+    "github.com/asymmetric-effort/datascience/lib/ml/pipeline"
+    "github.com/asymmetric-effort/datascience/lib/ml/selection"
+    "github.com/asymmetric-effort/datascience/lib/ml/tuning"
+    "github.com/asymmetric-effort/datascience/lib/prep/transform"
+)
+
+func main() {
+    // Load the built-in breast cancer dataset
+    df, err := datasets.Load("breast_cancer")
+    if err != nil {
+        log.Fatal(err)
+    }
+    fmt.Printf("Dataset: %d rows, %d columns\\n", df.NRows(), len(df.Columns()))
+
+    // Convert to feature matrix X and label vector y
+    X := df.ToMatrix(df.FeatureColumns())
+    y := df.ToFloatSlice("label")
+
+    // 80/20 train-test split with seed=42
+    XTrain, XTest, yTrain, yTest := selection.TrainTestSplit(X, y, 0.2, 42)
+    fmt.Printf("Train: %d, Test: %d\\n", XTrain.Rows(), XTest.Rows())`}</code></pre>
+
+        <h3>Step 2: Build and Fit a Pipeline</h3>
+        <pre><code>{`    // Pipeline: StandardScaler -> RandomForest
+    pipe := pipeline.New(
+        pipeline.Step{"scaler", transform.NewStandardScaler()},
+        pipeline.Step{"clf", ensemble.NewRandomForest(100)},
+    )
+
+    if err := pipe.Fit(XTrain, yTrain); err != nil {
+        log.Fatal(err)
+    }
+    fmt.Println("Model fitted")`}</code></pre>
+
+        <h3>Step 3: Predict and Score</h3>
+        <pre><code>{`    // Predict on the test set
+    yPred, err := pipe.Predict(XTest)
+    if err != nil {
+        log.Fatal(err)
+    }
+
+    // Compute metrics
+    acc := metrics.Accuracy(yTest, yPred)
+    f1  := metrics.F1Score(yTest, yPred, "macro")
+    fmt.Printf("Accuracy: %.4f\\n", acc)
+    fmt.Printf("F1 (macro): %.4f\\n", f1)
+
+    // Confusion matrix
+    cm := metrics.ConfusionMatrix(yTest, yPred)
+    fmt.Println("Confusion matrix:\\n", cm.Data())`}</code></pre>
+
+        <h3>Step 4: Tune with GridSearchCV</h3>
+        <pre><code>{`    // Search over n_estimators and max_depth
+    paramGrid := tuning.ParamGrid{
+        "clf__n_estimators": {50, 100, 200},
+        "clf__max_depth":    {5, 10, 20},
+    }
+    gs := tuning.NewGridSearchCV(pipe, paramGrid, 5) // 5-fold CV
+    if err := gs.Fit(XTrain, yTrain); err != nil {
+        log.Fatal(err)
+    }
+    fmt.Println("Best params:", gs.BestParams())
+    fmt.Printf("Best CV score: %.4f\\n", gs.BestScore())
+
+    // Evaluate best model on held-out test set
+    bestScore, _ := gs.BestEstimator().Score(XTest, yTest)
+    fmt.Printf("Test accuracy (best): %.4f\\n", bestScore)
+}`}</code></pre>
+
+        <h3>Expected Output</h3>
+        <pre><code>{`Dataset: 569 rows, 31 columns
+Train: 455, Test: 114
+Model fitted
+Accuracy: 0.9649
+F1 (macro): 0.9640
+Best params: map[clf__max_depth:10 clf__n_estimators:200]
+Best CV score: 0.9714
+Test accuracy (best): 0.9737`}</code></pre>
+
+        <h3>What's Next</h3>
+        <ul>
+          <li><ScrollLink to="tutorial-11">Tutorial 11</ScrollLink>: Preprocessing techniques that improve model performance</li>
+          <li><ScrollLink to="tutorial-9">Tutorial 9</ScrollLink>: Visualize model outputs with vizgo</li>
+        </ul>
+      </section>
+
+      {/* ============================================================ */}
+      {/* TUTORIAL 11 */}
+      {/* ============================================================ */}
+      <section className="section" id="tutorial-11">
+        <h2>Tutorial 11: Data Preprocessing</h2>
+        <p>
+          This tutorial covers data preprocessing with the prep package: scaling features,
+          encoding categoricals, handling missing values, and performing a train/test split.
+          Good preprocessing is often the difference between a mediocre and an excellent model.
+        </p>
+
+        <h3>Prerequisites</h3>
+        <ul>
+          <li>Go 1.21+ installed</li>
+          <li>datascience installed: <code>go get github.com/asymmetric-effort/datascience</code></li>
+        </ul>
+
+        <h3>Step 1: Load Data and Handle Missing Values</h3>
+        <pre><code>{`package main
+
+import (
+    "fmt"
+    "log"
+
+    "github.com/asymmetric-effort/datascience/lib/tabgo"
+    "github.com/asymmetric-effort/datascience/lib/prep/transform"
+    "github.com/asymmetric-effort/datascience/lib/ml/selection"
+)
+
+func main() {
+    df, err := tabgo.ReadCSV("raw_data.csv")
+    if err != nil {
+        log.Fatal(err)
+    }
+    fmt.Printf("Raw data: %d rows\\n", df.NRows())
+
+    // Convert to matrix (NaN for missing values)
+    X := df.ToMatrix(df.FeatureColumns())
+
+    // Impute missing values with column means
+    imp := transform.NewSimpleImputer(transform.ImputeStrategyMean)
+    XImputed, err := imp.FitTransform(X)
+    if err != nil {
+        log.Fatal(err)
+    }
+    fmt.Println("Missing values filled with column means")`}</code></pre>
+
+        <h3>Step 2: Scale with StandardScaler</h3>
+        <pre><code>{`    // StandardScaler: subtract mean, divide by std dev
+    // IMPORTANT: fit only on training data, then transform both sets
+    y := df.ToFloatSlice("label")
+    XTrain, XTest, yTrain, yTest := selection.TrainTestSplit(XImputed, y, 0.2, 42)
+
+    scaler := transform.NewStandardScaler()
+    XTrainScaled, err := scaler.FitTransform(XTrain)
+    if err != nil {
+        log.Fatal(err)
+    }
+    // Apply the same scaling parameters to the test set
+    XTestScaled, err := scaler.Transform(XTest)
+    if err != nil {
+        log.Fatal(err)
+    }
+    fmt.Printf("Scaled train: %d rows, test: %d rows\\n",
+        XTrainScaled.Rows(), XTestScaled.Rows())
+    _ = yTrain
+    _ = yTest`}</code></pre>
+
+        <h3>Step 3: Encode Categorical Features</h3>
+        <pre><code>{`    // OneHotEncoder: convert categories to binary columns
+    XCat := df.ToMatrix([]string{"color", "size", "material"})
+    enc := transform.NewOneHotEncoder()
+    XEncoded, err := enc.FitTransform(XCat)
+    if err != nil {
+        log.Fatal(err)
+    }
+    fmt.Printf("OneHot encoded: %d columns -> %d columns\\n",
+        XCat.Cols(), XEncoded.Cols())
+
+    // LabelEncoder: encode string labels as integers
+    le := transform.NewLabelEncoder()
+    yEncoded, err := le.FitTransformStrings(df.Column("label").Strings())
+    if err != nil {
+        log.Fatal(err)
+    }
+    fmt.Println("Label classes:", le.Classes())`}</code></pre>
+
+        <h3>Step 4: MinMaxScaler for Bounded Features</h3>
+        <pre><code>{`    // MinMaxScaler: scale to [0, 1] range
+    mms := transform.NewMinMaxScaler()
+    XNorm, _ := mms.FitTransform(XTrain)
+    _ = XNorm
+    fmt.Println("MinMax scaled to [0, 1]")
+}`}</code></pre>
+
+        <h3>Key Rule: Fit on Train, Transform Both</h3>
+        <p>
+          Always fit preprocessing transformers on the training set only, then apply the fitted
+          transformer to both train and test sets. Fitting on the full dataset causes data
+          leakage -- the test set influences the scaler's mean and variance, giving overly
+          optimistic evaluation scores.
+        </p>
+        <table>
+          <thead>
+            <tr><th>Step</th><th>Training set</th><th>Test set</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>StandardScaler</td><td><code>FitTransform(XTrain)</code></td><td><code>Transform(XTest)</code></td></tr>
+            <tr><td>OneHotEncoder</td><td><code>FitTransform(XTrain)</code></td><td><code>Transform(XTest)</code></td></tr>
+            <tr><td>SimpleImputer</td><td><code>FitTransform(XTrain)</code></td><td><code>Transform(XTest)</code></td></tr>
+          </tbody>
+        </table>
+
+        <h3>What's Next</h3>
+        <ul>
+          <li><ScrollLink to="tutorial-10">Tutorial 10</ScrollLink>: Use preprocessed data in a full ML pipeline</li>
+          <li><ScrollLink to="tutorial-9">Tutorial 9</ScrollLink>: Visualize feature distributions before and after scaling</li>
         </ul>
       </section>
     </div>

@@ -12,3 +12,51 @@ test('api page shows package types', async ({ page }) => {
   await expect(page.locator('text=BayesianNetwork').first()).toBeVisible();
   await expect(page.locator('text=VariableElimination').first()).toBeVisible();
 });
+
+test('api page shows vizgo section with chart types', async ({ page }) => {
+  await page.goto('/#/api');
+  await expect(page.locator('text=LineChart').first()).toBeVisible();
+  await expect(page.locator('text=ScatterPlot').first()).toBeVisible();
+});
+
+test('api page shows ml section with key algorithms', async ({ page }) => {
+  await page.goto('/#/api');
+  await expect(page.locator('text=LogisticRegression').first()).toBeVisible();
+  await expect(page.locator('text=RandomForest').first()).toBeVisible();
+});
+
+test('api page shows prep section with transformers', async ({ page }) => {
+  await page.goto('/#/api');
+  await expect(page.locator('text=StandardScaler').first()).toBeVisible();
+  await expect(page.locator('text=OneHotEncoder').first()).toBeVisible();
+});
+
+test('tutorials page shows Your First Chart tutorial', async ({ page }) => {
+  await page.goto('/#/tutorials');
+  await expect(page.locator('text=Your First Chart').first()).toBeVisible();
+});
+
+test('tutorials page shows Machine Learning Pipeline tutorial', async ({ page }) => {
+  await page.goto('/#/tutorials');
+  await expect(page.locator('text=Machine Learning Pipeline').first()).toBeVisible();
+});
+
+test('tutorials page shows Data Preprocessing tutorial', async ({ page }) => {
+  await page.goto('/#/tutorials');
+  await expect(page.locator('text=Data Preprocessing').first()).toBeVisible();
+});
+
+test('docs page shows vizgo architecture section', async ({ page }) => {
+  await page.goto('/#/docs');
+  await expect(page.locator('text=vizgo -- Visualization Package Architecture').first()).toBeVisible();
+});
+
+test('docs page shows ml architecture section', async ({ page }) => {
+  await page.goto('/#/docs');
+  await expect(page.locator('text=ml -- Machine Learning Package Architecture').first()).toBeVisible();
+});
+
+test('docs page shows prep architecture section', async ({ page }) => {
+  await page.goto('/#/docs');
+  await expect(page.locator('text=prep -- Preprocessing Package Architecture').first()).toBeVisible();
+});

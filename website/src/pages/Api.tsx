@@ -14,7 +14,7 @@ export function Api() {
 
       <nav className="page-toc">
         <strong>Packages:</strong>{" "}
-        <ScrollLink to="import-paths">Import Paths</ScrollLink> | <ScrollLink to="api-models">Models</ScrollLink> | <ScrollLink to="api-factors">Factors</ScrollLink> | <ScrollLink to="api-inference">Inference</ScrollLink> | <ScrollLink to="api-sampling">Sampling</ScrollLink> | <ScrollLink to="api-learning">Learning</ScrollLink> | <ScrollLink to="api-ci-tests">CI Tests</ScrollLink> | <ScrollLink to="api-structure-score">Structure Scores</ScrollLink> | <ScrollLink to="api-identification">Identification</ScrollLink> | <ScrollLink to="api-prediction">Prediction</ScrollLink> | <ScrollLink to="api-metrics">Metrics</ScrollLink> | <ScrollLink to="api-readwrite">Readwrite</ScrollLink> | <ScrollLink to="api-base">Base</ScrollLink> | <ScrollLink to="api-independencies">Independencies</ScrollLink> | <ScrollLink to="api-config">Config</ScrollLink> | <ScrollLink to="api-utils">Utils</ScrollLink> | <ScrollLink to="api-numgo">numgo</ScrollLink> | <ScrollLink to="api-scigo">scigo</ScrollLink> | <ScrollLink to="api-graphgo">graphgo</ScrollLink> | <ScrollLink to="api-tabgo">tabgo</ScrollLink> | <ScrollLink to="api-gpu">gpu</ScrollLink> | <ScrollLink to="api-tensorflow">tensorflow</ScrollLink> | <ScrollLink to="api-example-models">example_models</ScrollLink>
+        <ScrollLink to="import-paths">Import Paths</ScrollLink> | <ScrollLink to="api-models">Models</ScrollLink> | <ScrollLink to="api-factors">Factors</ScrollLink> | <ScrollLink to="api-inference">Inference</ScrollLink> | <ScrollLink to="api-sampling">Sampling</ScrollLink> | <ScrollLink to="api-learning">Learning</ScrollLink> | <ScrollLink to="api-ci-tests">CI Tests</ScrollLink> | <ScrollLink to="api-structure-score">Structure Scores</ScrollLink> | <ScrollLink to="api-identification">Identification</ScrollLink> | <ScrollLink to="api-prediction">Prediction</ScrollLink> | <ScrollLink to="api-metrics">Metrics</ScrollLink> | <ScrollLink to="api-readwrite">Readwrite</ScrollLink> | <ScrollLink to="api-base">Base</ScrollLink> | <ScrollLink to="api-independencies">Independencies</ScrollLink> | <ScrollLink to="api-config">Config</ScrollLink> | <ScrollLink to="api-utils">Utils</ScrollLink> | <ScrollLink to="api-numgo">numgo</ScrollLink> | <ScrollLink to="api-scigo">scigo</ScrollLink> | <ScrollLink to="api-graphgo">graphgo</ScrollLink> | <ScrollLink to="api-tabgo">tabgo</ScrollLink> | <ScrollLink to="api-gpu">gpu</ScrollLink> | <ScrollLink to="api-tensorflow">tensorflow</ScrollLink> | <ScrollLink to="api-example-models">example_models</ScrollLink> | <ScrollLink to="api-vizgo">vizgo</ScrollLink> | <ScrollLink to="api-ml">ml</ScrollLink> | <ScrollLink to="api-prep">prep</ScrollLink>
       </nav>
 
       {/* ============================================================ */}
@@ -997,6 +997,332 @@ if err != nil {
     log.Fatal(err)
 }
 fmt.Printf("%d nodes, %d edges\\n", len(bn.Nodes()), len(bn.Edges()))`}</code></pre>
+      </section>
+
+      {/* ============================================================ */}
+      {/* VIZGO */}
+      {/* ============================================================ */}
+      <section className="section" id="api-vizgo">
+        <h2>vizgo -- Visualization and Charting</h2>
+        <p>Import paths for all vizgo sub-packages:</p>
+        <pre><code>{`import (
+    "github.com/asymmetric-effort/datascience/lib/vizgo/canvas"
+    "github.com/asymmetric-effort/datascience/lib/vizgo/svg"
+    "github.com/asymmetric-effort/datascience/lib/vizgo/png"
+    "github.com/asymmetric-effort/datascience/lib/vizgo/chart"
+    "github.com/asymmetric-effort/datascience/lib/vizgo/color"
+    "github.com/asymmetric-effort/datascience/lib/vizgo/scale"
+    "github.com/asymmetric-effort/datascience/lib/vizgo/theme"
+    "github.com/asymmetric-effort/datascience/lib/vizgo/ml"
+    "github.com/asymmetric-effort/datascience/lib/vizgo/graph"
+    "github.com/asymmetric-effort/datascience/lib/vizgo/latex"
+    "github.com/asymmetric-effort/datascience/lib/vizgo/integrate"
+)`}</code></pre>
+
+        <h3>Chart Types</h3>
+        <table>
+          <thead>
+            <tr><th>Type</th><th>Package</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>LineChart</code></td><td><code>vizgo/chart</code></td><td>Line chart with optional multiple series and markers</td></tr>
+            <tr><td><code>ScatterPlot</code></td><td><code>vizgo/chart</code></td><td>Scatter plot with configurable point shapes and color encoding</td></tr>
+            <tr><td><code>BarChart</code></td><td><code>vizgo/chart</code></td><td>Vertical and horizontal bar charts with grouped/stacked modes</td></tr>
+            <tr><td><code>Histogram</code></td><td><code>vizgo/chart</code></td><td>Histogram with automatic or manual bin edges</td></tr>
+            <tr><td><code>Heatmap</code></td><td><code>vizgo/chart</code></td><td>Grid heatmap with customizable color scale</td></tr>
+            <tr><td><code>PieChart</code></td><td><code>vizgo/chart</code></td><td>Pie and donut charts with label rendering</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Figure Grid Layout</h3>
+        <pre><code>{`// Arrange multiple charts in a grid
+fig := chart.NewFigure(chart.FigureConfig{
+    Rows: 2,
+    Cols: 2,
+    Width: 1200,
+    Height: 900,
+    Title: "Model Diagnostics",
+})
+fig.Add(0, 0, lineChart)
+fig.Add(0, 1, scatterPlot)
+fig.Add(1, 0, histogram)
+fig.Add(1, 1, heatmap)
+err := fig.RenderSVG("diagnostics.svg")`}</code></pre>
+
+        <h3>Canvas Interface</h3>
+        <p>
+          All vizgo renderers implement the <code>canvas.Canvas</code> interface, which provides
+          a device-independent drawing API. Renderers include SVG, PNG, and an integration layer
+          for embedding charts in larger documents.
+        </p>
+        <pre><code>{`// canvas.Canvas interface
+type Canvas interface {
+    DrawLine(x1, y1, x2, y2 float64, style Style)
+    DrawRect(x, y, w, h float64, style Style)
+    DrawCircle(cx, cy, r float64, style Style)
+    DrawText(x, y float64, text string, style TextStyle)
+    DrawPath(points []Point, style Style)
+    Save(path string) error
+}`}</code></pre>
+
+        <h3>PNG Renderer with DPI Scaling</h3>
+        <pre><code>{`// Render a chart to PNG at 300 DPI
+renderer := png.NewRenderer(png.Config{
+    Width:  1600,
+    Height: 1200,
+    DPI:    300,
+})
+lc := chart.NewLineChart(chart.LineChartConfig{
+    Title:  "Training Loss",
+    XLabel: "Epoch",
+    YLabel: "Loss",
+})
+lc.AddSeries("train", epochs, trainLoss)
+lc.AddSeries("val", epochs, valLoss)
+lc.Render(renderer)
+renderer.Save("loss_curve_300dpi.png")`}</code></pre>
+
+        <h3>ML Charts</h3>
+        <table>
+          <thead>
+            <tr><th>Type</th><th>Package</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>ROCCurve</code></td><td><code>vizgo/ml</code></td><td>Receiver operating characteristic curve with AUC annotation</td></tr>
+            <tr><td><code>PRCurve</code></td><td><code>vizgo/ml</code></td><td>Precision-recall curve with average precision annotation</td></tr>
+            <tr><td><code>ConfusionMatrix</code></td><td><code>vizgo/ml</code></td><td>Confusion matrix heatmap with per-class accuracy labels</td></tr>
+          </tbody>
+        </table>
+        <pre><code>{`// ROC curve from scores and binary labels
+rocChart := ml.NewROCCurve(scores, labels)
+rocChart.RenderSVG("roc.svg")
+
+// PR curve
+prChart := ml.NewPRCurve(scores, labels)
+prChart.RenderSVG("pr.svg")
+
+// Confusion matrix from predicted and true class indices
+cmChart := ml.NewConfusionMatrix(predicted, actual, classNames)
+cmChart.RenderSVG("cm.svg")`}</code></pre>
+
+        <h3>Network Graph Visualization</h3>
+        <pre><code>{`// Visualize a Bayesian network or any graph
+import "github.com/asymmetric-effort/datascience/lib/vizgo/graph"
+
+gv := graph.NewGraphViz(graph.Config{
+    Layout:    graph.LayoutDot,     // hierarchical layout for DAGs
+    NodeShape: graph.ShapeEllipse,
+    Theme:     theme.Default(),
+})
+gv.FromBayesianNetwork(bn)
+gv.RenderSVG("network.svg")`}</code></pre>
+      </section>
+
+      {/* ============================================================ */}
+      {/* ML */}
+      {/* ============================================================ */}
+      <section className="section" id="api-ml">
+        <h2>ml -- Machine Learning Algorithms</h2>
+        <p>Import paths for all ml sub-packages:</p>
+        <pre><code>{`import (
+    "github.com/asymmetric-effort/datascience/lib/ml/base"
+    "github.com/asymmetric-effort/datascience/lib/ml/metrics"
+    "github.com/asymmetric-effort/datascience/lib/ml/selection"
+    "github.com/asymmetric-effort/datascience/lib/ml/tuning"
+    "github.com/asymmetric-effort/datascience/lib/ml/pipeline"
+    "github.com/asymmetric-effort/datascience/lib/ml/linear"
+    "github.com/asymmetric-effort/datascience/lib/ml/tree"
+    "github.com/asymmetric-effort/datascience/lib/ml/ensemble"
+    "github.com/asymmetric-effort/datascience/lib/ml/neighbors"
+    "github.com/asymmetric-effort/datascience/lib/ml/svm"
+    "github.com/asymmetric-effort/datascience/lib/ml/cluster"
+    "github.com/asymmetric-effort/datascience/lib/ml/decomposition"
+    "github.com/asymmetric-effort/datascience/lib/ml/discriminant"
+    "github.com/asymmetric-effort/datascience/lib/ml/naive_bayes"
+    "github.com/asymmetric-effort/datascience/lib/ml/persist"
+    "github.com/asymmetric-effort/datascience/lib/ml/multioutput"
+)`}</code></pre>
+
+        <h3>Core Interfaces</h3>
+        <pre><code>{`// All supervised models implement Estimator + Predictor
+type Estimator interface {
+    Fit(X *numgo.Matrix, y []float64) error
+}
+
+type Predictor interface {
+    Predict(X *numgo.Matrix) ([]float64, error)
+}
+
+type Scorer interface {
+    Score(X *numgo.Matrix, y []float64) (float64, error)
+}
+
+type Transformer interface {
+    FitTransform(X *numgo.Matrix) (*numgo.Matrix, error)
+    Transform(X *numgo.Matrix) (*numgo.Matrix, error)
+}`}</code></pre>
+
+        <h3>Key Algorithms</h3>
+        <table>
+          <thead>
+            <tr><th>Algorithm</th><th>Package</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>LogisticRegression</code></td><td><code>ml/linear</code></td><td>Binary and multiclass logistic regression with L1/L2 regularization</td></tr>
+            <tr><td><code>Ridge</code></td><td><code>ml/linear</code></td><td>Ridge regression (L2 regularized linear regression)</td></tr>
+            <tr><td><code>Lasso</code></td><td><code>ml/linear</code></td><td>Lasso regression (L1 regularized, sparse solutions)</td></tr>
+            <tr><td><code>SGDClassifier</code></td><td><code>ml/linear</code></td><td>Stochastic gradient descent classifier with configurable loss</td></tr>
+            <tr><td><code>DecisionTree</code></td><td><code>ml/tree</code></td><td>Decision tree for classification and regression (Gini/entropy/MSE)</td></tr>
+            <tr><td><code>RandomForest</code></td><td><code>ml/ensemble</code></td><td>Random forest with configurable n_estimators and max_features</td></tr>
+            <tr><td><code>GradientBoosting</code></td><td><code>ml/ensemble</code></td><td>Gradient boosted trees for classification and regression</td></tr>
+            <tr><td><code>KNN</code></td><td><code>ml/neighbors</code></td><td>K-nearest neighbors classifier and regressor</td></tr>
+            <tr><td><code>LinearSVC</code></td><td><code>ml/svm</code></td><td>Linear support vector classifier</td></tr>
+            <tr><td><code>KMeans</code></td><td><code>ml/cluster</code></td><td>K-means clustering with k-means++ initialization</td></tr>
+            <tr><td><code>DBSCAN</code></td><td><code>ml/cluster</code></td><td>Density-based clustering, handles arbitrary shapes and noise</td></tr>
+            <tr><td><code>GaussianMixture</code></td><td><code>ml/cluster</code></td><td>Gaussian mixture model fitted via EM</td></tr>
+            <tr><td><code>PCA</code></td><td><code>ml/decomposition</code></td><td>Principal component analysis via SVD</td></tr>
+            <tr><td><code>LDA</code></td><td><code>ml/discriminant</code></td><td>Linear discriminant analysis for supervised dimensionality reduction</td></tr>
+            <tr><td><code>GaussianNB</code></td><td><code>ml/naive_bayes</code></td><td>Gaussian Naive Bayes classifier</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Metrics</h3>
+        <table>
+          <thead>
+            <tr><th>Metric</th><th>Function</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Accuracy</td><td><code>metrics.Accuracy(yTrue, yPred)</code></td><td>Fraction of correct predictions</td></tr>
+            <tr><td>Precision</td><td><code>metrics.Precision(yTrue, yPred, average)</code></td><td>TP / (TP + FP), per class or averaged</td></tr>
+            <tr><td>Recall</td><td><code>metrics.Recall(yTrue, yPred, average)</code></td><td>TP / (TP + FN), per class or averaged</td></tr>
+            <tr><td>F1</td><td><code>metrics.F1Score(yTrue, yPred, average)</code></td><td>Harmonic mean of precision and recall</td></tr>
+            <tr><td>ROC AUC</td><td><code>metrics.ROCAUC(yTrue, yScore)</code></td><td>Area under the ROC curve</td></tr>
+            <tr><td>ConfusionMatrix</td><td><code>metrics.ConfusionMatrix(yTrue, yPred)</code></td><td>NxN confusion matrix as numgo.Matrix</td></tr>
+            <tr><td>MSE</td><td><code>metrics.MSE(yTrue, yPred)</code></td><td>Mean squared error for regression</td></tr>
+            <tr><td>R²</td><td><code>metrics.R2Score(yTrue, yPred)</code></td><td>Coefficient of determination</td></tr>
+            <tr><td>SilhouetteScore</td><td><code>metrics.SilhouetteScore(X, labels)</code></td><td>Clustering quality measure [-1, 1]</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Pipeline and GridSearchCV</h3>
+        <pre><code>{`import (
+    "github.com/asymmetric-effort/datascience/lib/ml/pipeline"
+    "github.com/asymmetric-effort/datascience/lib/ml/tuning"
+    "github.com/asymmetric-effort/datascience/lib/prep/transform"
+    "github.com/asymmetric-effort/datascience/lib/ml/ensemble"
+)
+
+// Build a pipeline: scaler -> classifier
+pipe := pipeline.New(
+    pipeline.Step{"scaler", transform.NewStandardScaler()},
+    pipeline.Step{"clf", ensemble.NewRandomForest(100)},
+)
+
+// Fit and score
+pipe.Fit(XTrain, yTrain)
+acc, _ := pipe.Score(XTest, yTest)
+fmt.Printf("Pipeline accuracy: %.4f\\n", acc)
+
+// Grid search over hyperparameters
+param_grid := tuning.ParamGrid{
+    "clf__n_estimators": {50, 100, 200},
+    "clf__max_depth":    {5, 10, nil},
+}
+gs := tuning.NewGridSearchCV(pipe, param_grid, 5) // 5-fold CV
+gs.Fit(X, y)
+fmt.Println("Best params:", gs.BestParams())
+fmt.Printf("Best CV score: %.4f\\n", gs.BestScore())`}</code></pre>
+      </section>
+
+      {/* ============================================================ */}
+      {/* PREP */}
+      {/* ============================================================ */}
+      <section className="section" id="api-prep">
+        <h2>prep -- Data Preprocessing</h2>
+        <p>Import paths for all prep sub-packages:</p>
+        <pre><code>{`import (
+    "github.com/asymmetric-effort/datascience/lib/prep/transform"
+    "github.com/asymmetric-effort/datascience/lib/prep/feature"
+    "github.com/asymmetric-effort/datascience/lib/prep/selection"
+    "github.com/asymmetric-effort/datascience/lib/prep/text"
+    "github.com/asymmetric-effort/datascience/lib/prep/validate"
+)`}</code></pre>
+
+        <h3>Key Transformers</h3>
+        <table>
+          <thead>
+            <tr><th>Type</th><th>Package</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>StandardScaler</code></td><td><code>prep/transform</code></td><td>Standardize features to zero mean and unit variance</td></tr>
+            <tr><td><code>MinMaxScaler</code></td><td><code>prep/transform</code></td><td>Scale features to a fixed range (default [0, 1])</td></tr>
+            <tr><td><code>LabelEncoder</code></td><td><code>prep/transform</code></td><td>Encode string labels as integers</td></tr>
+            <tr><td><code>OneHotEncoder</code></td><td><code>prep/transform</code></td><td>One-hot encode categorical features into binary columns</td></tr>
+            <tr><td><code>SimpleImputer</code></td><td><code>prep/transform</code></td><td>Fill missing values with mean, median, or mode</td></tr>
+          </tbody>
+        </table>
+        <pre><code>{`scaler := transform.NewStandardScaler()
+XTrain, _ := scaler.FitTransform(XTrain)
+XTest, _  := scaler.Transform(XTest)
+
+enc := transform.NewOneHotEncoder()
+XEncoded, _ := enc.FitTransform(XCategorical)
+
+imp := transform.NewSimpleImputer(transform.ImputeStrategyMean)
+XImputed, _ := imp.FitTransform(XWithNaNs)`}</code></pre>
+
+        <h3>Feature Engineering</h3>
+        <table>
+          <thead>
+            <tr><th>Type</th><th>Package</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>PolynomialFeatures</code></td><td><code>prep/feature</code></td><td>Generate polynomial and interaction features up to degree d</td></tr>
+            <tr><td><code>KBinsDiscretizer</code></td><td><code>prep/feature</code></td><td>Bin continuous features into discrete intervals</td></tr>
+          </tbody>
+        </table>
+        <pre><code>{`poly := feature.NewPolynomialFeatures(2, true) // degree=2, include_bias=true
+XPoly, _ := poly.FitTransform(X)
+
+binner := feature.NewKBinsDiscretizer(5, feature.StrategyQuantile)
+XBinned, _ := binner.FitTransform(X)`}</code></pre>
+
+        <h3>Text Preprocessing</h3>
+        <table>
+          <thead>
+            <tr><th>Type</th><th>Package</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>CountVectorizer</code></td><td><code>prep/text</code></td><td>Convert a collection of text documents to a bag-of-words matrix</td></tr>
+            <tr><td><code>TfidfVectorizer</code></td><td><code>prep/text</code></td><td>Convert documents to a TF-IDF weighted term-document matrix</td></tr>
+          </tbody>
+        </table>
+        <pre><code>{`corpus := []string{
+    "the quick brown fox",
+    "the lazy dog",
+}
+
+cv := text.NewCountVectorizer()
+X, _ := cv.FitTransform(corpus)
+
+tfidf := text.NewTfidfVectorizer()
+XTfidf, _ := tfidf.FitTransform(corpus)`}</code></pre>
+
+        <h3>Feature Selection</h3>
+        <table>
+          <thead>
+            <tr><th>Type</th><th>Package</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>VarianceThreshold</code></td><td><code>prep/selection</code></td><td>Remove features with variance below a threshold</td></tr>
+            <tr><td><code>SelectKBest</code></td><td><code>prep/selection</code></td><td>Select the k highest-scoring features using a statistical test</td></tr>
+          </tbody>
+        </table>
+        <pre><code>{`vt := selection.NewVarianceThreshold(0.01)
+XFiltered, _ := vt.FitTransform(X)
+
+skb := selection.NewSelectKBest(selection.ScoreFuncF, 10) // top 10 features by ANOVA F
+XSelected, _ := skb.FitTransform(X, y)`}</code></pre>
       </section>
     </div>
   );
