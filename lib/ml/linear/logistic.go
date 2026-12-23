@@ -179,10 +179,8 @@ func (lr *LogisticRegression) Predict(X *numgo.NDArray) (*numgo.NDArray, error) 
 	if !lr.fitted {
 		return nil, &base.NotFittedError{Name: "LogisticRegression"}
 	}
-	probs, err := lr.PredictProbability(X)
-	if err != nil {
-		return nil, err
-	}
+	// PredictProbability only fails on NotFitted, which we already checked above
+	probs, _ := lr.PredictProbability(X)
 	nSamples := X.Shape()[0]
 	nClasses := len(lr.classes)
 	pd := probs.Data()

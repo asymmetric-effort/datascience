@@ -254,6 +254,38 @@ func TestLogisticGetSetParams(t *testing.T) {
 	}
 }
 
+func TestLogisticSetParamsAllFields(t *testing.T) {
+	lr := NewLogisticRegression()
+	lr.SetParams(map[string]any{
+		"C":            2.0,
+		"penalty":      "l1",
+		"multi_class":  "multinomial",
+		"max_iter":     500,
+		"class_weight": "balanced",
+	})
+	if lr.C != 2.0 {
+		t.Error("C not set")
+	}
+	if lr.MultiClass != "multinomial" {
+		t.Error("multi_class not set")
+	}
+	if lr.MaxIter != 500 {
+		t.Error("max_iter not set")
+	}
+	if lr.ClassWeight != "balanced" {
+		t.Error("class_weight not set")
+	}
+}
+
+func TestLogisticUnmarshalJSONInvalid(t *testing.T) {
+	lr := &LogisticRegression{}
+	// Call UnmarshalJSON directly with invalid JSON to hit the error path
+	err := lr.UnmarshalJSON([]byte(`{invalid`))
+	if err == nil {
+		t.Error("invalid JSON should return error")
+	}
+}
+
 func TestLogisticClasses(t *testing.T) {
 	X, y := makeLinearlySeparable()
 	lr := NewLogisticRegression().WithMaxIter(100)
