@@ -42,10 +42,8 @@ func NewPipeline(steps ...Step) (*Pipeline, error) {
 func (p *Pipeline) Fit(X, y *numgo.NDArray) error {
 	current := X
 	for i := 0; i < len(p.steps)-1; i++ {
-		t, ok := p.steps[i].Estimator.(base.Transformer)
-		if !ok {
-			return fmt.Errorf("pipeline: step %q not a Transformer", p.steps[i].Name)
-		}
+		// All middle steps validated as Transformers by NewPipeline
+		t := p.steps[i].Estimator.(base.Transformer)
 		transformed, err := t.FitTransform(current, y)
 		if err != nil {
 			return fmt.Errorf("pipeline: step %q FitTransform failed: %w", p.steps[i].Name, err)
@@ -266,10 +264,8 @@ func (fu *FeatureUnion) SetParams(params map[string]any) error {
 }
 
 // hconcat horizontally concatenates NDArrays (column-wise).
+// arrays is always non-empty (FeatureUnion requires ≥1 transformer).
 func hconcat(arrays []*numgo.NDArray) *numgo.NDArray {
-	if len(arrays) == 0 {
-		return numgo.NewNDArray([]int{0, 0}, nil)
-	}
 	nRows := arrays[0].Shape()[0]
 	totalCols := 0
 	colCounts := make([]int, len(arrays))

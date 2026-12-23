@@ -478,3 +478,87 @@ func TestFeatureUnionGetParams(t *testing.T) {
 		t.Error("GetParams should return prefixed params")
 	}
 }
+
+// failSetParamsTransformer fails SetParams
+type failSetParamsTransformer struct {
+	mockTransformer
+}
+
+func (f *failSetParamsTransformer) SetParams(p map[string]any) error {
+	return errors.New("setparams failed")
+}
+
+func TestPipelineSetParamsStepError(t *testing.T) {
+	p, _ := NewPipeline(
+		Step{Name: "fail", Estimator: &failSetParamsTransformer{mockTransformer: mockTransformer{params: map[string]any{}}}},
+	)
+	err := p.SetParams(map[string]any{"fail__x": 1.0})
+	if err == nil {
+		t.Error("step SetParams failure should propagate")
+	}
+}
+
+func TestPipelineFitTransformError(t *testing.T) {
+	ft := &failTransformer{params: map[string]any{}}
+	p := &Pipeline{
+		steps: []Step{{Name: "ft", Estimator: ft}},
+	}
+	_, err := p.FitTransform(numgo.NewNDArray([]int{3, 2}, make([]float64, 6)), nil)
+	if err == nil {
+		t.Error("FitTransform error should propagate")
+	}
+}
+
+func TestFeatureUnionFitTransformFail(t *testing.T) {
+	fu, _ := NewFeatureUnion(
+		Step{Name: "fail", Estimator: &failTransformer{params: map[string]any{}}},
+	)
+	_, err := fu.FitTransform(numgo.NewNDArray([]int{3, 2}, make([]float64, 6)), nil)
+	if err == nil {
+		t.Error("FitTransform failure should propagate from Fit")
+	}
+}
+
+func TestFeatureUnionSetParams(t *testing.T) {
+	fu, _ := NewFeatureUnion(
+		Step{Name: "t", Estimator: &mockTransformer{params: map[string]any{}}},
+	)
+	err := fu.SetParams(map[string]any{"t__x": 1.0})
+	if err != nil {
+		t.Error("SetParams should not error")
+	}
+}
+
+func TestFeatureUnion1DArrays(t *testing.T) {
+	// Transform produces 1D arrays → hconcat treats as 1 column each
+	t1 := &mock1DTransformer{fitted: true}
+	fu := &FeatureUnion{
+		transformers: []Step{{Name: "t1", Estimator: t1}},
+		fitted:       true,
+	}
+	result, err := fu.Transform(numgo.NewNDArray([]int{3, 1}, []float64{1, 2, 3}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.Shape()[1] != 1 {
+		t.Errorf("1D array should produce 1 column, got %d", result.Shape()[1])
+	}
+}
+
+// mock1DTransformer returns a 1D array from Transform
+type mock1DTransformer struct {
+	fitted bool
+	params map[string]any
+}
+
+func (m *mock1DTransformer) Fit(X, y *numgo.NDArray) error    { m.fitted = true; return nil }
+func (m *mock1DTransformer) GetParams() map[string]any        { return m.params }
+func (m *mock1DTransformer) SetParams(p map[string]any) error { m.params = p; return nil }
+func (m *mock1DTransformer) Transform(X *numgo.NDArray) (*numgo.NDArray, error) {
+	n := X.Shape()[0]
+	return numgo.NewNDArray([]int{n}, make([]float64, n)), nil
+}
+func (m *mock1DTransformer) FitTransform(X, y *numgo.NDArray) (*numgo.NDArray, error) {
+	m.fitted = true
+	return m.Transform(X)
+}
