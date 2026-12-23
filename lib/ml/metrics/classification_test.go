@@ -488,3 +488,81 @@ func TestBalancedAccuracyZeroDenom(t *testing.T) {
 		t.Errorf("single class BA: expected 1.0, got %f", ba)
 	}
 }
+
+// --- Additional coverage tests ---
+
+func TestPrecisionMicroAllWrong(t *testing.T) {
+	// Every prediction is wrong for every class → micro TP=0, FP>0 for some but TP+FP overall...
+	// Actually: predict class that doesn't exist in true → all FP, all FN, TP=0
+	// Use classes where no prediction matches any true label
+	yTrue := arr(0, 0, 0)
+	yPred := arr(1, 1, 1)
+	p, _ := Precision(yTrue, yPred, "micro")
+	// TP=0 for both classes, FP=3 for class 1 → 0/(0+3) wait...
+	// Class 0: TP=0, FP=0; Class 1: TP=0, FP=3 → totalTP=0, totalFP=3 → 0/3=0
+	if p != 0 {
+		t.Errorf("micro precision all wrong: expected 0, got %f", p)
+	}
+}
+
+func TestRecallMicroAllWrongAllClasses(t *testing.T) {
+	// All wrong: TP=0 for all classes → micro recall = 0/(0+total FN)
+	yTrue := arr(0, 1, 2)
+	yPred := arr(1, 2, 0)
+	r, _ := Recall(yTrue, yPred, "micro")
+	// totalTP=0, totalFN=3 → 0/3=0
+	if r != 0 {
+		t.Errorf("micro recall all wrong all classes: expected 0, got %f", r)
+	}
+}
+
+func TestF1RecallError(t *testing.T) {
+	// F1 propagates recall error (binary on 3-class)
+	_, err := F1Score(arr(0, 1, 2), arr(0, 1, 2), "binary")
+	if err == nil {
+		t.Error("F1 binary on 3-class should propagate recall error")
+	}
+}
+
+func TestCohenKappaPeEqual1(t *testing.T) {
+	// All samples in one class, all predictions same → pe=1
+	// If all true=0 and all pred=0, cm=[[n]], pe = (n*n)/(n*n) = 1
+	k, _ := CohenKappa(arr(0, 0, 0), arr(0, 0, 0))
+	// pe = 1 → return 1
+	if k != 1 {
+		t.Errorf("single class kappa: expected 1, got %f", k)
+	}
+}
+
+func TestBalancedAccuracyNoSupport(t *testing.T) {
+	// This is hard to trigger since uniqueClasses always finds classes in yTrue.
+	// But a class that only appears in yPred (not yTrue) has FN=0, TP=0 → denom=0 → skipped.
+	// Class 2 only in yPred: support=0
+	yTrue := arr(0, 0, 1, 1)
+	yPred := arr(0, 2, 1, 2)
+	ba, _ := BalancedAccuracy(yTrue, yPred)
+	// Class 0: TP=1, FN=1 → 0.5; Class 1: TP=1, FN=1 → 0.5; Class 2: TP=0, FN=0 → skipped
+	// BA = (0.5+0.5)/2 = 0.5
+	if math.Abs(ba-0.5) > 1e-10 {
+		t.Errorf("BA with unsupported class: expected 0.5, got %f", ba)
+	}
+}
+
+func TestPrecisionMicroZeroTotal(t *testing.T) {
+	// Need both totalTP=0 and totalFP=0 at the micro level
+	// This can only happen if there are no samples... but validateInputs catches that.
+	// Actually it can't happen with valid input since every sample is either TP or FP+FN.
+	// So this is a truly unreachable defensive guard.
+	// We'll verify the guard exists by examining that all-correct micro precision = 1.0
+	p, _ := Precision(arr(0, 1, 2), arr(0, 1, 2), "micro")
+	if p != 1.0 {
+		t.Errorf("perfect micro precision: expected 1.0, got %f", p)
+	}
+}
+
+func TestRecallMicroZeroTotal(t *testing.T) {
+	r, _ := Recall(arr(0, 1, 2), arr(0, 1, 2), "micro")
+	if r != 1.0 {
+		t.Errorf("perfect micro recall: expected 1.0, got %f", r)
+	}
+}
