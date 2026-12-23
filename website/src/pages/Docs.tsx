@@ -14,7 +14,7 @@ export function Docs() {
 
       <nav className="page-toc">
         <strong>On this page:</strong>{" "}
-        <ScrollLink to="overview">Overview</ScrollLink> | <ScrollLink to="installation">Installation</ScrollLink> | <ScrollLink to="getting-started">Getting Started</ScrollLink> | <ScrollLink to="architecture">Architecture</ScrollLink> | <ScrollLink to="library-packages">Library Packages</ScrollLink> | <ScrollLink to="pgm-packages">PGM Packages</ScrollLink> | <ScrollLink to="file-formats">File Formats</ScrollLink> | <ScrollLink to="example-models">Example Models</ScrollLink> | <ScrollLink to="datasets">Datasets</ScrollLink> | <ScrollLink to="testing">Testing</ScrollLink> | <ScrollLink to="configuration">Configuration</ScrollLink> | <ScrollLink to="contributing">Contributing</ScrollLink>
+        <ScrollLink to="overview">Overview</ScrollLink> | <ScrollLink to="installation">Installation</ScrollLink> | <ScrollLink to="getting-started">Getting Started</ScrollLink> | <ScrollLink to="architecture">Architecture</ScrollLink> | <ScrollLink to="library-packages">Library Packages</ScrollLink> | <ScrollLink to="pgm-packages">PGM Packages</ScrollLink> | <ScrollLink to="file-formats">File Formats</ScrollLink> | <ScrollLink to="example-models">Example Models</ScrollLink> | <ScrollLink to="datasets">Datasets</ScrollLink> | <ScrollLink to="testing">Testing</ScrollLink> | <ScrollLink to="configuration">Configuration</ScrollLink> | <ScrollLink to="contributing">Contributing</ScrollLink> | <ScrollLink to="arch-vizgo">vizgo Architecture</ScrollLink> | <ScrollLink to="arch-ml">ml Architecture</ScrollLink> | <ScrollLink to="arch-prep">prep Architecture</ScrollLink>
       </nav>
 
       {/* ============================================================ */}
@@ -1073,6 +1073,151 @@ cfg := config.Global()
           <li><strong>Tests required:</strong> All new functionality must include unit tests. Cross-validation tests against pgmpy are strongly encouraged.</li>
           <li><strong>Backward compatibility:</strong> Public API changes require discussion in an issue before implementation.</li>
           <li><strong>Documentation:</strong> Exported types and functions must have godoc comments.</li>
+        </ul>
+      </section>
+
+      {/* ============================================================ */}
+      {/* VIZGO ARCHITECTURE */}
+      {/* ============================================================ */}
+      <section className="section" id="arch-vizgo">
+        <h2>vizgo -- Visualization Package Architecture</h2>
+        <p>
+          <code>vizgo</code> is a pure Go charting and visualization library. It provides a
+          device-independent rendering pipeline built on the <code>canvas.Canvas</code> interface,
+          with concrete renderers for SVG and PNG output. The library follows a strict layering:
+          chart types use the canvas API, renderers implement the canvas API, and nothing
+          outside <code>vizgo</code> depends on a specific renderer.
+        </p>
+
+        <h3>Package Layout</h3>
+        <pre><code>{`lib/vizgo/
+  canvas/      # Canvas interface and shared drawing primitives (Style, Point, etc.)
+  svg/         # SVG renderer: writes W3C SVG 1.1 output
+  png/         # PNG renderer: rasterizes to PNG at configurable DPI
+  chart/       # Chart types: LineChart, ScatterPlot, BarChart, Histogram, Heatmap, PieChart
+               # Figure grid for multi-chart layouts
+  color/       # Color representation, palettes, and color-scale functions
+  scale/       # Axis scale types: linear, log, ordinal, time
+  theme/       # Visual themes (Default, Dark, Minimal)
+  ml/          # ML-specific charts: ROCCurve, PRCurve, ConfusionMatrix
+  graph/       # Graph visualization: GraphViz layout and rendering for BN/DiGraph
+  latex/       # LaTeX math label rendering via embedded font metrics
+  integrate/   # Integration helpers for embedding charts in tabgo DataFrames and reports`}</code></pre>
+
+        <h3>Rendering Pipeline</h3>
+        <pre><code>{`         User code
+              |
+     chart.LineChart.Render(canvas.Canvas)
+              |
+       canvas.Canvas interface
+           /       \
+  svg.Renderer   png.Renderer
+       |               |
+  .svg file       .png file`}</code></pre>
+
+        <h3>Design Principles</h3>
+        <ul>
+          <li><strong>No CGO, no system graphics libraries:</strong> Both renderers are pure Go. The PNG renderer uses Go's standard <code>image/png</code> and <code>image/color</code> packages; the SVG renderer emits text.</li>
+          <li><strong>Separation of concerns:</strong> Chart logic (axes, scales, series) is independent of output format. Swap the renderer to change output format without changing chart code.</li>
+          <li><strong>Composable themes:</strong> All style values (colors, fonts, line widths) are carried in a <code>theme.Theme</code> struct and injected at render time.</li>
+          <li><strong>Figure grid:</strong> Multiple charts can be arranged in a grid layout via <code>chart.Figure</code>, which computes sub-canvas regions and delegates rendering.</li>
+        </ul>
+      </section>
+
+      {/* ============================================================ */}
+      {/* ML ARCHITECTURE */}
+      {/* ============================================================ */}
+      <section className="section" id="arch-ml">
+        <h2>ml -- Machine Learning Package Architecture</h2>
+        <p>
+          <code>ml</code> is a pure Go machine learning library modelled after scikit-learn's
+          API conventions. All supervised algorithms implement the <code>base.Estimator</code>,
+          <code>base.Predictor</code>, and <code>base.Scorer</code> interfaces defined in
+          <code>ml/base</code>, enabling uniform use in pipelines and cross-validation.
+        </p>
+
+        <h3>Package Layout</h3>
+        <pre><code>{`lib/ml/
+  base/           # Core interfaces: Estimator, Predictor, Scorer, Transformer
+  metrics/        # Evaluation: Accuracy, Precision, Recall, F1, ROC AUC, MSE, R²,
+                  #             ConfusionMatrix, SilhouetteScore
+  selection/      # Data splitting: TrainTestSplit, KFold, StratifiedKFold
+  tuning/         # Hyperparameter search: GridSearchCV, RandomizedSearchCV
+  pipeline/       # Pipeline: chain of Transformers ending in an Estimator
+  linear/         # Linear models: LogisticRegression, Ridge, Lasso, SGDClassifier
+  tree/           # Decision trees: DecisionTree (classifier + regressor)
+  ensemble/       # Ensemble methods: RandomForest, GradientBoosting, ExtraTrees
+  neighbors/      # Instance-based: KNN (classifier + regressor)
+  svm/            # Support vectors: LinearSVC, LinearSVR
+  cluster/        # Clustering: KMeans, DBSCAN, GaussianMixture
+  decomposition/  # Dimensionality reduction: PCA, TruncatedSVD, NMF
+  discriminant/   # LDA (Linear Discriminant Analysis)
+  naive_bayes/    # Probabilistic classifiers: GaussianNB, MultinomialNB, BernoulliNB
+  persist/        # Model serialization: Save/Load to JSON or binary
+  multioutput/    # Multi-label and multi-output wrappers`}</code></pre>
+
+        <h3>Dependency Flow</h3>
+        <pre><code>{`tuning, pipeline          (orchestration layer)
+       |
+linear, tree, ensemble,   (algorithm packages)
+neighbors, svm, cluster,
+decomposition, discriminant,
+naive_bayes
+       |
+     base                  (interfaces)
+       |
+   lib/numgo               (matrix math)
+       |
+ Go standard library`}</code></pre>
+
+        <h3>Design Principles</h3>
+        <ul>
+          <li><strong>Interface-driven:</strong> All algorithms are expressed through <code>base</code> interfaces. The pipeline and cross-validation code operate on interfaces, never on concrete types.</li>
+          <li><strong>Fit/Transform/Predict separation:</strong> Transformers use <code>FitTransform</code> (training) and <code>Transform</code> (inference) to prevent data leakage when used inside a pipeline.</li>
+          <li><strong>No CGO:</strong> All numerical operations use <code>lib/numgo</code>. BLAS operations are implemented in pure Go.</li>
+          <li><strong>Persistence:</strong> The <code>persist</code> package provides <code>Save</code> and <code>Load</code> for any type registered with the model registry.</li>
+        </ul>
+      </section>
+
+      {/* ============================================================ */}
+      {/* PREP ARCHITECTURE */}
+      {/* ============================================================ */}
+      <section className="section" id="arch-prep">
+        <h2>prep -- Preprocessing Package Architecture</h2>
+        <p>
+          <code>prep</code> provides data preprocessing primitives for the machine learning pipeline.
+          All transformers implement <code>ml/base.Transformer</code>, making them composable with
+          <code>ml/pipeline.Pipeline</code>. The package is split by function: numeric transforms,
+          feature engineering, feature selection, text vectorization, and validation utilities.
+        </p>
+
+        <h3>Package Layout</h3>
+        <pre><code>{`lib/prep/
+  transform/   # Numeric/categorical transforms:
+               #   StandardScaler, MinMaxScaler, RobustScaler
+               #   LabelEncoder, OrdinalEncoder, OneHotEncoder
+               #   SimpleImputer (mean/median/mode/constant)
+               #   Binarizer, Normalizer
+  feature/     # Feature engineering:
+               #   PolynomialFeatures (degree d, with/without interaction terms)
+               #   KBinsDiscretizer (uniform/quantile/kmeans binning)
+               #   FunctionTransformer (apply any func(Matrix) Matrix)
+  selection/   # Feature selection:
+               #   VarianceThreshold (remove low-variance features)
+               #   SelectKBest (univariate statistical tests: F, chi2, mutual_info)
+               #   RFE (recursive feature elimination, wraps any ml.Estimator)
+  text/        # Text vectorization:
+               #   CountVectorizer (bag-of-words)
+               #   TfidfVectorizer (TF-IDF weighted bag-of-words)
+               #   HashingVectorizer (memory-efficient hashing trick)
+  validate/    # Input validation helpers used internally`}</code></pre>
+
+        <h3>Design Principles</h3>
+        <ul>
+          <li><strong>Fit/Transform split:</strong> <code>FitTransform(XTrain)</code> learns parameters and applies them. <code>Transform(XTest)</code> applies learned parameters without re-fitting. This contract prevents data leakage.</li>
+          <li><strong>Pipeline-first:</strong> Every transformer satisfies <code>ml/base.Transformer</code>, so it can be used as any step in an <code>ml/pipeline.Pipeline</code>.</li>
+          <li><strong>Stateless validation:</strong> The <code>validate</code> sub-package provides input checks (NaN detection, shape compatibility) used by all transformers internally.</li>
+          <li><strong>No CGO:</strong> Text tokenization, unicode normalization, and all numeric operations are pure Go.</li>
         </ul>
       </section>
     </div>
