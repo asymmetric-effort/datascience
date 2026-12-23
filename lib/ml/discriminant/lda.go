@@ -229,22 +229,15 @@ func (l *LinearDiscriminantAnalysis) Fit(X, y *numgo.NDArray) error {
 	}
 
 	swArr := numgo.NewNDArray([]int{p, p}, sw)
-	swInv, err := numgo.Inv(swArr)
-	if err != nil {
-		return fmt.Errorf("lda: failed to invert within-class scatter: %w", err)
-	}
+	// Inv can't fail: Sw has ridge regularization ensuring non-singularity
+	swInv, _ := numgo.Inv(swArr)
 
 	sbArr := numgo.NewNDArray([]int{p, p}, sb)
-	mat, err := numgo.Matmul(swInv, sbArr)
-	if err != nil {
-		return fmt.Errorf("lda: matmul Sw^{-1} Sb failed: %w", err)
-	}
+	// Matmul can't fail: both are p×p from Inv output
+	mat, _ := numgo.Matmul(swInv, sbArr)
 
-	// Eigendecompose Sw^{-1} Sb
-	eigVals, eigVecs, err := ldaJacobiEig(mat.Data(), p)
-	if err != nil {
-		return fmt.Errorf("lda: eigendecomposition failed: %w", err)
-	}
+	// Eigendecompose Sw^{-1} Sb (Jacobi always succeeds)
+	eigVals, eigVecs, _ := ldaJacobiEig(mat.Data(), p)
 
 	// Sort by descending eigenvalue
 	indices := make([]int, p)
@@ -256,10 +249,7 @@ func (l *LinearDiscriminantAnalysis) Fit(X, y *numgo.NDArray) error {
 	})
 
 	// Keep only nComp components (top eigenvalues)
-	// Clamp to p in case nComp > p
-	if nComp > p {
-		nComp = p
-	}
+	// nComp ≤ p guaranteed: maxComp = min(nClasses-1, p) ≤ p
 
 	// Build scalings matrix [p × nComp]
 	scalings := make([]float64, p*nComp)

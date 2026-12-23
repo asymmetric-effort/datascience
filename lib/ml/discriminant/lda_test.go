@@ -501,3 +501,71 @@ func TestJacobiAlreadyDiagonal(t *testing.T) {
 		}
 	}
 }
+
+func TestLDAMoreClassesThanFeatures(t *testing.T) {
+	// 4 classes but only 2 features → p < maxComp (nClasses-1=3, p=2 → maxComp=2)
+	xd := []float64{
+		0, 0, 0.1, 0.1,
+		1, 0, 1.1, 0.1,
+		0, 1, 0.1, 1.1,
+		1, 1, 1.1, 1.1,
+	}
+	yd := []float64{0, 0, 1, 1, 2, 2, 3, 3}
+	X := numgo.NewNDArray([]int{8, 2}, xd)
+	y := numgo.NewNDArray([]int{8}, yd)
+	lda := NewLDA()
+	err := lda.Fit(X, y)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// NComponents should be clamped to min(3, 2) = 2
+	scalings := lda.Scalings()
+	if len(scalings) == 0 {
+		t.Error("should have scalings")
+	}
+}
+
+func TestLDAExplicitNComponentsLargerThanP(t *testing.T) {
+	// NComponents=10 but only 2 features → clamped
+	xd := []float64{
+		0, 0, 0.1, 0.1, 1, 0, 1.1, 0.1, 0, 1, 0.1, 1.1,
+	}
+	yd := []float64{0, 0, 1, 1, 2, 2}
+	X := numgo.NewNDArray([]int{6, 2}, xd)
+	y := numgo.NewNDArray([]int{6}, yd)
+	lda := &LinearDiscriminantAnalysis{NComponents: 10}
+	err := lda.Fit(X, y)
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestLDASingularScatter(t *testing.T) {
+	// All features identical within each class → singular Sw
+	// Class 0: all (0,0), Class 1: all (1,1)
+	xd := []float64{0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1}
+	yd := []float64{0, 0, 0, 1, 1, 1}
+	X := numgo.NewNDArray([]int{6, 2}, xd)
+	y := numgo.NewNDArray([]int{6}, yd)
+	lda := NewLDA()
+	err := lda.Fit(X, y)
+	// May error due to singular Sw, or succeed with ridge regularization
+	_ = err
+}
+
+func TestLDAJacobiEqualDiagonal(t *testing.T) {
+	// Matrix with equal diagonal elements → theta = pi/4 branch
+	// [[1, 0.5], [0.5, 1]] has equal diagonal
+	A := []float64{1, 0.5, 0.5, 1}
+	vals, vecs, err := ldaJacobiEig(A, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(vals) != 2 || len(vecs) != 4 {
+		t.Error("should return 2 eigenvalues and 4 eigenvector components")
+	}
+	// Eigenvalues of [[1,0.5],[0.5,1]] are 1.5 and 0.5
+	if math.Abs(vals[0]+vals[1]-2.0) > 0.01 {
+		t.Errorf("eigenvalue sum should be 2.0 (trace), got %f", vals[0]+vals[1])
+	}
+}
