@@ -197,6 +197,25 @@ func TestHistAllNaN(t *testing.T) {
 	}
 }
 
+func TestHistFDVariedData(t *testing.T) {
+	// Varied data to exercise insertionSort and percentileFromSorted fully
+	data := []float64{10, 2, 7, 15, 3, 8, 1, 20, 5, 12, 6, 9, 4, 11, 14, 13, 18, 17, 16, 19}
+	h := NewHistogram(data).WithBinRule(BinFreedmanDiaconis)
+	svg := h.SVG()
+	if !strings.Contains(svg, "<rect") {
+		t.Error("FD with varied data should produce bars")
+	}
+}
+
+func TestHistScottVariedData(t *testing.T) {
+	data := []float64{10, 2, 7, 15, 3, 8, 1, 20, 5, 12}
+	h := NewHistogram(data).WithBinRule(BinScott)
+	svg := h.SVG()
+	if !strings.Contains(svg, "<rect") {
+		t.Error("Scott with varied data should produce bars")
+	}
+}
+
 func TestHistEmptyTitle(t *testing.T) {
 	h := NewHistogram([]float64{}).WithTitle("Empty")
 	svg := h.SVG()
