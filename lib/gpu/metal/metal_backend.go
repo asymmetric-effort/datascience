@@ -26,8 +26,8 @@ func New() (*MetalBackend, error) {
 	return &MetalBackend{ctx: ctx}, nil
 }
 
-func (m *MetalBackend) Name() string            { return "metal" }
-func (m *MetalBackend) IsAvailable() bool        { return m.ctx != nil && isMetalAvailable() }
+func (m *MetalBackend) Name() string               { return "metal" }
+func (m *MetalBackend) IsAvailable() bool          { return m.ctx != nil && isMetalAvailable() }
 func (m *MetalBackend) DeviceType() gpu.DeviceType { return gpu.MPS }
 func (m *MetalBackend) Close() error {
 	if m.ctx != nil {
