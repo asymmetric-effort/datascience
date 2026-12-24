@@ -1,0 +1,97 @@
+// metal_bridge.h — C interface for the Metal GPU backend.
+// Called from Go via CGO; implemented in metal_bridge.m (Objective-C).
+
+#ifndef METAL_BRIDGE_H
+#define METAL_BRIDGE_H
+
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+// --- Context lifecycle ---
+
+// MetalContext holds the Metal device, command queue, and shader library.
+typedef struct MetalContext MetalContext;
+
+// metal_init creates a Metal context. Returns NULL if Metal is unavailable.
+MetalContext* metal_init(void);
+
+// metal_destroy releases all Metal resources.
+void metal_destroy(MetalContext* ctx);
+
+// metal_is_available returns 1 if Metal GPU is available, 0 otherwise.
+int metal_is_available(void);
+
+// --- Device info ---
+
+// metal_device_name returns the GPU name. Caller must free() the string.
+char* metal_device_name(MetalContext* ctx);
+
+// metal_device_count returns the number of Metal devices.
+int metal_device_count(void);
+
+// metal_memory_total returns total GPU memory in bytes.
+uint64_t metal_memory_total(MetalContext* ctx);
+
+// metal_memory_used returns approximate GPU memory in use (bytes).
+// Note: Metal doesn't expose precise usage; returns currentAllocatedSize.
+uint64_t metal_memory_used(MetalContext* ctx);
+
+// --- Memory management ---
+// All GPU buffers hold float32 data internally.
+
+// metal_alloc allocates a zeroed GPU buffer for 'count' float32 elements.
+// Returns an opaque handle (MTLBuffer pointer).
+void* metal_alloc(MetalContext* ctx, int count);
+
+// metal_free releases a GPU buffer.
+void metal_free(void* buffer);
+
+// metal_copy_to_device copies count float32 values from host to GPU buffer.
+void metal_copy_to_device(MetalContext* ctx, void* dst, const float* src, int count);
+
+// metal_copy_from_device copies count float32 values from GPU buffer to host.
+void metal_copy_from_device(MetalContext* ctx, float* dst, const void* src, int count);
+
+// --- Compute operations ---
+// Input/output are GPU buffer handles. Caller manages allocation.
+
+// Matrix multiply: result = a (m×k) × b (k×n). All row-major float32.
+void metal_matmul(MetalContext* ctx,
+                  const void* a, const void* b, void* result,
+                  int m, int k, int n);
+
+// Element-wise: result[i] = a[i] OP b[i]
+void metal_elementwise_add(MetalContext* ctx, const void* a, const void* b, void* result, int count);
+void metal_elementwise_sub(MetalContext* ctx, const void* a, const void* b, void* result, int count);
+void metal_elementwise_mul(MetalContext* ctx, const void* a, const void* b, void* result, int count);
+void metal_elementwise_div(MetalContext* ctx, const void* a, const void* b, void* result, int count);
+
+// Scalar: result[i] = a[i] * s, result[i] = a[i] + s
+void metal_scalar_mul(MetalContext* ctx, const void* a, float s, void* result, int count);
+void metal_scalar_add(MetalContext* ctx, const void* a, float s, void* result, int count);
+
+// Transcendental: result[i] = f(a[i])
+void metal_exp(MetalContext* ctx, const void* a, void* result, int count);
+void metal_log(MetalContext* ctx, const void* a, void* result, int count);
+void metal_sqrt(MetalContext* ctx, const void* a, void* result, int count);
+void metal_abs(MetalContext* ctx, const void* a, void* result, int count);
+
+// Reductions — write to a single-element result buffer
+void metal_sum(MetalContext* ctx, const void* a, void* result, int count);
+void metal_max(MetalContext* ctx, const void* a, void* result, int count);
+void metal_min(MetalContext* ctx, const void* a, void* result, int count);
+
+// Normalize: result[i] = a[i] / sum(a)
+void metal_normalize(MetalContext* ctx, const void* a, void* result, int count);
+
+// Softmax: result = softmax(a) with max-subtraction for stability
+void metal_softmax(MetalContext* ctx, const void* a, void* result, int count);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif // METAL_BRIDGE_H
