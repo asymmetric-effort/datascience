@@ -47,6 +47,22 @@ func TestCUDAComplianceSuite(t *testing.T) {
 	gputest.RunComplianceSuite(t, b, 1e-12)
 }
 
+func TestCUDAKernelComplianceSuite(t *testing.T) {
+	b, _ := New()
+	gputest.RunKernelComplianceSuite(t, b, 1e-12)
+}
+
+func TestCUDAAsKernelBackend(t *testing.T) {
+	b, _ := New()
+	kb, ok := gpu.AsKernelBackend(b)
+	if !ok {
+		t.Fatal("CUDABackend should implement KernelBackend via CPUBackend promotion")
+	}
+	if kb.Name() != "cuda" {
+		t.Errorf("expected 'cuda', got %q", kb.Name())
+	}
+}
+
 func TestCUDADeviceInfo(t *testing.T) {
 	b, _ := New()
 	if b.DeviceCount() != 0 {

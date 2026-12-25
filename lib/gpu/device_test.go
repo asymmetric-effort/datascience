@@ -15,6 +15,7 @@ func TestDeviceTypeString(t *testing.T) {
 		{CUDA, "CUDA"},
 		{OpenCL, "OpenCL"},
 		{MPS, "MPS"},
+		{ROCm, "ROCm"},
 		{DeviceType(99), "Unknown"},
 	}
 	for _, tt := range tests {

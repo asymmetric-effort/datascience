@@ -45,6 +45,22 @@ func TestROCmComplianceSuite(t *testing.T) {
 	gputest.RunComplianceSuite(t, b, 1e-12)
 }
 
+func TestROCmKernelComplianceSuite(t *testing.T) {
+	b, _ := New()
+	gputest.RunKernelComplianceSuite(t, b, 1e-12)
+}
+
+func TestROCmAsKernelBackend(t *testing.T) {
+	b, _ := New()
+	kb, ok := gpu.AsKernelBackend(b)
+	if !ok {
+		t.Fatal("ROCmBackend should implement KernelBackend via CPUBackend promotion")
+	}
+	if kb.Name() != "rocm" {
+		t.Errorf("expected 'rocm', got %q", kb.Name())
+	}
+}
+
 func TestROCmDeviceInfo(t *testing.T) {
 	b, _ := New()
 	if b.DeviceCount() != 0 {

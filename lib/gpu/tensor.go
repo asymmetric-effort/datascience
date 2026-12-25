@@ -69,7 +69,11 @@ func (t *Tensor) Mul(other *Tensor) *Tensor {
 
 // MatMul performs matrix multiplication (t @ other).
 // t must be 2-D (m x k), other must be 2-D (k x n).
+// Panics if either tensor is not 2-D.
 func (t *Tensor) MatMul(other *Tensor) *Tensor {
+	if len(t.shape) != 2 || len(other.shape) != 2 {
+		panic("MatMul requires 2-D tensors")
+	}
 	m := t.shape[0]
 	k := t.shape[1]
 	n := other.shape[1]
