@@ -44,3 +44,4 @@ func (c *CUDABackend) MemoryTotal() int64 { return 0 }
 
 var _ gpu.Backend = (*CUDABackend)(nil)
 var _ gpu.GPUBackend = (*CUDABackend)(nil)
+var _ gpu.KernelBackend = (*CUDABackend)(nil) // promoted from embedded CPUBackend

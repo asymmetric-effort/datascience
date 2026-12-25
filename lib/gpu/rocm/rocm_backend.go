@@ -44,3 +44,4 @@ func (r *ROCmBackend) MemoryTotal() int64 { return 0 }
 
 var _ gpu.Backend = (*ROCmBackend)(nil)
 var _ gpu.GPUBackend = (*ROCmBackend)(nil)
+var _ gpu.KernelBackend = (*ROCmBackend)(nil) // promoted from embedded CPUBackend

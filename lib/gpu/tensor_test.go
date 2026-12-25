@@ -221,3 +221,15 @@ func TestTensorToDevice(t *testing.T) {
 		t.Errorf("ToDevice data mismatch")
 	}
 }
+
+func TestTensorMatMulPanicsOn1D(t *testing.T) {
+	b := NewCPUBackend()
+	a := NewTensor([]int{3}, []float64{1, 2, 3}, b)
+	other := NewTensor([]int{3}, []float64{4, 5, 6}, b)
+	defer func() {
+		if r := recover(); r == nil {
+			t.Error("MatMul on 1-D tensors should panic")
+		}
+	}()
+	a.MatMul(other)
+}
