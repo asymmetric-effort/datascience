@@ -41,548 +41,301 @@ func IntsEqual(a, b []int) bool {
 func RunComplianceSuite(t *testing.T, b gpu.Backend, tol float64) {
 	t.Helper()
 
-	// --- Core methods ---
-
 	t.Run("Name", func(t *testing.T) {
-		name := b.Name()
-		if name == "" {
-			t.Error("Name() should return a non-empty string")
-		}
+		assertTrue(t, "Name non-empty", b.Name() != "")
 	})
 
 	t.Run("IsAvailable", func(t *testing.T) {
-		// Just verify it doesn't panic; availability depends on hardware.
 		_ = b.IsAvailable()
 	})
 
 	t.Run("Close", func(t *testing.T) {
-		// Test Close on the CPUBackend directly (safe — it's a no-op).
-		// GPU backends should test Close separately on a dedicated instance.
 		cpuB := gpu.NewCPUBackend()
-		if err := cpuB.Close(); err != nil {
-			t.Errorf("CPUBackend.Close should not error: %v", err)
-		}
+		assertEqual(t, "CPUBackend.Close", cpuB.Close(), nil)
 	})
 
 	// --- MatMul ---
 
 	t.Run("MatMul_2x2", func(t *testing.T) {
-		a := []float64{1, 2, 3, 4}
-		bm := []float64{5, 6, 7, 8}
-		result := b.MatMul(a, bm, 2, 2, 2)
-		expected := []float64{19, 22, 43, 50}
-		if !FloatsNear(result, expected, tol) {
-			t.Errorf("expected %v, got %v", expected, result)
-		}
+		assertFloatsNear(t, "2x2", b.MatMul([]float64{1, 2, 3, 4}, []float64{5, 6, 7, 8}, 2, 2, 2), []float64{19, 22, 43, 50}, tol)
 	})
 
 	t.Run("MatMul_NonSquare", func(t *testing.T) {
-		a := []float64{1, 2, 3, 4, 5, 6}
-		bm := []float64{7, 8, 9, 10, 11, 12}
-		result := b.MatMul(a, bm, 2, 3, 2)
-		expected := []float64{58, 64, 139, 154}
-		if !FloatsNear(result, expected, tol) {
-			t.Errorf("expected %v, got %v", expected, result)
-		}
+		assertFloatsNear(t, "2x3*3x2", b.MatMul([]float64{1, 2, 3, 4, 5, 6}, []float64{7, 8, 9, 10, 11, 12}, 2, 3, 2), []float64{58, 64, 139, 154}, tol)
 	})
 
 	t.Run("MatMul_Identity", func(t *testing.T) {
 		a := []float64{1, 2, 3, 4}
-		eye := []float64{1, 0, 0, 1}
-		result := b.MatMul(a, eye, 2, 2, 2)
-		if !FloatsNear(result, a, tol) {
-			t.Errorf("A×I should equal A: expected %v, got %v", a, result)
-		}
+		assertFloatsNear(t, "A*I=A", b.MatMul(a, []float64{1, 0, 0, 1}, 2, 2, 2), a, tol)
 	})
 
-	// --- Element-wise operations ---
+	// --- Element-wise ---
 
 	t.Run("ElementWiseMul", func(t *testing.T) {
-		result := b.ElementWiseMul([]float64{1, 2, 3, 4}, []float64{5, 6, 7, 8})
-		expected := []float64{5, 12, 21, 32}
-		if !FloatsNear(result, expected, tol) {
-			t.Errorf("expected %v, got %v", expected, result)
-		}
+		assertFloatsNear(t, "mul", b.ElementWiseMul([]float64{1, 2, 3, 4}, []float64{5, 6, 7, 8}), []float64{5, 12, 21, 32}, tol)
 	})
 
 	t.Run("ElementWiseMul_Empty", func(t *testing.T) {
-		result := b.ElementWiseMul([]float64{}, []float64{})
-		if len(result) != 0 {
-			t.Errorf("expected empty, got %v", result)
-		}
+		assertEmpty(t, "mul empty", b.ElementWiseMul([]float64{}, []float64{}))
 	})
 
 	t.Run("ElementWiseAdd", func(t *testing.T) {
-		result := b.ElementWiseAdd([]float64{1, 2, 3}, []float64{4, 5, 6})
-		expected := []float64{5, 7, 9}
-		if !FloatsNear(result, expected, tol) {
-			t.Errorf("expected %v, got %v", expected, result)
-		}
+		assertFloatsNear(t, "add", b.ElementWiseAdd([]float64{1, 2, 3}, []float64{4, 5, 6}), []float64{5, 7, 9}, tol)
 	})
 
 	t.Run("ElementWiseSub", func(t *testing.T) {
-		result := b.ElementWiseSub([]float64{10, 20, 30}, []float64{1, 2, 3})
-		expected := []float64{9, 18, 27}
-		if !FloatsNear(result, expected, tol) {
-			t.Errorf("expected %v, got %v", expected, result)
-		}
+		assertFloatsNear(t, "sub", b.ElementWiseSub([]float64{10, 20, 30}, []float64{1, 2, 3}), []float64{9, 18, 27}, tol)
 	})
 
 	t.Run("ElementWiseDiv", func(t *testing.T) {
-		result := b.ElementWiseDiv([]float64{10, 20, 30}, []float64{2, 5, 10})
-		expected := []float64{5, 4, 3}
-		if !FloatsNear(result, expected, tol) {
-			t.Errorf("expected %v, got %v", expected, result)
-		}
+		assertFloatsNear(t, "div", b.ElementWiseDiv([]float64{10, 20, 30}, []float64{2, 5, 10}), []float64{5, 4, 3}, tol)
 	})
 
-	// --- Scalar operations ---
+	// --- Scalar ---
 
 	t.Run("ScalarMul", func(t *testing.T) {
-		result := b.ScalarMul([]float64{1, 2, 3}, 3.0)
-		expected := []float64{3, 6, 9}
-		if !FloatsNear(result, expected, tol) {
-			t.Errorf("expected %v, got %v", expected, result)
-		}
+		assertFloatsNear(t, "smul", b.ScalarMul([]float64{1, 2, 3}, 3.0), []float64{3, 6, 9}, tol)
 	})
 
 	t.Run("ScalarAdd", func(t *testing.T) {
-		result := b.ScalarAdd([]float64{1, 2, 3}, 10.0)
-		expected := []float64{11, 12, 13}
-		if !FloatsNear(result, expected, tol) {
-			t.Errorf("expected %v, got %v", expected, result)
-		}
+		assertFloatsNear(t, "sadd", b.ScalarAdd([]float64{1, 2, 3}, 10.0), []float64{11, 12, 13}, tol)
 	})
 
-	// --- Transcendental operations ---
+	// --- Transcendental ---
 
 	t.Run("Exp", func(t *testing.T) {
-		result := b.Exp([]float64{0, 1, 2})
-		expected := []float64{1.0, math.E, math.E * math.E}
-		if !FloatsNear(result, expected, tol) {
-			t.Errorf("expected %v, got %v", expected, result)
-		}
+		assertFloatsNear(t, "exp", b.Exp([]float64{0, 1, 2}), []float64{1.0, math.E, math.E * math.E}, tol)
 	})
 
 	t.Run("Log", func(t *testing.T) {
-		result := b.Log([]float64{1, math.E, math.E * math.E})
-		expected := []float64{0, 1, 2}
-		if !FloatsNear(result, expected, tol) {
-			t.Errorf("expected %v, got %v", expected, result)
-		}
+		assertFloatsNear(t, "log", b.Log([]float64{1, math.E, math.E * math.E}), []float64{0, 1, 2}, tol)
 	})
 
 	t.Run("Sqrt", func(t *testing.T) {
-		result := b.Sqrt([]float64{0, 1, 4, 9, 16})
-		expected := []float64{0, 1, 2, 3, 4}
-		if !FloatsNear(result, expected, tol) {
-			t.Errorf("expected %v, got %v", expected, result)
-		}
+		assertFloatsNear(t, "sqrt", b.Sqrt([]float64{0, 1, 4, 9, 16}), []float64{0, 1, 2, 3, 4}, tol)
 	})
 
 	t.Run("Abs", func(t *testing.T) {
-		result := b.Abs([]float64{-3, -1, 0, 1, 3})
-		expected := []float64{3, 1, 0, 1, 3}
-		if !FloatsNear(result, expected, tol) {
-			t.Errorf("expected %v, got %v", expected, result)
-		}
+		assertFloatsNear(t, "abs", b.Abs([]float64{-3, -1, 0, 1, 3}), []float64{3, 1, 0, 1, 3}, tol)
 	})
 
-	// --- Reduction operations ---
+	// --- Reductions ---
 
 	t.Run("Sum", func(t *testing.T) {
-		result := b.Sum([]float64{1, 2, 3, 4})
-		if math.Abs(result-10) > tol {
-			t.Errorf("expected 10, got %v", result)
-		}
+		assertNear(t, "sum", b.Sum([]float64{1, 2, 3, 4}), 10, tol)
 	})
 
 	t.Run("Sum_Empty", func(t *testing.T) {
-		result := b.Sum([]float64{})
-		if result != 0 {
-			t.Errorf("expected 0, got %v", result)
-		}
+		assertEqual(t, "sum empty", b.Sum([]float64{}), 0.0)
 	})
 
 	t.Run("Max", func(t *testing.T) {
-		result := b.Max([]float64{3, 1, 4, 1, 5, 9, 2, 6})
-		if result != 9 {
-			t.Errorf("expected 9, got %v", result)
-		}
+		assertEqual(t, "max", b.Max([]float64{3, 1, 4, 1, 5, 9, 2, 6}), 9.0)
 	})
 
 	t.Run("Min", func(t *testing.T) {
-		result := b.Min([]float64{3, 1, 4, 1, 5, 9, 2, 6})
-		if result != 1 {
-			t.Errorf("expected 1, got %v", result)
-		}
+		assertEqual(t, "min", b.Min([]float64{3, 1, 4, 1, 5, 9, 2, 6}), 1.0)
 	})
 
 	t.Run("ArgMax", func(t *testing.T) {
-		result := b.ArgMax([]float64{1, 3, 2, 5, 4})
-		if result != 3 {
-			t.Errorf("expected 3, got %v", result)
-		}
+		assertEqual(t, "argmax", b.ArgMax([]float64{1, 3, 2, 5, 4}), 3)
 	})
 
 	t.Run("ArgMin", func(t *testing.T) {
-		result := b.ArgMin([]float64{5, 3, 1, 2, 4})
-		if result != 2 {
-			t.Errorf("expected 2, got %v", result)
-		}
+		assertEqual(t, "argmin", b.ArgMin([]float64{5, 3, 1, 2, 4}), 2)
 	})
 
 	t.Run("Dot", func(t *testing.T) {
-		result := b.Dot([]float64{1, 2, 3}, []float64{4, 5, 6})
-		expected := 32.0
-		if math.Abs(result-expected) > tol {
-			t.Errorf("expected %v, got %v", expected, result)
-		}
+		assertNear(t, "dot", b.Dot([]float64{1, 2, 3}, []float64{4, 5, 6}), 32.0, tol)
 	})
 
 	// --- Normalize ---
 
 	t.Run("Normalize", func(t *testing.T) {
-		result := b.Normalize([]float64{1, 2, 3, 4})
-		expected := []float64{0.1, 0.2, 0.3, 0.4}
-		if !FloatsNear(result, expected, tol) {
-			t.Errorf("expected %v, got %v", expected, result)
-		}
+		assertFloatsNear(t, "norm", b.Normalize([]float64{1, 2, 3, 4}), []float64{0.1, 0.2, 0.3, 0.4}, tol)
 	})
 
 	t.Run("Normalize_ZeroSum", func(t *testing.T) {
-		result := b.Normalize([]float64{0, 0, 0})
-		expected := []float64{0, 0, 0}
-		if !FloatsNear(result, expected, tol) {
-			t.Errorf("expected %v, got %v", expected, result)
-		}
+		assertFloatsNear(t, "norm zero", b.Normalize([]float64{0, 0, 0}), []float64{0, 0, 0}, tol)
 	})
 
 	t.Run("Normalize_SumsToOne", func(t *testing.T) {
-		result := b.Normalize([]float64{3, 7, 5, 15})
-		sum := b.Sum(result)
-		if math.Abs(sum-1.0) > tol {
-			t.Errorf("should sum to 1, got %v", sum)
-		}
+		assertSumsToOne(t, "norm sum", b.Normalize([]float64{3, 7, 5, 15}), tol)
 	})
 
-	// --- Additional element-wise edge cases ---
+	// --- Edge cases ---
 
 	t.Run("ElementWiseAdd_Empty", func(t *testing.T) {
-		result := b.ElementWiseAdd([]float64{}, []float64{})
-		if len(result) != 0 {
-			t.Errorf("expected empty, got %v", result)
-		}
+		assertEmpty(t, "add empty", b.ElementWiseAdd([]float64{}, []float64{}))
 	})
 
 	t.Run("ElementWiseDiv_ByZero", func(t *testing.T) {
-		result := b.ElementWiseDiv([]float64{1}, []float64{0})
-		if !math.IsInf(result[0], 1) {
-			t.Errorf("expected +Inf, got %v", result[0])
-		}
+		assertPosInf(t, "div by zero", b.ElementWiseDiv([]float64{1}, []float64{0})[0])
 	})
 
-	// --- Additional reduction edge cases ---
-
 	t.Run("Max_SingleElement", func(t *testing.T) {
-		if b.Max([]float64{42}) != 42 {
-			t.Error("Max of single element should return that element")
-		}
+		assertEqual(t, "max single", b.Max([]float64{42}), 42.0)
 	})
 
 	t.Run("Min_Negative", func(t *testing.T) {
-		if b.Min([]float64{-5, -1, 0, 3}) != -5 {
-			t.Errorf("expected -5")
-		}
+		assertEqual(t, "min neg", b.Min([]float64{-5, -1, 0, 3}), -5.0)
 	})
 
 	t.Run("ArgMax_FirstElement", func(t *testing.T) {
-		if b.ArgMax([]float64{9, 1, 2}) != 0 {
-			t.Error("ArgMax: expected index 0")
-		}
+		assertEqual(t, "argmax first", b.ArgMax([]float64{9, 1, 2}), 0)
 	})
 
 	t.Run("Dot_Orthogonal", func(t *testing.T) {
-		result := b.Dot([]float64{1, 0}, []float64{0, 1})
-		if result != 0 {
-			t.Errorf("orthogonal dot product should be 0, got %v", result)
-		}
+		assertEqual(t, "dot orth", b.Dot([]float64{1, 0}, []float64{0, 1}), 0.0)
 	})
 
 	// --- Factor operations ---
 
 	t.Run("FactorProduct", func(t *testing.T) {
-		aValues := []float64{0.4, 0.6}
-		bValues := []float64{0.1, 0.2, 0.7}
-		result := b.FactorProduct(aValues, []int{2}, bValues, []int{3}, []int{2, 3})
-		expected := []float64{0.04, 0.08, 0.28, 0.06, 0.12, 0.42}
-		if !FloatsNear(result, expected, tol) {
-			t.Errorf("expected %v, got %v", expected, result)
-		}
+		assertFloatsNear(t, "fprod", b.FactorProduct([]float64{0.4, 0.6}, []int{2}, []float64{0.1, 0.2, 0.7}, []int{3}, []int{2, 3}),
+			[]float64{0.04, 0.08, 0.28, 0.06, 0.12, 0.42}, tol)
 	})
 
 	t.Run("Marginalize_Axis0", func(t *testing.T) {
-		values := []float64{1, 2, 3, 4, 5, 6}
-		result, newShape := b.Marginalize(values, []int{2, 3}, 0)
-		expected := []float64{5, 7, 9}
-		if !FloatsNear(result, expected, tol) {
-			t.Errorf("values: expected %v, got %v", expected, result)
-		}
-		if !IntsEqual(newShape, []int{3}) {
-			t.Errorf("shape: expected [3], got %v", newShape)
-		}
+		result, shape := b.Marginalize([]float64{1, 2, 3, 4, 5, 6}, []int{2, 3}, 0)
+		assertFloatsNear(t, "marg0 val", result, []float64{5, 7, 9}, tol)
+		assertIntsEqual(t, "marg0 shape", shape, []int{3})
 	})
 
 	t.Run("Marginalize_Axis1", func(t *testing.T) {
-		values := []float64{1, 2, 3, 4, 5, 6}
-		result, newShape := b.Marginalize(values, []int{2, 3}, 1)
-		expected := []float64{6, 15}
-		if !FloatsNear(result, expected, tol) {
-			t.Errorf("values: expected %v, got %v", expected, result)
-		}
-		if !IntsEqual(newShape, []int{2}) {
-			t.Errorf("shape: expected [2], got %v", newShape)
-		}
+		result, shape := b.Marginalize([]float64{1, 2, 3, 4, 5, 6}, []int{2, 3}, 1)
+		assertFloatsNear(t, "marg1 val", result, []float64{6, 15}, tol)
+		assertIntsEqual(t, "marg1 shape", shape, []int{2})
 	})
 
 	t.Run("FactorReduce", func(t *testing.T) {
-		values := []float64{1, 2, 3, 4, 5, 6}
-		result, newShape := b.FactorReduce(values, []int{2, 3}, 0, 1)
-		expected := []float64{4, 5, 6}
-		if !FloatsNear(result, expected, tol) {
-			t.Errorf("expected %v, got %v", expected, result)
-		}
-		if !IntsEqual(newShape, []int{3}) {
-			t.Errorf("shape: expected [3], got %v", newShape)
-		}
+		result, shape := b.FactorReduce([]float64{1, 2, 3, 4, 5, 6}, []int{2, 3}, 0, 1)
+		assertFloatsNear(t, "fred val", result, []float64{4, 5, 6}, tol)
+		assertIntsEqual(t, "fred shape", shape, []int{3})
 	})
 
 	t.Run("FactorMaximize", func(t *testing.T) {
-		values := []float64{1, 2, 3, 4, 5, 6}
-		result, newShape := b.FactorMaximize(values, []int{2, 3}, 0)
-		expected := []float64{4, 5, 6}
-		if !FloatsNear(result, expected, tol) {
-			t.Errorf("expected %v, got %v", expected, result)
-		}
-		if !IntsEqual(newShape, []int{3}) {
-			t.Errorf("shape: expected [3], got %v", newShape)
-		}
+		result, shape := b.FactorMaximize([]float64{1, 2, 3, 4, 5, 6}, []int{2, 3}, 0)
+		assertFloatsNear(t, "fmax val", result, []float64{4, 5, 6}, tol)
+		assertIntsEqual(t, "fmax shape", shape, []int{3})
 	})
 
 	t.Run("FactorProduct_Scalar", func(t *testing.T) {
-		aValues := []float64{2.0}
-		bValues := []float64{3.0, 4.0}
-		result := b.FactorProduct(aValues, []int{1}, bValues, []int{2}, []int{1, 2})
-		expected := []float64{6.0, 8.0}
-		if !FloatsNear(result, expected, tol) {
-			t.Errorf("expected %v, got %v", expected, result)
-		}
+		assertFloatsNear(t, "fprod scalar", b.FactorProduct([]float64{2.0}, []int{1}, []float64{3.0, 4.0}, []int{2}, []int{1, 2}),
+			[]float64{6.0, 8.0}, tol)
 	})
 
 	t.Run("Marginalize_3D", func(t *testing.T) {
-		values := []float64{1, 2, 3, 4, 5, 6, 7, 8}
-		result, newShape := b.Marginalize(values, []int{2, 2, 2}, 1)
-		expected := []float64{4, 6, 12, 14}
-		if !FloatsNear(result, expected, tol) {
-			t.Errorf("values: expected %v, got %v", expected, result)
-		}
-		if !IntsEqual(newShape, []int{2, 2}) {
-			t.Errorf("shape: expected [2,2], got %v", newShape)
-		}
+		result, shape := b.Marginalize([]float64{1, 2, 3, 4, 5, 6, 7, 8}, []int{2, 2, 2}, 1)
+		assertFloatsNear(t, "marg3d val", result, []float64{4, 6, 12, 14}, tol)
+		assertIntsEqual(t, "marg3d shape", shape, []int{2, 2})
 	})
 
 	t.Run("FactorReduce_Axis1", func(t *testing.T) {
-		values := []float64{1, 2, 3, 4, 5, 6}
-		result, newShape := b.FactorReduce(values, []int{2, 3}, 1, 2)
-		expected := []float64{3, 6}
-		if !FloatsNear(result, expected, tol) {
-			t.Errorf("expected %v, got %v", expected, result)
-		}
-		if !IntsEqual(newShape, []int{2}) {
-			t.Errorf("shape: expected [2], got %v", newShape)
-		}
+		result, shape := b.FactorReduce([]float64{1, 2, 3, 4, 5, 6}, []int{2, 3}, 1, 2)
+		assertFloatsNear(t, "fred1 val", result, []float64{3, 6}, tol)
+		assertIntsEqual(t, "fred1 shape", shape, []int{2})
 	})
 
 	t.Run("FactorReduce_3D", func(t *testing.T) {
-		values := []float64{1, 2, 3, 4, 5, 6, 7, 8}
-		result, newShape := b.FactorReduce(values, []int{2, 2, 2}, 1, 0)
-		expected := []float64{1, 2, 5, 6}
-		if !FloatsNear(result, expected, tol) {
-			t.Errorf("expected %v, got %v", expected, result)
-		}
-		if !IntsEqual(newShape, []int{2, 2}) {
-			t.Errorf("shape: expected [2,2], got %v", newShape)
-		}
+		result, shape := b.FactorReduce([]float64{1, 2, 3, 4, 5, 6, 7, 8}, []int{2, 2, 2}, 1, 0)
+		assertFloatsNear(t, "fred3d val", result, []float64{1, 2, 5, 6}, tol)
+		assertIntsEqual(t, "fred3d shape", shape, []int{2, 2})
 	})
 
 	t.Run("FactorMaximize_Axis1", func(t *testing.T) {
-		values := []float64{1, 2, 3, 4, 5, 6}
-		result, newShape := b.FactorMaximize(values, []int{2, 3}, 1)
-		expected := []float64{3, 6}
-		if !FloatsNear(result, expected, tol) {
-			t.Errorf("expected %v, got %v", expected, result)
-		}
-		if !IntsEqual(newShape, []int{2}) {
-			t.Errorf("shape: expected [2], got %v", newShape)
-		}
+		result, shape := b.FactorMaximize([]float64{1, 2, 3, 4, 5, 6}, []int{2, 3}, 1)
+		assertFloatsNear(t, "fmax1 val", result, []float64{3, 6}, tol)
+		assertIntsEqual(t, "fmax1 shape", shape, []int{2})
 	})
+
+	// --- LogSumExp / Softmax ---
+
+	t.Run("LogSumExp", func(t *testing.T) {
+		assertNear(t, "lse", b.LogSumExp([]float64{1, 2, 3}), 3+math.Log(1+math.Exp(-1)+math.Exp(-2)), tol)
+	})
+
+	t.Run("LogSumExp_NumericalStability", func(t *testing.T) {
+		assertNear(t, "lse stable", b.LogSumExp([]float64{1000, 1001, 1002}), 1002+math.Log(1+math.Exp(-1)+math.Exp(-2)), tol)
+	})
+
+	t.Run("Softmax_SumsToOne", func(t *testing.T) {
+		assertSumsToOne(t, "softmax", b.Softmax([]float64{1, 2, 3}), tol)
+	})
+
+	t.Run("Softmax_Monotonic", func(t *testing.T) {
+		assertMonotonic(t, "softmax mono", b.Softmax([]float64{1, 2, 3}))
+	})
+
+	t.Run("Softmax_Uniform", func(t *testing.T) {
+		assertFloatsNear(t, "softmax uniform", b.Softmax([]float64{0, 0, 0}), []float64{1.0 / 3, 1.0 / 3, 1.0 / 3}, tol)
+	})
+
+	// --- Batch ---
 
 	t.Run("BatchMatMul_Single", func(t *testing.T) {
 		a := []float64{1, 2, 3, 4}
 		bm := []float64{5, 6, 7, 8}
-		result := b.BatchMatMul(a, bm, 1, 2, 2, 2)
-		expected := b.MatMul(a, bm, 2, 2, 2)
-		if !FloatsNear(result, expected, tol) {
-			t.Errorf("single batch should equal non-batched: expected %v, got %v", expected, result)
-		}
+		assertFloatsNear(t, "batch1", b.BatchMatMul(a, bm, 1, 2, 2, 2), b.MatMul(a, bm, 2, 2, 2), tol)
 	})
-
-	// --- LogSumExp and Softmax ---
-
-	t.Run("LogSumExp", func(t *testing.T) {
-		result := b.LogSumExp([]float64{1, 2, 3})
-		expected := 3 + math.Log(1+math.Exp(-1)+math.Exp(-2))
-		if math.Abs(result-expected) > tol {
-			t.Errorf("expected %v, got %v", expected, result)
-		}
-	})
-
-	t.Run("LogSumExp_NumericalStability", func(t *testing.T) {
-		result := b.LogSumExp([]float64{1000, 1001, 1002})
-		expected := 1002 + math.Log(1+math.Exp(-1)+math.Exp(-2))
-		if math.Abs(result-expected) > tol {
-			t.Errorf("expected %v, got %v", expected, result)
-		}
-	})
-
-	t.Run("Softmax_SumsToOne", func(t *testing.T) {
-		result := b.Softmax([]float64{1, 2, 3})
-		sum := b.Sum(result)
-		if math.Abs(sum-1.0) > tol {
-			t.Errorf("should sum to 1, got %v", sum)
-		}
-	})
-
-	t.Run("Softmax_Monotonic", func(t *testing.T) {
-		result := b.Softmax([]float64{1, 2, 3})
-		if result[0] >= result[1] || result[1] >= result[2] {
-			t.Errorf("should be monotonically increasing, got %v", result)
-		}
-	})
-
-	t.Run("Softmax_Uniform", func(t *testing.T) {
-		result := b.Softmax([]float64{0, 0, 0})
-		expected := []float64{1.0 / 3, 1.0 / 3, 1.0 / 3}
-		if !FloatsNear(result, expected, tol) {
-			t.Errorf("expected %v, got %v", expected, result)
-		}
-	})
-
-	// --- Batch operations ---
 
 	t.Run("BatchMatMul", func(t *testing.T) {
-		a := []float64{1, 2, 3, 4, 5, 6, 7, 8}
-		bm := []float64{1, 0, 0, 1, 2, 0, 0, 2}
-		result := b.BatchMatMul(a, bm, 2, 2, 2, 2)
-		expected := []float64{1, 2, 3, 4, 10, 12, 14, 16}
-		if !FloatsNear(result, expected, tol) {
-			t.Errorf("expected %v, got %v", expected, result)
-		}
+		assertFloatsNear(t, "batch2", b.BatchMatMul([]float64{1, 2, 3, 4, 5, 6, 7, 8}, []float64{1, 0, 0, 1, 2, 0, 0, 2}, 2, 2, 2, 2),
+			[]float64{1, 2, 3, 4, 10, 12, 14, 16}, tol)
 	})
 
 	t.Run("BatchNormalize", func(t *testing.T) {
-		a := []float64{1, 2, 3, 4, 10, 20, 30, 40}
-		result := b.BatchNormalize(a, 2, 4)
-		expected := []float64{0.1, 0.2, 0.3, 0.4, 0.1, 0.2, 0.3, 0.4}
-		if !FloatsNear(result, expected, tol) {
-			t.Errorf("expected %v, got %v", expected, result)
-		}
+		assertFloatsNear(t, "bnorm", b.BatchNormalize([]float64{1, 2, 3, 4, 10, 20, 30, 40}, 2, 4),
+			[]float64{0.1, 0.2, 0.3, 0.4, 0.1, 0.2, 0.3, 0.4}, tol)
 	})
 
 	t.Run("BatchNormalize_ZeroSum", func(t *testing.T) {
-		a := []float64{0, 0, 0, 1, 2, 3}
-		result := b.BatchNormalize(a, 2, 3)
-		if result[0] != 0 || result[1] != 0 || result[2] != 0 {
-			t.Errorf("zero batch should be zeros, got %v", result[:3])
-		}
-		if math.Abs(b.Sum(result[3:])-1.0) > tol {
-			t.Error("non-zero batch should sum to 1")
-		}
+		result := b.BatchNormalize([]float64{0, 0, 0, 1, 2, 3}, 2, 3)
+		assertFloatsNear(t, "bnorm zero", result[:3], []float64{0, 0, 0}, tol)
+		assertSumsToOne(t, "bnorm nonzero", result[3:], tol)
 	})
 
-	// --- Memory management ---
+	// --- Memory ---
 
 	t.Run("Alloc", func(t *testing.T) {
 		data := b.Alloc(100)
-		if len(data) != 100 {
-			t.Errorf("expected len 100, got %d", len(data))
-		}
-		for i, v := range data {
-			if v != 0 {
-				t.Errorf("expected zero at index %d, got %v", i, v)
-				break
-			}
-		}
+		assertLenEqual(t, "alloc", data, 100)
+		assertZeroed(t, "alloc zeroed", data)
 	})
 
 	t.Run("Free", func(t *testing.T) {
-		data := b.Alloc(10)
-		b.Free(data) // should not panic
+		b.Free(b.Alloc(10))
 	})
 
 	t.Run("CopyToDevice", func(t *testing.T) {
 		orig := []float64{1, 2, 3}
 		copied := b.CopyToDevice(orig)
-		if !FloatsNear(orig, copied, 0) {
-			t.Errorf("expected %v, got %v", orig, copied)
-		}
-		copied[0] = 999
-		if orig[0] == 999 {
-			t.Error("should return a separate slice")
-		}
+		assertFloatsNear(t, "copy2dev", copied, orig, 0)
+		assertNotShared(t, "copy2dev shared", orig, copied)
 	})
 
 	t.Run("CopyFromDevice", func(t *testing.T) {
 		orig := []float64{4, 5, 6}
 		copied := b.CopyFromDevice(orig)
-		if !FloatsNear(orig, copied, 0) {
-			t.Errorf("expected %v, got %v", orig, copied)
-		}
-		copied[0] = 999
-		if orig[0] == 999 {
-			t.Error("should return a separate slice")
-		}
+		assertFloatsNear(t, "copyfromdev", copied, orig, 0)
+		assertNotShared(t, "copyfromdev shared", orig, copied)
 	})
 
 	// --- Device info ---
 
 	t.Run("DeviceCount", func(t *testing.T) {
-		count := b.DeviceCount()
-		if count < 0 {
-			t.Errorf("DeviceCount should be non-negative, got %d", count)
-		}
-		// Note: stubs with IsAvailable()=false may return 0.
-		// Real backends should return ≥1.
+		assertNonNegative(t, "device count", int64(b.DeviceCount()))
 	})
 
 	t.Run("DeviceName", func(t *testing.T) {
-		name := b.DeviceName(0)
-		// Name may be empty for stub backends that have no real device.
-		// Real backends should return a non-empty device name.
-		_ = name
+		_ = b.DeviceName(0)
 	})
 
 	t.Run("MemoryUsed", func(t *testing.T) {
-		mem := b.MemoryUsed()
-		if mem < 0 {
-			t.Errorf("MemoryUsed should be non-negative, got %d", mem)
-		}
+		assertNonNegative(t, "mem used", b.MemoryUsed())
 	})
 
 	t.Run("MemoryTotal", func(t *testing.T) {
-		mem := b.MemoryTotal()
-		if mem < 0 {
-			t.Errorf("MemoryTotal should be non-negative, got %d", mem)
-		}
+		assertNonNegative(t, "mem total", b.MemoryTotal())
 	})
 }
