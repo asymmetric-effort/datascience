@@ -26,6 +26,12 @@ struct MetalContext {
     id<MTLComputePipelineState> logPipeline;
     id<MTLComputePipelineState> sqrtPipeline;
     id<MTLComputePipelineState> absPipeline;
+    // ML activation kernels
+    id<MTLComputePipelineState> reluPipeline;
+    id<MTLComputePipelineState> sigmoidPipeline;
+    id<MTLComputePipelineState> tanhPipeline;
+    id<MTLComputePipelineState> clampPipeline;
+    id<MTLComputePipelineState> fusedMulAddPipeline;
 };
 
 // Helper: create a compute pipeline from a function name.
@@ -220,6 +226,47 @@ MetalContext* metal_init(void) {
                 "                      device const int* count [[buffer(3)]],\n"
                 "                      uint id [[thread_position_in_grid]]) {\n"
                 "    if ((int)id < *count) result[id] = abs(a[id]);\n"
+                "}\n"
+                "\n"
+                "kernel void metal_relu(device const float* a [[buffer(0)]],\n"
+                "                       device const float* dummy [[buffer(1)]],\n"
+                "                       device float* result [[buffer(2)]],\n"
+                "                       device const int* count [[buffer(3)]],\n"
+                "                       uint id [[thread_position_in_grid]]) {\n"
+                "    if ((int)id < *count) result[id] = max(a[id], 0.0f);\n"
+                "}\n"
+                "\n"
+                "kernel void metal_sigmoid(device const float* a [[buffer(0)]],\n"
+                "                          device const float* dummy [[buffer(1)]],\n"
+                "                          device float* result [[buffer(2)]],\n"
+                "                          device const int* count [[buffer(3)]],\n"
+                "                          uint id [[thread_position_in_grid]]) {\n"
+                "    if ((int)id < *count) result[id] = 1.0f / (1.0f + exp(-a[id]));\n"
+                "}\n"
+                "\n"
+                "kernel void metal_tanh(device const float* a [[buffer(0)]],\n"
+                "                       device const float* dummy [[buffer(1)]],\n"
+                "                       device float* result [[buffer(2)]],\n"
+                "                       device const int* count [[buffer(3)]],\n"
+                "                       uint id [[thread_position_in_grid]]) {\n"
+                "    if ((int)id < *count) result[id] = tanh(a[id]);\n"
+                "}\n"
+                "\n"
+                "kernel void metal_clamp(device const float* a [[buffer(0)]],\n"
+                "                        device float* result [[buffer(1)]],\n"
+                "                        device const float* params [[buffer(2)]],\n"
+                "                        device const int* count [[buffer(3)]],\n"
+                "                        uint id [[thread_position_in_grid]]) {\n"
+                "    if ((int)id < *count) result[id] = clamp(a[id], params[0], params[1]);\n"
+                "}\n"
+                "\n"
+                "kernel void metal_fused_mul_add(device const float* a [[buffer(0)]],\n"
+                "                               device const float* b [[buffer(1)]],\n"
+                "                               device float* result [[buffer(2)]],\n"
+                "                               device const int* count [[buffer(3)]],\n"
+                "                               uint id [[thread_position_in_grid]]) {\n"
+                "    // c is packed after b: b has count elements, c starts at b+count\n"
+                "    if ((int)id < *count) result[id] = fma(a[id], b[id], b[*count + id]);\n"
                 "}\n";
         }
 
@@ -240,6 +287,11 @@ MetalContext* metal_init(void) {
         ctx->logPipeline = createPipeline(ctx, @"metal_log");
         ctx->sqrtPipeline = createPipeline(ctx, @"metal_sqrt");
         ctx->absPipeline = createPipeline(ctx, @"metal_abs");
+        ctx->reluPipeline = createPipeline(ctx, @"metal_relu");
+        ctx->sigmoidPipeline = createPipeline(ctx, @"metal_sigmoid");
+        ctx->tanhPipeline = createPipeline(ctx, @"metal_tanh");
+        ctx->clampPipeline = createPipeline(ctx, @"metal_clamp");
+        ctx->fusedMulAddPipeline = createPipeline(ctx, @"metal_fused_mul_add");
 
         return ctx;
     }
@@ -448,4 +500,92 @@ void metal_softmax(MetalContext* ctx, const void* a, void* result, int count) {
     }
     // Normalize
     for (int i = 0; i < count; i++) out[i] /= sum;
+}
+
+// --- Activation / ML kernel operations ---
+
+void metal_relu(MetalContext* ctx, const void* a, void* result, int count) {
+    dispatchElementwise(ctx, ctx->reluPipeline, a, NULL, result, count);
+}
+
+void metal_sigmoid(MetalContext* ctx, const void* a, void* result, int count) {
+    dispatchElementwise(ctx, ctx->sigmoidPipeline, a, NULL, result, count);
+}
+
+void metal_tanh(MetalContext* ctx, const void* a, void* result, int count) {
+    dispatchElementwise(ctx, ctx->tanhPipeline, a, NULL, result, count);
+}
+
+void metal_clamp(MetalContext* ctx, const void* a, float min_val, float max_val, void* result, int count) {
+    if (!ctx->clampPipeline || count == 0) return;
+
+    float params[2] = {min_val, max_val};
+    id<MTLCommandBuffer> cmdBuf = [ctx->commandQueue commandBuffer];
+    id<MTLComputeCommandEncoder> encoder = [cmdBuf computeCommandEncoder];
+    [encoder setComputePipelineState:ctx->clampPipeline];
+    [encoder setBuffer:(__bridge id<MTLBuffer>)a offset:0 atIndex:0];
+    [encoder setBuffer:(__bridge id<MTLBuffer>)result offset:0 atIndex:1];
+
+    id<MTLBuffer> paramBuf = [ctx->device newBufferWithBytes:params
+                                                       length:sizeof(params)
+                                                      options:MTLResourceStorageModeShared];
+    [encoder setBuffer:paramBuf offset:0 atIndex:2];
+
+    id<MTLBuffer> countBuf = [ctx->device newBufferWithBytes:&count
+                                                       length:sizeof(int)
+                                                      options:MTLResourceStorageModeShared];
+    [encoder setBuffer:countBuf offset:0 atIndex:3];
+
+    NSUInteger threadGroupSize = ctx->clampPipeline.maxTotalThreadsPerThreadgroup;
+    if (threadGroupSize > (NSUInteger)count) threadGroupSize = (NSUInteger)count;
+    MTLSize threads = MTLSizeMake((NSUInteger)count, 1, 1);
+    MTLSize groups = MTLSizeMake(threadGroupSize, 1, 1);
+    [encoder dispatchThreads:threads threadsPerThreadgroup:groups];
+    [encoder endEncoding];
+    [cmdBuf commit];
+    [cmdBuf waitUntilCompleted];
+}
+
+void metal_fused_mul_add(MetalContext* ctx, const void* a, const void* b, const void* c, void* result, int count) {
+    if (!ctx->fusedMulAddPipeline || count == 0) return;
+
+    // Pack b and c into a single buffer for the shader
+    id<MTLBuffer> bBuf = (__bridge id<MTLBuffer>)b;
+    id<MTLBuffer> cBuf = (__bridge id<MTLBuffer>)c;
+    NSUInteger bytes = (NSUInteger)count * sizeof(float);
+    id<MTLBuffer> bcBuf = [ctx->device newBufferWithLength:bytes * 2
+                                                    options:MTLResourceStorageModeShared];
+    memcpy(bcBuf.contents, bBuf.contents, bytes);
+    memcpy((char*)bcBuf.contents + bytes, cBuf.contents, bytes);
+
+    id<MTLCommandBuffer> cmdBuf = [ctx->commandQueue commandBuffer];
+    id<MTLComputeCommandEncoder> encoder = [cmdBuf computeCommandEncoder];
+    [encoder setComputePipelineState:ctx->fusedMulAddPipeline];
+    [encoder setBuffer:(__bridge id<MTLBuffer>)a offset:0 atIndex:0];
+    [encoder setBuffer:bcBuf offset:0 atIndex:1];
+    [encoder setBuffer:(__bridge id<MTLBuffer>)result offset:0 atIndex:2];
+
+    id<MTLBuffer> countBuf = [ctx->device newBufferWithBytes:&count
+                                                       length:sizeof(int)
+                                                      options:MTLResourceStorageModeShared];
+    [encoder setBuffer:countBuf offset:0 atIndex:3];
+
+    NSUInteger threadGroupSize = ctx->fusedMulAddPipeline.maxTotalThreadsPerThreadgroup;
+    if (threadGroupSize > (NSUInteger)count) threadGroupSize = (NSUInteger)count;
+    MTLSize threads = MTLSizeMake((NSUInteger)count, 1, 1);
+    MTLSize groups = MTLSizeMake(threadGroupSize, 1, 1);
+    [encoder dispatchThreads:threads threadsPerThreadgroup:groups];
+    [encoder endEncoding];
+    [cmdBuf commit];
+    [cmdBuf waitUntilCompleted];
+}
+
+void metal_sum_squares(MetalContext* ctx, const void* a, void* result, int count) {
+    id<MTLBuffer> aBuf = (__bridge id<MTLBuffer>)a;
+    id<MTLBuffer> rBuf = (__bridge id<MTLBuffer>)result;
+    const float* data = (const float*)aBuf.contents;
+    float sum = 0;
+    for (int i = 0; i < count; i++) sum += data[i] * data[i];
+    float* out = (float*)rBuf.contents;
+    *out = sum;
 }

@@ -151,6 +151,32 @@ func (m *metalCtx) softmaxGPU(a, result unsafe.Pointer, count int) {
 	C.metal_softmax(m.ctx, a, result, C.int(count))
 }
 
+// --- Activation / ML kernel wrappers ---
+
+func (m *metalCtx) reluGPU(a, result unsafe.Pointer, count int) {
+	C.metal_relu(m.ctx, a, result, C.int(count))
+}
+
+func (m *metalCtx) sigmoidGPU(a, result unsafe.Pointer, count int) {
+	C.metal_sigmoid(m.ctx, a, result, C.int(count))
+}
+
+func (m *metalCtx) tanhGPU(a, result unsafe.Pointer, count int) {
+	C.metal_tanh(m.ctx, a, result, C.int(count))
+}
+
+func (m *metalCtx) clampGPU(a unsafe.Pointer, minVal, maxVal float32, result unsafe.Pointer, count int) {
+	C.metal_clamp(m.ctx, a, C.float(minVal), C.float(maxVal), result, C.int(count))
+}
+
+func (m *metalCtx) fusedMulAddGPU(a, b, c, result unsafe.Pointer, count int) {
+	C.metal_fused_mul_add(m.ctx, a, b, c, result, C.int(count))
+}
+
+func (m *metalCtx) sumSquaresGPU(a, result unsafe.Pointer, count int) {
+	C.metal_sum_squares(m.ctx, a, result, C.int(count))
+}
+
 // --- float64 ↔ float32 conversion helpers ---
 
 func float64ToFloat32(src []float64) []float32 {

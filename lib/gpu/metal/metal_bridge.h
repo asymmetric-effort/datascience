@@ -90,6 +90,26 @@ void metal_normalize(MetalContext* ctx, const void* a, void* result, int count);
 // Softmax: result = softmax(a) with max-subtraction for stability
 void metal_softmax(MetalContext* ctx, const void* a, void* result, int count);
 
+// --- Activation / ML kernel operations ---
+
+// ReLU: result[i] = max(0, a[i])
+void metal_relu(MetalContext* ctx, const void* a, void* result, int count);
+
+// Sigmoid: result[i] = 1 / (1 + exp(-a[i]))
+void metal_sigmoid(MetalContext* ctx, const void* a, void* result, int count);
+
+// Tanh: result[i] = tanh(a[i])
+void metal_tanh(MetalContext* ctx, const void* a, void* result, int count);
+
+// Clamp: result[i] = clamp(a[i], min, max)
+void metal_clamp(MetalContext* ctx, const void* a, float min_val, float max_val, void* result, int count);
+
+// Fused multiply-add: result[i] = a[i] * b[i] + c[i]
+void metal_fused_mul_add(MetalContext* ctx, const void* a, const void* b, const void* c, void* result, int count);
+
+// Sum of squares: result[0] = sum(a[i] * a[i])
+void metal_sum_squares(MetalContext* ctx, const void* a, void* result, int count);
+
 #ifdef __cplusplus
 }
 #endif
