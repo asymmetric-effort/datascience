@@ -99,6 +99,18 @@ func TestFeatureHasher_GetSetParams(t *testing.T) {
 	}
 }
 
+func TestFeatureHasher_InputFeatures(t *testing.T) {
+	fh := NewFeatureHasher(16)
+	if fh.InputFeatures() != 0 {
+		t.Error("expected 0 before fit")
+	}
+	X := numgo.NewNDArray([]int{3, 5}, []float64{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15})
+	fh.Fit(X)
+	if fh.InputFeatures() != 5 {
+		t.Errorf("expected 5 input features, got %d", fh.InputFeatures())
+	}
+}
+
 func TestFeatureHasher_Deterministic(t *testing.T) {
 	fh := NewFeatureHasher(16)
 	X := numgo.NewNDArray([]int{2, 2}, []float64{1, 2, 3, 4})
