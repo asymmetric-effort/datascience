@@ -287,3 +287,65 @@ func TestColumnTransformer_UnmarshalJSON_Empty(t *testing.T) {
 		t.Error("state not restored correctly")
 	}
 }
+
+func TestColumnTransformer_UnmarshalJSON_InvalidJSON(t *testing.T) {
+	var ct ColumnTransformer
+	err := ct.UnmarshalJSON([]byte(`{bad json`))
+	if err == nil {
+		t.Error("expected error for invalid JSON")
+	}
+}
+
+// failingFitTransformer always fails on FitTransform.
+type failingFitTransformer struct{ ctPassthrough }
+
+func (f *failingFitTransformer) FitTransform(X, y *numgo.NDArray) (*numgo.NDArray, error) {
+	return nil, fmt.Errorf("intentional FitTransform failure")
+}
+
+func TestColumnTransformer_FitTransformError(t *testing.T) {
+	ct, err := NewColumnTransformer([]TransformerSpec{
+		{Name: "fail", Transformer: &failingFitTransformer{}, Columns: []int{0}},
+	})
+	if err != nil {
+		t.Fatalf("NewColumnTransformer: %v", err)
+	}
+	X := makeCTMatrix(3, 2)
+	if err := ct.Fit(X, nil); err == nil {
+		t.Error("expected error when FitTransform fails")
+	}
+}
+
+func TestColumnTransformer_TransformExtractColumnsError(t *testing.T) {
+	ct, err := NewColumnTransformer([]TransformerSpec{
+		{Name: "a", Transformer: &ctPassthrough{}, Columns: []int{0, 1}},
+	})
+	if err != nil {
+		t.Fatalf("NewColumnTransformer: %v", err)
+	}
+	// Fit with 3 columns
+	X := makeCTMatrix(3, 3)
+	if err := ct.Fit(X, nil); err != nil {
+		t.Fatalf("Fit: %v", err)
+	}
+	// Transform with only 1 column — spec asks for columns {0,1} but input has only 1
+	XSmall := numgo.NewNDArray([]int{3, 1}, []float64{1, 2, 3})
+	if _, err := ct.Transform(XSmall); err == nil {
+		t.Error("expected error when Transform input has fewer columns than spec requires")
+	}
+}
+
+func TestColumnTransformer_FitExtractColumnsError(t *testing.T) {
+	// Create transformer with column index that will be out of range for the input
+	scaler := &ctPassthrough{}
+	ct, err := NewColumnTransformer([]TransformerSpec{
+		{Name: "oob", Transformer: scaler, Columns: []int{99}},
+	})
+	if err != nil {
+		t.Fatalf("NewColumnTransformer: %v", err)
+	}
+	X := makeCTMatrix(3, 2) // only 2 columns, but spec asks for column 99
+	if err := ct.Fit(X, nil); err == nil {
+		t.Error("expected error when column index is out of range")
+	}
+}

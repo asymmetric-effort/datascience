@@ -448,3 +448,36 @@ func TestIsFittedPureEstimator(t *testing.T) {
 		t.Error("pure Estimator (no Predictor/Transformer) should return false")
 	}
 }
+
+func TestClone_NoCloner(t *testing.T) {
+	est := &pureEstimator{}
+	_, err := Clone(est)
+	if err == nil {
+		t.Error("expected error for non-Cloner estimator")
+	}
+}
+
+// mockCloner implements Cloner for testing.
+type mockCloner struct {
+	pureEstimator
+	cloned bool
+}
+
+func (m *mockCloner) Clone() Estimator {
+	return &mockCloner{cloned: true}
+}
+
+func TestClone_WithCloner(t *testing.T) {
+	est := &mockCloner{}
+	cloned, err := Clone(est)
+	if err != nil {
+		t.Fatalf("Clone: %v", err)
+	}
+	mc, ok := cloned.(*mockCloner)
+	if !ok {
+		t.Fatal("expected *mockCloner")
+	}
+	if !mc.cloned {
+		t.Error("expected cloned flag to be set")
+	}
+}

@@ -58,6 +58,20 @@ type FeatureNameProvider interface {
 	FeatureNamesOut() []string
 }
 
+// Cloner can create a deep copy with the same parameters but unfitted state.
+type Cloner interface {
+	Clone() Estimator
+}
+
+// Clone creates a deep copy of an estimator with the same parameters but
+// unfitted state. The estimator must implement the Cloner interface.
+func Clone(est Estimator) (Estimator, error) {
+	if c, ok := est.(Cloner); ok {
+		return c.Clone(), nil
+	}
+	return nil, fmt.Errorf("ml: estimator %T does not implement Cloner; implement Clone() for deep copy support", est)
+}
+
 // --- Error Types ---
 
 // ErrNotFitted is returned when Predict/Transform/Score is called before Fit.

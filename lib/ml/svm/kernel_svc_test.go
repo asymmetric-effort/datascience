@@ -226,3 +226,43 @@ func TestSVC_PredictLabels(t *testing.T) {
 		}
 	}
 }
+
+func TestSVC_SupportVectors(t *testing.T) {
+	svc := NewSVC().WithKernel("linear").WithC(1.0).WithMaxIter(500)
+	// Before fit: should be nil/zero
+	if svc.SupportVectors() != nil {
+		t.Error("expected nil support vectors before fit")
+	}
+	if svc.NSupportVectors() != 0 {
+		t.Error("expected 0 support vectors before fit")
+	}
+	if len(svc.SupportVectorIndices()) != 0 {
+		t.Error("expected empty indices before fit")
+	}
+
+	// Fit with linearly separable data
+	X, y := makeLinearlySeparable(20)
+	if err := svc.Fit(X, y); err != nil {
+		t.Fatalf("Fit: %v", err)
+	}
+
+	nsv := svc.NSupportVectors()
+	if nsv == 0 {
+		t.Skip("SMO found 0 support vectors — cannot test accessors")
+	}
+
+	sv := svc.SupportVectors()
+	if len(sv) != nsv {
+		t.Errorf("SupportVectors length %d != NSupportVectors %d", len(sv), nsv)
+	}
+	if len(svc.SupportVectorIndices()) != nsv {
+		t.Errorf("indices length %d != NSupportVectors %d", len(svc.SupportVectorIndices()), nsv)
+	}
+
+	// Verify deep copy — modifying returned slice should not affect internal state
+	sv[0][0] = -999
+	origSV := svc.SupportVectors()
+	if origSV[0][0] == -999 {
+		t.Error("SupportVectors should return a defensive copy")
+	}
+}

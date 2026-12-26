@@ -329,6 +329,31 @@ func (s *SVC) SetParams(params map[string]any) error {
 	return nil
 }
 
+// --- Support vector accessors ---
+
+// SupportVectors returns the support vector feature rows.
+// Returns nil if the model has not been fitted.
+func (s *SVC) SupportVectors() [][]float64 {
+	if !s.fitted {
+		return nil
+	}
+	out := make([][]float64, len(s.svX))
+	for i, row := range s.svX {
+		out[i] = append([]float64(nil), row...)
+	}
+	return out
+}
+
+// NSupportVectors returns the number of support vectors.
+func (s *SVC) NSupportVectors() int {
+	return len(s.svX)
+}
+
+// SupportVectorIndices returns the indices of support vectors in the training data.
+func (s *SVC) SupportVectorIndices() []int {
+	return append([]int(nil), s.svIndices...)
+}
+
 // --- JSON serialization ---
 
 type svcState struct {
