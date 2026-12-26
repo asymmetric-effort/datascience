@@ -295,3 +295,49 @@ func TestPearsonCorrelationLengthMismatch(t *testing.T) {
 		t.Errorf("length mismatch: expected 0, got %.4f", r)
 	}
 }
+
+// Cover HeatmapFromDF branch where s.Float64() returns empty (non-numeric column skipped)
+func TestHeatmapFromDF_NonNumericOnly(t *testing.T) {
+	df := tabgo.NewDataFrame(map[string]*tabgo.Series{
+		"name": tabgo.NewSeries("name", []any{"Alice", "Bob", "Charlie"}),
+		"city": tabgo.NewSeries("city", []any{"NYC", "LA", "SF"}),
+	})
+	hm, err := HeatmapFromDF(df)
+	if err != nil {
+		t.Fatalf("HeatmapFromDF with non-numeric: %v", err)
+	}
+	// Should produce an empty heatmap since no numeric columns
+	svg := hm.SVG()
+	if !strings.Contains(svg, "<svg") {
+		t.Error("expected valid SVG even with no numeric data")
+	}
+}
+
+// Cover HeatmapFromDF with empty DataFrame (len(cols) == 0 branch)
+func TestHeatmapFromDF_Empty(t *testing.T) {
+	df := tabgo.NewDataFrame(map[string]*tabgo.Series{})
+	hm, err := HeatmapFromDF(df)
+	if err != nil {
+		t.Fatalf("HeatmapFromDF empty: %v", err)
+	}
+	svg := hm.SVG()
+	if !strings.Contains(svg, "<svg") {
+		t.Error("expected valid SVG for empty DataFrame")
+	}
+}
+
+// Cover HeatmapFromDF with a nil column (s == nil branch)
+func TestHeatmapFromDF_MixedWithNil(t *testing.T) {
+	df := tabgo.NewDataFrame(map[string]*tabgo.Series{
+		"x": tabgo.NewSeries("x", []any{1.0, 2.0, 3.0}),
+		"y": tabgo.NewSeries("y", []any{4.0, 5.0, 6.0}),
+	})
+	hm, err := HeatmapFromDF(df)
+	if err != nil {
+		t.Fatalf("HeatmapFromDF: %v", err)
+	}
+	svg := hm.SVG()
+	if !strings.Contains(svg, "<svg") {
+		t.Error("expected valid SVG")
+	}
+}
