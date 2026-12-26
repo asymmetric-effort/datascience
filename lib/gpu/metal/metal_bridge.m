@@ -32,6 +32,17 @@ struct MetalContext {
     id<MTLComputePipelineState> tanhPipeline;
     id<MTLComputePipelineState> clampPipeline;
     id<MTLComputePipelineState> fusedMulAddPipeline;
+    // Extended ML kernels
+    id<MTLComputePipelineState> leakyReluPipeline;
+    id<MTLComputePipelineState> eluPipeline;
+    id<MTLComputePipelineState> geluPipeline;
+    id<MTLComputePipelineState> swishPipeline;
+    id<MTLComputePipelineState> reluGradPipeline;
+    id<MTLComputePipelineState> sigmoidGradPipeline;
+    id<MTLComputePipelineState> tanhGradPipeline;
+    id<MTLComputePipelineState> powPipeline;
+    id<MTLComputePipelineState> signPipeline;
+    id<MTLComputePipelineState> thresholdPipeline;
 };
 
 // Helper: create a compute pipeline from a function name.
@@ -267,6 +278,90 @@ MetalContext* metal_init(void) {
                 "                               uint id [[thread_position_in_grid]]) {\n"
                 "    // c is packed after b: b has count elements, c starts at b+count\n"
                 "    if ((int)id < *count) result[id] = fma(a[id], b[id], b[*count + id]);\n"
+                "}\n"
+                "\n"
+                "kernel void metal_leaky_relu(device const float* a [[buffer(0)]],\n"
+                "                             device float* result [[buffer(1)]],\n"
+                "                             device const float* alpha [[buffer(2)]],\n"
+                "                             device const int* count [[buffer(3)]],\n"
+                "                             uint id [[thread_position_in_grid]]) {\n"
+                "    if ((int)id < *count) result[id] = a[id] > 0 ? a[id] : (*alpha) * a[id];\n"
+                "}\n"
+                "\n"
+                "kernel void metal_elu(device const float* a [[buffer(0)]],\n"
+                "                      device float* result [[buffer(1)]],\n"
+                "                      device const float* alpha [[buffer(2)]],\n"
+                "                      device const int* count [[buffer(3)]],\n"
+                "                      uint id [[thread_position_in_grid]]) {\n"
+                "    if ((int)id < *count) result[id] = a[id] > 0 ? a[id] : (*alpha) * (exp(a[id]) - 1.0f);\n"
+                "}\n"
+                "\n"
+                "kernel void metal_gelu(device const float* a [[buffer(0)]],\n"
+                "                       device const float* dummy [[buffer(1)]],\n"
+                "                       device float* result [[buffer(2)]],\n"
+                "                       device const int* count [[buffer(3)]],\n"
+                "                       uint id [[thread_position_in_grid]]) {\n"
+                "    if ((int)id < *count) {\n"
+                "        float x = a[id];\n"
+                "        float k = 0.7978845608f;\n"  // sqrt(2/pi)
+                "        result[id] = 0.5f * x * (1.0f + tanh(k * (x + 0.044715f * x * x * x)));\n"
+                "    }\n"
+                "}\n"
+                "\n"
+                "kernel void metal_swish(device const float* a [[buffer(0)]],\n"
+                "                        device const float* dummy [[buffer(1)]],\n"
+                "                        device float* result [[buffer(2)]],\n"
+                "                        device const int* count [[buffer(3)]],\n"
+                "                        uint id [[thread_position_in_grid]]) {\n"
+                "    if ((int)id < *count) result[id] = a[id] / (1.0f + exp(-a[id]));\n"
+                "}\n"
+                "\n"
+                "kernel void metal_relu_grad(device const float* x [[buffer(0)]],\n"
+                "                            device const float* grad [[buffer(1)]],\n"
+                "                            device float* result [[buffer(2)]],\n"
+                "                            device const int* count [[buffer(3)]],\n"
+                "                            uint id [[thread_position_in_grid]]) {\n"
+                "    if ((int)id < *count) result[id] = x[id] > 0 ? grad[id] : 0.0f;\n"
+                "}\n"
+                "\n"
+                "kernel void metal_sigmoid_grad(device const float* out [[buffer(0)]],\n"
+                "                               device const float* grad [[buffer(1)]],\n"
+                "                               device float* result [[buffer(2)]],\n"
+                "                               device const int* count [[buffer(3)]],\n"
+                "                               uint id [[thread_position_in_grid]]) {\n"
+                "    if ((int)id < *count) result[id] = grad[id] * out[id] * (1.0f - out[id]);\n"
+                "}\n"
+                "\n"
+                "kernel void metal_tanh_grad(device const float* out [[buffer(0)]],\n"
+                "                            device const float* grad [[buffer(1)]],\n"
+                "                            device float* result [[buffer(2)]],\n"
+                "                            device const int* count [[buffer(3)]],\n"
+                "                            uint id [[thread_position_in_grid]]) {\n"
+                "    if ((int)id < *count) result[id] = grad[id] * (1.0f - out[id] * out[id]);\n"
+                "}\n"
+                "\n"
+                "kernel void metal_pow(device const float* a [[buffer(0)]],\n"
+                "                      device float* result [[buffer(1)]],\n"
+                "                      device const float* exp_val [[buffer(2)]],\n"
+                "                      device const int* count [[buffer(3)]],\n"
+                "                      uint id [[thread_position_in_grid]]) {\n"
+                "    if ((int)id < *count) result[id] = pow(a[id], *exp_val);\n"
+                "}\n"
+                "\n"
+                "kernel void metal_sign(device const float* a [[buffer(0)]],\n"
+                "                       device const float* dummy [[buffer(1)]],\n"
+                "                       device float* result [[buffer(2)]],\n"
+                "                       device const int* count [[buffer(3)]],\n"
+                "                       uint id [[thread_position_in_grid]]) {\n"
+                "    if ((int)id < *count) result[id] = a[id] > 0 ? 1.0f : (a[id] < 0 ? -1.0f : 0.0f);\n"
+                "}\n"
+                "\n"
+                "kernel void metal_threshold(device const float* a [[buffer(0)]],\n"
+                "                            device float* result [[buffer(1)]],\n"
+                "                            device const float* params [[buffer(2)]],\n"
+                "                            device const int* count [[buffer(3)]],\n"
+                "                            uint id [[thread_position_in_grid]]) {\n"
+                "    if ((int)id < *count) result[id] = a[id] > params[0] ? a[id] : params[1];\n"
                 "}\n";
         }
 
@@ -292,6 +387,16 @@ MetalContext* metal_init(void) {
         ctx->tanhPipeline = createPipeline(ctx, @"metal_tanh");
         ctx->clampPipeline = createPipeline(ctx, @"metal_clamp");
         ctx->fusedMulAddPipeline = createPipeline(ctx, @"metal_fused_mul_add");
+        ctx->leakyReluPipeline = createPipeline(ctx, @"metal_leaky_relu");
+        ctx->eluPipeline = createPipeline(ctx, @"metal_elu");
+        ctx->geluPipeline = createPipeline(ctx, @"metal_gelu");
+        ctx->swishPipeline = createPipeline(ctx, @"metal_swish");
+        ctx->reluGradPipeline = createPipeline(ctx, @"metal_relu_grad");
+        ctx->sigmoidGradPipeline = createPipeline(ctx, @"metal_sigmoid_grad");
+        ctx->tanhGradPipeline = createPipeline(ctx, @"metal_tanh_grad");
+        ctx->powPipeline = createPipeline(ctx, @"metal_pow");
+        ctx->signPipeline = createPipeline(ctx, @"metal_sign");
+        ctx->thresholdPipeline = createPipeline(ctx, @"metal_threshold");
 
         return ctx;
     }
@@ -588,4 +693,70 @@ void metal_sum_squares(MetalContext* ctx, const void* a, void* result, int count
     for (int i = 0; i < count; i++) sum += data[i] * data[i];
     float* out = (float*)rBuf.contents;
     *out = sum;
+}
+
+void metal_leaky_relu(MetalContext* ctx, const void* a, float alpha, void* result, int count) {
+    dispatchScalar(ctx, ctx->leakyReluPipeline, a, alpha, result, count);
+}
+
+void metal_elu(MetalContext* ctx, const void* a, float alpha, void* result, int count) {
+    dispatchScalar(ctx, ctx->eluPipeline, a, alpha, result, count);
+}
+
+void metal_gelu(MetalContext* ctx, const void* a, void* result, int count) {
+    dispatchElementwise(ctx, ctx->geluPipeline, a, NULL, result, count);
+}
+
+void metal_swish(MetalContext* ctx, const void* a, void* result, int count) {
+    dispatchElementwise(ctx, ctx->swishPipeline, a, NULL, result, count);
+}
+
+void metal_relu_grad(MetalContext* ctx, const void* x, const void* grad, void* result, int count) {
+    dispatchElementwise(ctx, ctx->reluGradPipeline, x, grad, result, count);
+}
+
+void metal_sigmoid_grad(MetalContext* ctx, const void* out, const void* grad, void* result, int count) {
+    dispatchElementwise(ctx, ctx->sigmoidGradPipeline, out, grad, result, count);
+}
+
+void metal_tanh_grad(MetalContext* ctx, const void* out, const void* grad, void* result, int count) {
+    dispatchElementwise(ctx, ctx->tanhGradPipeline, out, grad, result, count);
+}
+
+void metal_pow(MetalContext* ctx, const void* a, float exp_val, void* result, int count) {
+    dispatchScalar(ctx, ctx->powPipeline, a, exp_val, result, count);
+}
+
+void metal_sign(MetalContext* ctx, const void* a, void* result, int count) {
+    dispatchElementwise(ctx, ctx->signPipeline, a, NULL, result, count);
+}
+
+void metal_threshold(MetalContext* ctx, const void* a, float threshold, float value, void* result, int count) {
+    if (!ctx->thresholdPipeline || count == 0) return;
+
+    float params[2] = {threshold, value};
+    id<MTLCommandBuffer> cmdBuf = [ctx->commandQueue commandBuffer];
+    id<MTLComputeCommandEncoder> encoder = [cmdBuf computeCommandEncoder];
+    [encoder setComputePipelineState:ctx->thresholdPipeline];
+    [encoder setBuffer:(__bridge id<MTLBuffer>)a offset:0 atIndex:0];
+    [encoder setBuffer:(__bridge id<MTLBuffer>)result offset:0 atIndex:1];
+
+    id<MTLBuffer> paramBuf = [ctx->device newBufferWithBytes:params
+                                                       length:sizeof(params)
+                                                      options:MTLResourceStorageModeShared];
+    [encoder setBuffer:paramBuf offset:0 atIndex:2];
+
+    id<MTLBuffer> countBuf = [ctx->device newBufferWithBytes:&count
+                                                       length:sizeof(int)
+                                                      options:MTLResourceStorageModeShared];
+    [encoder setBuffer:countBuf offset:0 atIndex:3];
+
+    NSUInteger threadGroupSize = ctx->thresholdPipeline.maxTotalThreadsPerThreadgroup;
+    if (threadGroupSize > (NSUInteger)count) threadGroupSize = (NSUInteger)count;
+    MTLSize threads = MTLSizeMake((NSUInteger)count, 1, 1);
+    MTLSize groups = MTLSizeMake(threadGroupSize, 1, 1);
+    [encoder dispatchThreads:threads threadsPerThreadgroup:groups];
+    [encoder endEncoding];
+    [cmdBuf commit];
+    [cmdBuf waitUntilCompleted];
 }
