@@ -43,6 +43,15 @@ jobs:
       - name: Go vet
         run: go vet ./...
 
+      - name: Verify GPU software backends
+        run: |
+          # Vet and test the software GPU emulators (pure Go, no CGO needed).
+          # This catches regressions in the software backends that all GPU
+          # development depends on. CGO GPU backends (metal/, cuda/, rocm/)
+          # require their respective toolchains and cannot be vetted in CI.
+          go vet ./lib/gpu/software/...
+          go test -tags unit -race ./lib/gpu/software/
+
       - name: Go format check
         run: |
           unformatted=$(gofmt -l .)
