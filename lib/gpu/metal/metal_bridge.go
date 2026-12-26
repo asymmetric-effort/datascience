@@ -151,6 +151,12 @@ func (m *metalCtx) softmaxGPU(a, result unsafe.Pointer, count int) {
 	C.metal_softmax(m.ctx, a, result, C.int(count))
 }
 
+// reductionsOnGPU reports whether every reduction shader compiled, i.e. that
+// reductions do not use the CPU fallback.
+func (m *metalCtx) reductionsOnGPU() bool {
+	return C.metal_reductions_on_gpu(m.ctx) == 1
+}
+
 // --- Activation / ML kernel wrappers ---
 
 func (m *metalCtx) reluGPU(a, result unsafe.Pointer, count int) {
