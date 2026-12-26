@@ -43,6 +43,14 @@ struct MetalContext {
     id<MTLComputePipelineState> powPipeline;
     id<MTLComputePipelineState> signPipeline;
     id<MTLComputePipelineState> thresholdPipeline;
+    // GPU reduction kernels
+    id<MTLComputePipelineState> reduceSumPipeline;
+    id<MTLComputePipelineState> reduceMaxPipeline;
+    id<MTLComputePipelineState> reduceMinPipeline;
+    id<MTLComputePipelineState> reduceSumSqPipeline;
+    id<MTLComputePipelineState> normalizePipeline;
+    id<MTLComputePipelineState> softmaxExpPipeline;
+    id<MTLComputePipelineState> scalarDivPipeline;
 };
 
 // Helper: create a compute pipeline from a function name.
@@ -118,6 +126,39 @@ static void dispatchScalar(MetalContext* ctx,
     [encoder endEncoding];
     [cmdBuf commit];
     [cmdBuf waitUntilCompleted];
+}
+
+// Helper: dispatch a threadgroup parallel reduction.
+// Each threadgroup produces one partial result. The partials buffer has
+// ceil(count / threadGroupSize) elements. Returns the number of partials.
+static int dispatchReduction(MetalContext* ctx,
+                              id<MTLComputePipelineState> pipeline,
+                              const void* input, void* partials, int count) {
+    if (!pipeline || count == 0) return 0;
+
+    NSUInteger tgSize = pipeline.maxTotalThreadsPerThreadgroup;
+    if (tgSize > 256) tgSize = 256; // cap for shared memory
+    int numGroups = (count + (int)tgSize - 1) / (int)tgSize;
+
+    id<MTLCommandBuffer> cmdBuf = [ctx->commandQueue commandBuffer];
+    id<MTLComputeCommandEncoder> encoder = [cmdBuf computeCommandEncoder];
+    [encoder setComputePipelineState:pipeline];
+    [encoder setBuffer:(__bridge id<MTLBuffer>)input offset:0 atIndex:0];
+    [encoder setBuffer:(__bridge id<MTLBuffer>)partials offset:0 atIndex:1];
+
+    id<MTLBuffer> countBuf = [ctx->device newBufferWithBytes:&count
+                                                       length:sizeof(int)
+                                                      options:MTLResourceStorageModeShared];
+    [encoder setBuffer:countBuf offset:0 atIndex:2];
+    [encoder setThreadgroupMemoryLength:tgSize * sizeof(float) atIndex:0];
+
+    MTLSize threads = MTLSizeMake((NSUInteger)count, 1, 1);
+    MTLSize groups = MTLSizeMake(tgSize, 1, 1);
+    [encoder dispatchThreads:threads threadsPerThreadgroup:groups];
+    [encoder endEncoding];
+    [cmdBuf commit];
+    [cmdBuf waitUntilCompleted];
+    return numGroups;
 }
 
 // --- Context lifecycle ---
@@ -362,6 +403,109 @@ MetalContext* metal_init(void) {
                 "                            device const int* count [[buffer(3)]],\n"
                 "                            uint id [[thread_position_in_grid]]) {\n"
                 "    if ((int)id < *count) result[id] = a[id] > params[0] ? a[id] : params[1];\n"
+                "}\n"
+                "\n"
+                "// --- Parallel reduction kernels ---\n"
+                "// Each threadgroup reduces to a single value using shared memory.\n"
+                "// The result buffer has one element per threadgroup (partial results).\n"
+                "\n"
+                "kernel void reduce_sum(device const float* input [[buffer(0)]],\n"
+                "                       device float* partials [[buffer(1)]],\n"
+                "                       device const int* count [[buffer(2)]],\n"
+                "                       threadgroup float* shared [[threadgroup(0)]],\n"
+                "                       uint gid [[thread_position_in_grid]],\n"
+                "                       uint lid [[thread_position_in_threadgroup]],\n"
+                "                       uint tgSize [[threads_per_threadgroup]],\n"
+                "                       uint tgid [[threadgroup_position_in_grid]]) {\n"
+                "    shared[lid] = (int)gid < *count ? input[gid] : 0.0f;\n"
+                "    threadgroup_barrier(mem_flags::mem_threadgroup);\n"
+                "    for (uint s = tgSize / 2; s > 0; s >>= 1) {\n"
+                "        if (lid < s) shared[lid] += shared[lid + s];\n"
+                "        threadgroup_barrier(mem_flags::mem_threadgroup);\n"
+                "    }\n"
+                "    if (lid == 0) partials[tgid] = shared[0];\n"
+                "}\n"
+                "\n"
+                "kernel void reduce_max(device const float* input [[buffer(0)]],\n"
+                "                       device float* partials [[buffer(1)]],\n"
+                "                       device const int* count [[buffer(2)]],\n"
+                "                       threadgroup float* shared [[threadgroup(0)]],\n"
+                "                       uint gid [[thread_position_in_grid]],\n"
+                "                       uint lid [[thread_position_in_threadgroup]],\n"
+                "                       uint tgSize [[threads_per_threadgroup]],\n"
+                "                       uint tgid [[threadgroup_position_in_grid]]) {\n"
+                "    shared[lid] = (int)gid < *count ? input[gid] : -INFINITY;\n"
+                "    threadgroup_barrier(mem_flags::mem_threadgroup);\n"
+                "    for (uint s = tgSize / 2; s > 0; s >>= 1) {\n"
+                "        if (lid < s && shared[lid + s] > shared[lid]) shared[lid] = shared[lid + s];\n"
+                "        threadgroup_barrier(mem_flags::mem_threadgroup);\n"
+                "    }\n"
+                "    if (lid == 0) partials[tgid] = shared[0];\n"
+                "}\n"
+                "\n"
+                "kernel void reduce_min(device const float* input [[buffer(0)]],\n"
+                "                       device float* partials [[buffer(1)]],\n"
+                "                       device const int* count [[buffer(2)]],\n"
+                "                       threadgroup float* shared [[threadgroup(0)]],\n"
+                "                       uint gid [[thread_position_in_grid]],\n"
+                "                       uint lid [[thread_position_in_threadgroup]],\n"
+                "                       uint tgSize [[threads_per_threadgroup]],\n"
+                "                       uint tgid [[threadgroup_position_in_grid]]) {\n"
+                "    shared[lid] = (int)gid < *count ? input[gid] : INFINITY;\n"
+                "    threadgroup_barrier(mem_flags::mem_threadgroup);\n"
+                "    for (uint s = tgSize / 2; s > 0; s >>= 1) {\n"
+                "        if (lid < s && shared[lid + s] < shared[lid]) shared[lid] = shared[lid + s];\n"
+                "        threadgroup_barrier(mem_flags::mem_threadgroup);\n"
+                "    }\n"
+                "    if (lid == 0) partials[tgid] = shared[0];\n"
+                "}\n"
+                "\n"
+                "kernel void reduce_sum_sq(device const float* input [[buffer(0)]],\n"
+                "                          device float* partials [[buffer(1)]],\n"
+                "                          device const int* count [[buffer(2)]],\n"
+                "                          threadgroup float* shared [[threadgroup(0)]],\n"
+                "                          uint gid [[thread_position_in_grid]],\n"
+                "                          uint lid [[thread_position_in_threadgroup]],\n"
+                "                          uint tgSize [[threads_per_threadgroup]],\n"
+                "                          uint tgid [[threadgroup_position_in_grid]]) {\n"
+                "    float v = (int)gid < *count ? input[gid] : 0.0f;\n"
+                "    shared[lid] = v * v;\n"
+                "    threadgroup_barrier(mem_flags::mem_threadgroup);\n"
+                "    for (uint s = tgSize / 2; s > 0; s >>= 1) {\n"
+                "        if (lid < s) shared[lid] += shared[lid + s];\n"
+                "        threadgroup_barrier(mem_flags::mem_threadgroup);\n"
+                "    }\n"
+                "    if (lid == 0) partials[tgid] = shared[0];\n"
+                "}\n"
+                "\n"
+                "// GPU normalize: result[i] = a[i] / scalar (buffer 2 holds the scalar)\n"
+                "kernel void gpu_normalize(device const float* a [[buffer(0)]],\n"
+                "                          device float* result [[buffer(1)]],\n"
+                "                          device const float* scalar [[buffer(2)]],\n"
+                "                          device const int* count [[buffer(3)]],\n"
+                "                          uint id [[thread_position_in_grid]]) {\n"
+                "    if ((int)id < *count) {\n"
+                "        float s = *scalar;\n"
+                "        result[id] = s == 0.0f ? 0.0f : a[id] / s;\n"
+                "    }\n"
+                "}\n"
+                "\n"
+                "// GPU softmax step 1: result[i] = exp(a[i] - scalar) where scalar = max(a)\n"
+                "kernel void softmax_exp(device const float* a [[buffer(0)]],\n"
+                "                        device float* result [[buffer(1)]],\n"
+                "                        device const float* max_val [[buffer(2)]],\n"
+                "                        device const int* count [[buffer(3)]],\n"
+                "                        uint id [[thread_position_in_grid]]) {\n"
+                "    if ((int)id < *count) result[id] = exp(a[id] - *max_val);\n"
+                "}\n"
+                "\n"
+                "// GPU scalar divide: result[i] = a[i] / scalar\n"
+                "kernel void scalar_div(device const float* a [[buffer(0)]],\n"
+                "                       device float* result [[buffer(1)]],\n"
+                "                       device const float* scalar [[buffer(2)]],\n"
+                "                       device const int* count [[buffer(3)]],\n"
+                "                       uint id [[thread_position_in_grid]]) {\n"
+                "    if ((int)id < *count) result[id] = a[id] / (*scalar);\n"
                 "}\n";
         }
 
@@ -397,6 +541,13 @@ MetalContext* metal_init(void) {
         ctx->powPipeline = createPipeline(ctx, @"metal_pow");
         ctx->signPipeline = createPipeline(ctx, @"metal_sign");
         ctx->thresholdPipeline = createPipeline(ctx, @"metal_threshold");
+        ctx->reduceSumPipeline = createPipeline(ctx, @"reduce_sum");
+        ctx->reduceMaxPipeline = createPipeline(ctx, @"reduce_max");
+        ctx->reduceMinPipeline = createPipeline(ctx, @"reduce_min");
+        ctx->reduceSumSqPipeline = createPipeline(ctx, @"reduce_sum_sq");
+        ctx->normalizePipeline = createPipeline(ctx, @"gpu_normalize");
+        ctx->softmaxExpPipeline = createPipeline(ctx, @"softmax_exp");
+        ctx->scalarDivPipeline = createPipeline(ctx, @"scalar_div");
 
         return ctx;
     }
@@ -543,68 +694,143 @@ void metal_abs(MetalContext* ctx, const void* a, void* result, int count) {
     dispatchElementwise(ctx, ctx->absPipeline, a, NULL, result, count);
 }
 
-// --- Reductions (CPU fallback for now — Metal reduction kernels are complex) ---
+// --- Reductions (GPU parallel reduction with threadgroup shared memory) ---
+
+// Helper: perform GPU parallel reduction, then finalize partials on CPU.
+static float reduceWithPipeline(MetalContext* ctx,
+                                 id<MTLComputePipelineState> pipeline,
+                                 const void* input, int count,
+                                 float identity, int isMax) {
+    if (count == 0) return identity;
+
+    NSUInteger tgSize = pipeline.maxTotalThreadsPerThreadgroup;
+    if (tgSize > 256) tgSize = 256;
+    int numGroups = (count + (int)tgSize - 1) / (int)tgSize;
+
+    // Allocate partials buffer (one float per threadgroup)
+    id<MTLBuffer> partialsBuf = [ctx->device newBufferWithLength:numGroups * sizeof(float)
+                                                          options:MTLResourceStorageModeShared];
+    void* partialsPtr = (__bridge_retained void*)partialsBuf;
+
+    dispatchReduction(ctx, pipeline, input, partialsPtr, count);
+
+    // Final reduction over partials on CPU
+    const float* partials = (const float*)partialsBuf.contents;
+    float result = partials[0];
+    for (int i = 1; i < numGroups; i++) {
+        if (isMax == 1) {
+            if (partials[i] > result) result = partials[i];
+        } else if (isMax == -1) {
+            if (partials[i] < result) result = partials[i];
+        } else {
+            result += partials[i];
+        }
+    }
+
+    // Release partials buffer
+    id<MTLBuffer> unused __attribute__((unused)) = (__bridge_transfer id<MTLBuffer>)partialsPtr;
+    return result;
+}
 
 void metal_sum(MetalContext* ctx, const void* a, void* result, int count) {
-    id<MTLBuffer> aBuf = (__bridge id<MTLBuffer>)a;
+    float val = reduceWithPipeline(ctx, ctx->reduceSumPipeline, a, count, 0.0f, 0);
     id<MTLBuffer> rBuf = (__bridge id<MTLBuffer>)result;
-    const float* data = (const float*)aBuf.contents;
-    float sum = 0;
-    for (int i = 0; i < count; i++) sum += data[i];
-    float* out = (float*)rBuf.contents;
-    *out = sum;
+    *(float*)rBuf.contents = val;
 }
 
 void metal_max(MetalContext* ctx, const void* a, void* result, int count) {
-    id<MTLBuffer> aBuf = (__bridge id<MTLBuffer>)a;
+    float val = reduceWithPipeline(ctx, ctx->reduceMaxPipeline, a, count, -INFINITY, 1);
     id<MTLBuffer> rBuf = (__bridge id<MTLBuffer>)result;
-    const float* data = (const float*)aBuf.contents;
-    float m = data[0];
-    for (int i = 1; i < count; i++) if (data[i] > m) m = data[i];
-    float* out = (float*)rBuf.contents;
-    *out = m;
+    *(float*)rBuf.contents = val;
 }
 
 void metal_min(MetalContext* ctx, const void* a, void* result, int count) {
-    id<MTLBuffer> aBuf = (__bridge id<MTLBuffer>)a;
+    float val = reduceWithPipeline(ctx, ctx->reduceMinPipeline, a, count, INFINITY, -1);
     id<MTLBuffer> rBuf = (__bridge id<MTLBuffer>)result;
-    const float* data = (const float*)aBuf.contents;
-    float m = data[0];
-    for (int i = 1; i < count; i++) if (data[i] < m) m = data[i];
-    float* out = (float*)rBuf.contents;
-    *out = m;
+    *(float*)rBuf.contents = val;
 }
 
 void metal_normalize(MetalContext* ctx, const void* a, void* result, int count) {
-    id<MTLBuffer> aBuf = (__bridge id<MTLBuffer>)a;
-    id<MTLBuffer> rBuf = (__bridge id<MTLBuffer>)result;
-    const float* data = (const float*)aBuf.contents;
-    float* out = (float*)rBuf.contents;
-    float sum = 0;
-    for (int i = 0; i < count; i++) sum += data[i];
-    if (sum == 0) {
-        memset(out, 0, (size_t)count * sizeof(float));
-    } else {
-        for (int i = 0; i < count; i++) out[i] = data[i] / sum;
-    }
+    if (!ctx->normalizePipeline || count == 0) return;
+
+    // Step 1: GPU reduce_sum to get the total
+    float sum = reduceWithPipeline(ctx, ctx->reduceSumPipeline, a, count, 0.0f, 0);
+
+    // Step 2: GPU scalar divide — result[i] = a[i] / sum
+    id<MTLCommandBuffer> cmdBuf = [ctx->commandQueue commandBuffer];
+    id<MTLComputeCommandEncoder> encoder = [cmdBuf computeCommandEncoder];
+    [encoder setComputePipelineState:ctx->normalizePipeline];
+    [encoder setBuffer:(__bridge id<MTLBuffer>)a offset:0 atIndex:0];
+    [encoder setBuffer:(__bridge id<MTLBuffer>)result offset:0 atIndex:1];
+    id<MTLBuffer> scalarBuf = [ctx->device newBufferWithBytes:&sum
+                                                        length:sizeof(float)
+                                                       options:MTLResourceStorageModeShared];
+    [encoder setBuffer:scalarBuf offset:0 atIndex:2];
+    id<MTLBuffer> countBuf = [ctx->device newBufferWithBytes:&count
+                                                       length:sizeof(int)
+                                                      options:MTLResourceStorageModeShared];
+    [encoder setBuffer:countBuf offset:0 atIndex:3];
+    NSUInteger tgSize = ctx->normalizePipeline.maxTotalThreadsPerThreadgroup;
+    if (tgSize > (NSUInteger)count) tgSize = (NSUInteger)count;
+    [encoder dispatchThreads:MTLSizeMake((NSUInteger)count, 1, 1)
+       threadsPerThreadgroup:MTLSizeMake(tgSize, 1, 1)];
+    [encoder endEncoding];
+    [cmdBuf commit];
+    [cmdBuf waitUntilCompleted];
 }
 
 void metal_softmax(MetalContext* ctx, const void* a, void* result, int count) {
-    id<MTLBuffer> aBuf = (__bridge id<MTLBuffer>)a;
-    id<MTLBuffer> rBuf = (__bridge id<MTLBuffer>)result;
-    const float* data = (const float*)aBuf.contents;
-    float* out = (float*)rBuf.contents;
-    // Find max for numerical stability
-    float m = data[0];
-    for (int i = 1; i < count; i++) if (data[i] > m) m = data[i];
-    // Compute exp(x - max) and sum
-    float sum = 0;
-    for (int i = 0; i < count; i++) {
-        out[i] = expf(data[i] - m);
-        sum += out[i];
-    }
-    // Normalize
-    for (int i = 0; i < count; i++) out[i] /= sum;
+    if (!ctx->softmaxExpPipeline || !ctx->scalarDivPipeline || count == 0) return;
+
+    // Step 1: GPU reduce_max to get max(a)
+    float maxVal = reduceWithPipeline(ctx, ctx->reduceMaxPipeline, a, count, -INFINITY, 1);
+
+    // Step 2: GPU softmax_exp — result[i] = exp(a[i] - max)
+    id<MTLCommandBuffer> cmdBuf1 = [ctx->commandQueue commandBuffer];
+    id<MTLComputeCommandEncoder> enc1 = [cmdBuf1 computeCommandEncoder];
+    [enc1 setComputePipelineState:ctx->softmaxExpPipeline];
+    [enc1 setBuffer:(__bridge id<MTLBuffer>)a offset:0 atIndex:0];
+    [enc1 setBuffer:(__bridge id<MTLBuffer>)result offset:0 atIndex:1];
+    id<MTLBuffer> maxBuf = [ctx->device newBufferWithBytes:&maxVal
+                                                     length:sizeof(float)
+                                                    options:MTLResourceStorageModeShared];
+    [enc1 setBuffer:maxBuf offset:0 atIndex:2];
+    id<MTLBuffer> countBuf1 = [ctx->device newBufferWithBytes:&count
+                                                        length:sizeof(int)
+                                                       options:MTLResourceStorageModeShared];
+    [enc1 setBuffer:countBuf1 offset:0 atIndex:3];
+    NSUInteger tgSize = ctx->softmaxExpPipeline.maxTotalThreadsPerThreadgroup;
+    if (tgSize > (NSUInteger)count) tgSize = (NSUInteger)count;
+    [enc1 dispatchThreads:MTLSizeMake((NSUInteger)count, 1, 1)
+        threadsPerThreadgroup:MTLSizeMake(tgSize, 1, 1)];
+    [enc1 endEncoding];
+    [cmdBuf1 commit];
+    [cmdBuf1 waitUntilCompleted];
+
+    // Step 3: GPU reduce_sum on result (the exp values)
+    float expSum = reduceWithPipeline(ctx, ctx->reduceSumPipeline, result, count, 0.0f, 0);
+
+    // Step 4: GPU scalar_div — result[i] = result[i] / expSum
+    id<MTLCommandBuffer> cmdBuf2 = [ctx->commandQueue commandBuffer];
+    id<MTLComputeCommandEncoder> enc2 = [cmdBuf2 computeCommandEncoder];
+    [enc2 setComputePipelineState:ctx->scalarDivPipeline];
+    [enc2 setBuffer:(__bridge id<MTLBuffer>)result offset:0 atIndex:0];
+    [enc2 setBuffer:(__bridge id<MTLBuffer>)result offset:0 atIndex:1];
+    id<MTLBuffer> sumBuf = [ctx->device newBufferWithBytes:&expSum
+                                                     length:sizeof(float)
+                                                    options:MTLResourceStorageModeShared];
+    [enc2 setBuffer:sumBuf offset:0 atIndex:2];
+    id<MTLBuffer> countBuf2 = [ctx->device newBufferWithBytes:&count
+                                                        length:sizeof(int)
+                                                       options:MTLResourceStorageModeShared];
+    [enc2 setBuffer:countBuf2 offset:0 atIndex:3];
+    tgSize = ctx->scalarDivPipeline.maxTotalThreadsPerThreadgroup;
+    if (tgSize > (NSUInteger)count) tgSize = (NSUInteger)count;
+    [enc2 dispatchThreads:MTLSizeMake((NSUInteger)count, 1, 1)
+        threadsPerThreadgroup:MTLSizeMake(tgSize, 1, 1)];
+    [enc2 endEncoding];
+    [cmdBuf2 commit];
+    [cmdBuf2 waitUntilCompleted];
 }
 
 // --- Activation / ML kernel operations ---
@@ -686,13 +912,9 @@ void metal_fused_mul_add(MetalContext* ctx, const void* a, const void* b, const 
 }
 
 void metal_sum_squares(MetalContext* ctx, const void* a, void* result, int count) {
-    id<MTLBuffer> aBuf = (__bridge id<MTLBuffer>)a;
+    float val = reduceWithPipeline(ctx, ctx->reduceSumSqPipeline, a, count, 0.0f, 0);
     id<MTLBuffer> rBuf = (__bridge id<MTLBuffer>)result;
-    const float* data = (const float*)aBuf.contents;
-    float sum = 0;
-    for (int i = 0; i < count; i++) sum += data[i] * data[i];
-    float* out = (float*)rBuf.contents;
-    *out = sum;
+    *(float*)rBuf.contents = val;
 }
 
 void metal_leaky_relu(MetalContext* ctx, const void* a, float alpha, void* result, int count) {
