@@ -136,6 +136,10 @@ void metal_sign(MetalContext* ctx, const void* a, void* result, int count);
 // Threshold: result[i] = a[i] > threshold ? a[i] : value
 void metal_threshold(MetalContext* ctx, const void* a, float threshold, float value, void* result, int count);
 
+// Returns 1 if every reduction shader compiled, so reductions run on the GPU
+// rather than falling back to the CPU.
+int metal_reductions_on_gpu(MetalContext* ctx);
+
 #ifdef __cplusplus
 }
 #endif

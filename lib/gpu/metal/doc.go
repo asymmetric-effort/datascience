@@ -8,9 +8,13 @@
 //	go build -tags metal
 //
 // The backend uses Metal Performance Shaders (MPS) for matrix multiplication
-// and custom Metal compute shaders for element-wise operations. All internal
-// computation uses float32; the Go interface converts float64 ↔ float32 at
-// the boundary, giving approximately 7 decimal digits of precision.
+// and custom Metal compute shaders for element-wise operations. Shaders compute
+// in float32 (about 7 decimal digits), converting from and to float64 around
+// each call.
+//
+// A call runs on the GPU only when its input is large enough to be faster
+// there. Smaller calls run on the CPU in full float64 precision, so results can
+// differ in the last digits on either side of a size limit.
 //
 // Usage:
 //
