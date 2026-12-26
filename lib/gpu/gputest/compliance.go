@@ -259,12 +259,13 @@ func RunComplianceSuite(t *testing.T, b gpu.Backend, tol float64) {
 		assertNear(t, "lse stable", b.LogSumExp([]float64{1000, 1001, 1002}), 1002+math.Log(1+math.Exp(-1)+math.Exp(-2)), tol)
 	})
 
-	t.Run("Softmax_SumsToOne", func(t *testing.T) {
-		assertSumsToOne(t, "softmax", b.Softmax([]float64{1, 2, 3}), tol)
-	})
-
-	t.Run("Softmax_Monotonic", func(t *testing.T) {
-		assertMonotonic(t, "softmax mono", b.Softmax([]float64{1, 2, 3}))
+	t.Run("Softmax_ExactValues", func(t *testing.T) {
+		got := b.Softmax([]float64{1, 2, 3})
+		denom := math.Exp(-2) + math.Exp(-1) + 1.0
+		want := []float64{math.Exp(-2) / denom, math.Exp(-1) / denom, 1.0 / denom}
+		assertFloatsNear(t, "softmax exact", got, want, tol)
+		assertSumsToOne(t, "softmax sum", got, tol)
+		assertMonotonic(t, "softmax mono", got)
 	})
 
 	t.Run("Softmax_Uniform", func(t *testing.T) {
@@ -276,7 +277,8 @@ func RunComplianceSuite(t *testing.T, b gpu.Backend, tol float64) {
 	t.Run("BatchMatMul_Single", func(t *testing.T) {
 		a := []float64{1, 2, 3, 4}
 		bm := []float64{5, 6, 7, 8}
-		assertFloatsNear(t, "batch1", b.BatchMatMul(a, bm, 1, 2, 2, 2), b.MatMul(a, bm, 2, 2, 2), tol)
+		// Compare against known values, not self-reference
+		assertFloatsNear(t, "batch1", b.BatchMatMul(a, bm, 1, 2, 2, 2), []float64{19, 22, 43, 50}, tol)
 	})
 
 	t.Run("BatchMatMul", func(t *testing.T) {
