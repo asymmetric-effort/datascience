@@ -425,11 +425,17 @@ void launch_reduce_sum(const double* a, double* result, int count, cudaStream_t 
 }
 
 void launch_reduce_max(const double* a, double* result, int count, cudaStream_t stream) {
+    // Initialize result to -DBL_MAX so CAS loop starts from correct identity.
+    double neg_inf = -DBL_MAX;
+    cudaMemcpyAsync(result, &neg_inf, sizeof(double), cudaMemcpyHostToDevice, stream);
     int blocks = (count + REDUCE_BLOCK_SIZE - 1) / REDUCE_BLOCK_SIZE;
     kernel_reduce_max<<<blocks, REDUCE_BLOCK_SIZE, 0, stream>>>(a, result, count);
 }
 
 void launch_reduce_min(const double* a, double* result, int count, cudaStream_t stream) {
+    // Initialize result to +DBL_MAX so CAS loop starts from correct identity.
+    double pos_inf = DBL_MAX;
+    cudaMemcpyAsync(result, &pos_inf, sizeof(double), cudaMemcpyHostToDevice, stream);
     int blocks = (count + REDUCE_BLOCK_SIZE - 1) / REDUCE_BLOCK_SIZE;
     kernel_reduce_min<<<blocks, REDUCE_BLOCK_SIZE, 0, stream>>>(a, result, count);
 }
