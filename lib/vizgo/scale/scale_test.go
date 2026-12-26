@@ -411,6 +411,9 @@ func (r *testSVGRenderer) Ellipse(cx, cy, rx, ry float64) {}
 func (r *testSVGRenderer) Text(x, y float64, text string, anchor canvas.TextAnchor) {
 	r.lines = append(r.lines, fmt.Sprintf(`<text>%s</text>`, text))
 }
+func (r *testSVGRenderer) RotatedText(x, y float64, text string, anchor canvas.TextAnchor, angleDeg float64) {
+	r.lines = append(r.lines, fmt.Sprintf(`<text transform="rotate(%.0f)">%s</text>`, angleDeg, text))
+}
 
 func (r *testSVGRenderer) Path(points []canvas.Point, closed bool)           {}
 func (r *testSVGRenderer) Polygon(points []canvas.Point)                     {}

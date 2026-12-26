@@ -85,10 +85,12 @@ func (c *LineChart) Render(cv canvas.Canvas) {
 	plotH := c.config.Height - m.Top - m.Bottom
 
 	// Background
+	cv.Group("background")
 	cv.SetColor(th.Background)
 	cv.SetFillColor(th.Background)
 	cv.SetStrokeWidth(0)
 	cv.Rect(0, 0, c.config.Width, c.config.Height)
+	cv.GroupEnd()
 
 	// Compute data bounds
 	xMin, xMax, yMin, yMax := c.dataBounds()

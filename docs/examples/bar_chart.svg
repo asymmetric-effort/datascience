@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <rect x="0" y="0" width="1200" height="800" stroke="rgb(255,255,255)" fill="rgb(255,255,255)" stroke-width="0"/>
+  <line x1="60" y1="750" x2="1180" y2="750" stroke="rgb(15,23,42)" fill="none" stroke-width="1"/>
+  <line x1="60" y1="40" x2="60" y2="750" stroke="rgb(15,23,42)" fill="none" stroke-width="1"/>
+  <text x="172" y="766" text-anchor="middle" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">Python</text>
+  <text x="396" y="766" text-anchor="middle" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">Go</text>
+  <text x="620" y="766" text-anchor="middle" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">Rust</text>
+  <text x="844" y="766" text-anchor="middle" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">Java</text>
+  <text x="1068" y="766" text-anchor="middle" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">C++</text>
+  <text x="52" y="754" text-anchor="end" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">0</text>
+  <text x="52" y="652.57" text-anchor="end" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">5</text>
+  <text x="52" y="551.14" text-anchor="end" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">10</text>
+  <text x="52" y="449.71" text-anchor="end" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">15</text>
+  <text x="52" y="348.29" text-anchor="end" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">20</text>
+  <text x="52" y="246.86" text-anchor="end" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">25</text>
+  <text x="52" y="145.43" text-anchor="end" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">30</text>
+  <text x="52" y="44" text-anchor="end" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">35</text>
+  <text x="12" y="395" text-anchor="middle" stroke="rgb(15,23,42)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">Percentage</text>
+  <text x="600" y="30" text-anchor="middle" stroke="rgb(15,23,42)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="18" font-weight="bold">Language Popularity</text>
+  <rect x="82.4" y="40" width="89.6" height="710" stroke="rgb(59,130,246)" fill="rgb(59,130,246)" stroke-width="0"/>
+  <rect x="172" y="141.43" width="89.6" height="608.57" stroke="rgb(239,68,68)" fill="rgb(239,68,68)" stroke-width="0"/>
+  <rect x="306.4" y="344.29" width="89.6" height="405.71" stroke="rgb(59,130,246)" fill="rgb(59,130,246)" stroke-width="0"/>
+  <rect x="396" y="182" width="89.6" height="568" stroke="rgb(239,68,68)" fill="rgb(239,68,68)" stroke-width="0"/>
+  <rect x="530.4" y="445.71" width="89.6" height="304.29" stroke="rgb(59,130,246)" fill="rgb(59,130,246)" stroke-width="0"/>
+  <rect x="620" y="344.29" width="89.6" height="405.71" stroke="rgb(239,68,68)" fill="rgb(239,68,68)" stroke-width="0"/>
+  <rect x="754.4" y="384.86" width="89.6" height="365.14" stroke="rgb(59,130,246)" fill="rgb(59,130,246)" stroke-width="0"/>
+  <rect x="844" y="445.71" width="89.6" height="304.29" stroke="rgb(239,68,68)" fill="rgb(239,68,68)" stroke-width="0"/>
+  <rect x="978.4" y="506.57" width="89.6" height="243.43" stroke="rgb(59,130,246)" fill="rgb(59,130,246)" stroke-width="0"/>
+  <rect x="1068" y="547.14" width="89.6" height="202.86" stroke="rgb(239,68,68)" fill="rgb(239,68,68)" stroke-width="0"/>
+</svg>

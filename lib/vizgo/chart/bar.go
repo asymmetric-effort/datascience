@@ -266,13 +266,19 @@ func (c *BarChart) drawAxesAndLabels(cv canvas.Canvas, th theme.Theme, m theme.M
 	cv.Line(m.Left, m.Top+plotH, m.Left+plotW, m.Top+plotH)
 	cv.Line(m.Left, m.Top, m.Left, m.Top+plotH)
 
-	// Category labels
+	// Category labels — rotate 45° if they would overlap
 	if catScale != nil {
 		cv.SetColor(th.TextMuted)
 		cv.SetFont(th.FontFamily, th.FontSize-2, canvas.WeightNormal)
-		for _, tick := range catScale.Ticks() {
+		ticks := catScale.Ticks()
+		rotateLabels := labelsOverlap(ticks, th.FontSize-2)
+		for _, tick := range ticks {
 			x := m.Left + tick.Position
-			cv.Text(x, m.Top+plotH+16, tick.Label, canvas.AnchorMiddle)
+			if rotateLabels {
+				cv.RotatedText(x, m.Top+plotH+16, tick.Label, canvas.AnchorEnd, -45)
+			} else {
+				cv.Text(x, m.Top+plotH+16, tick.Label, canvas.AnchorMiddle)
+			}
 		}
 	}
 

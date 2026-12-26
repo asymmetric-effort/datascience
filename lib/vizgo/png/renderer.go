@@ -419,6 +419,71 @@ func (r *Renderer) Text(x, y float64, text string, anchor canvas.TextAnchor) {
 	}
 }
 
+// RotatedText draws text rotated by angleDeg degrees around (x, y).
+// For the bitmap PNG renderer, characters are placed along the rotated
+// direction using simple trigonometric positioning.
+func (r *Renderer) RotatedText(x, y float64, text string, anchor canvas.TextAnchor, angleDeg float64) {
+	if !validCoord(x, y) || text == "" {
+		return
+	}
+	c := r.stroke
+	if c == nil {
+		c = color.Black
+	}
+
+	physFontSize := r.fontSize * float64(r.dpi)
+	sc := int(math.Max(1, math.Round(physFontSize/float64(glyphHeight()))))
+	charW := glyphWidth() * sc
+	charH := glyphHeight() * sc
+	totalW := len([]rune(text)) * (charW + sc)
+
+	rad := angleDeg * math.Pi / 180.0
+	cosA := math.Cos(rad)
+	sinA := math.Sin(rad)
+
+	// Anchor offset along the rotated direction
+	var offsetX, offsetY float64
+	switch anchor {
+	case canvas.AnchorMiddle:
+		offsetX = -float64(totalW) / 2 * cosA
+		offsetY = -float64(totalW) / 2 * sinA
+	case canvas.AnchorEnd:
+		offsetX = -float64(totalW) * cosA
+		offsetY = -float64(totalW) * sinA
+	}
+
+	px := r.s(x) + offsetX
+	py := r.s(y) + offsetY - float64(charH)*cosA
+
+	for _, ch := range text {
+		glyph, ok := glyphData(ch)
+		if !ok {
+			px += float64(charW+sc) * cosA
+			py += float64(charW+sc) * sinA
+			continue
+		}
+		// Draw glyph with rotation: each pixel (col, row) maps to rotated position
+		for row := 0; row < 7; row++ {
+			bits := glyph[row]
+			for col := 0; col < 5; col++ {
+				if bits&(0x80>>uint(col)) != 0 {
+					for sy := 0; sy < sc; sy++ {
+						for sx := 0; sx < sc; sx++ {
+							lx := float64(col*sc + sx)
+							ly := float64(row*sc + sy)
+							rx := px + lx*cosA - ly*sinA
+							ry := py + lx*sinA + ly*cosA
+							r.setPixelBlend(int(math.Round(rx)), int(math.Round(ry)), c)
+						}
+					}
+				}
+			}
+		}
+		px += float64(charW+sc) * cosA
+		py += float64(charW+sc) * sinA
+	}
+}
+
 func (r *Renderer) drawGlyph(ox, oy int, glyph [7]uint8, scale int, c color.Color) {
 	for row := 0; row < 7; row++ {
 		bits := glyph[row]

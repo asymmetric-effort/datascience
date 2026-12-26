@@ -159,6 +159,23 @@ func (r *Renderer) Text(x, y float64, text string, anchor canvas.TextAnchor) {
 		fmtFloat(x), fmtFloat(y), anchorStr, r.styleAttrs(), r.fontAttrs(), xmlEscape(text)))
 }
 
+// RotatedText draws text rotated by angleDeg degrees around (x, y).
+func (r *Renderer) RotatedText(x, y float64, text string, anchor canvas.TextAnchor, angleDeg float64) {
+	if !isValidCoord(x, y) {
+		return
+	}
+	anchorStr := "start"
+	switch anchor {
+	case canvas.AnchorMiddle:
+		anchorStr = "middle"
+	case canvas.AnchorEnd:
+		anchorStr = "end"
+	}
+	r.addElement(fmt.Sprintf(`<text x="%s" y="%s" text-anchor="%s" transform="rotate(%s,%s,%s)" %s %s>%s</text>`,
+		fmtFloat(x), fmtFloat(y), anchorStr, fmtFloat(angleDeg), fmtFloat(x), fmtFloat(y),
+		r.styleAttrs(), r.fontAttrs(), xmlEscape(text)))
+}
+
 // Path draws a polyline or polygon from a sequence of points.
 func (r *Renderer) Path(points []canvas.Point, closed bool) {
 	if len(points) == 0 {
@@ -305,8 +322,9 @@ func (r *Renderer) SetDash(pattern []float64) {
 
 // --- Grouping ---
 
-// Group begins a named SVG group.
+// Group begins a named SVG group with an identifying comment.
 func (r *Renderer) Group(id string) {
+	r.addElement(fmt.Sprintf(`<!-- %s -->`, xmlEscape(id)))
 	r.addElement(fmt.Sprintf(`<g id="%s">`, xmlEscape(id)))
 	r.indent++
 }

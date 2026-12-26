@@ -105,6 +105,9 @@ func main() {
 | **lib/gpu**      | PyTorch/Pyro       | Compute backend abstraction (CPU fallback included)             |
 | **lib/pgm**      | pgmpy              | Probabilistic graphical models — 13 model types, 7 inference algorithms, 11 learning algorithms |
 | **lib/tensorflow**| TensorFlow/Keras  | Neural networks — Dense, Conv2D, LSTM, GRU, Attention, BatchNorm, optimizers, loss functions |
+| **lib/vizgo**    | Matplotlib/Seaborn | Pure Go visualization — line, scatter, bar, histogram, heatmap, pie, ROC, confusion matrix, network graphs |
+| **lib/ml**       | Scikit-learn       | Classical ML — linear, tree, ensemble, SVM, KNN, clustering, decomposition, pipelines |
+| **lib/prep**     | Scikit-learn       | Data preprocessing — scaling, encoding, imputation, feature selection, text vectorization |
 
 ## Probabilistic Graphical Models (lib/pgm)
 

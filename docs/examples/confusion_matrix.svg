@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800">
+  <rect x="0" y="0" width="800" height="800" stroke="rgb(255,255,255)" fill="rgb(255,255,255)" stroke-width="0"/>
+  <text x="400" y="28" text-anchor="middle" stroke="rgb(15,23,42)" fill="none" stroke-width="0" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="18" font-weight="bold">Confusion Matrix</text>
+  <rect x="80" y="60" width="340" height="330" stroke="rgb(255,255,255)" fill="rgb(8,48,107)" stroke-width="1"/>
+  <text x="250" y="230" text-anchor="middle" stroke="rgb(15,23,42)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="bold">45</text>
+  <rect x="420" y="60" width="340" height="330" stroke="rgb(255,255,255)" fill="rgb(219,227,238)" stroke-width="1"/>
+  <text x="590" y="230" text-anchor="middle" stroke="rgb(15,23,42)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="bold">5</text>
+  <rect x="80" y="390" width="340" height="330" stroke="rgb(255,255,255)" fill="rgb(203,214,228)" stroke-width="1"/>
+  <text x="250" y="560" text-anchor="middle" stroke="rgb(15,23,42)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="bold">8</text>
+  <rect x="420" y="390" width="340" height="330" stroke="rgb(255,255,255)" fill="rgb(23,61,116)" stroke-width="1"/>
+  <text x="590" y="560" text-anchor="middle" stroke="rgb(15,23,42)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="bold">42</text>
+  <text x="72" y="229" text-anchor="end" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">Positive</text>
+  <text x="72" y="559" text-anchor="end" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">Negative</text>
+  <text x="250" y="52" text-anchor="middle" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">Positive</text>
+  <text x="590" y="52" text-anchor="middle" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">Negative</text>
+  <text x="12" y="390" text-anchor="middle" stroke="rgb(15,23,42)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="normal">True</text>
+  <text x="420" y="792" text-anchor="middle" stroke="rgb(15,23,42)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="normal">Predicted</text>
+</svg>

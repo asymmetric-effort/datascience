@@ -47,6 +47,8 @@ type Canvas interface {
 	Circle(cx, cy, r float64)
 	Ellipse(cx, cy, rx, ry float64)
 	Text(x, y float64, text string, anchor TextAnchor)
+	// RotatedText draws text rotated by angleDeg degrees around (x, y).
+	RotatedText(x, y float64, text string, anchor TextAnchor, angleDeg float64)
 	Path(points []Point, closed bool)
 	Polygon(points []Point)
 	Arc(cx, cy, r, startAngle, endAngle float64)

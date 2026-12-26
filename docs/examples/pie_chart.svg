@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <rect x="0" y="0" width="1200" height="800" stroke="rgb(255,255,255)" fill="rgb(255,255,255)" stroke-width="0"/>
+  <text x="600" y="30" text-anchor="middle" stroke="rgb(15,23,42)" fill="none" stroke-width="0" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="18" font-weight="bold">Device Usage</text>
+  <path d="M600,415 L600,50 A365,365 0 1,0 712.79,762.14 Z" stroke="rgb(255,255,255)" fill="rgb(59,130,246)" stroke-width="1"/>
+  <text x="223.69" y="474.6" text-anchor="end" stroke="rgb(15,23,42)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">Desktop (55%)</text>
+  <path d="M600,415 L712.79,762.14 A365,365 0 0,0 814.54,119.71 Z" stroke="rgb(255,255,255)" fill="rgb(239,68,68)" stroke-width="1"/>
+  <text x="976.31" y="474.6" text-anchor="start" stroke="rgb(15,23,42)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">Mobile (35%)</text>
+  <path d="M600,415 L814.54,119.71 A365,365 0 0,0 600,50 Z" stroke="rgb(255,255,255)" fill="rgb(34,197,94)" stroke-width="1"/>
+  <text x="717.74" y="52.65" text-anchor="start" stroke="rgb(15,23,42)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">Tablet (10%)</text>
+</svg>

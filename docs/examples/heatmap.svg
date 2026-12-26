@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <rect x="0" y="0" width="1200" height="800" stroke="rgb(255,255,255)" fill="rgb(255,255,255)" stroke-width="0"/>
+  <rect x="120" y="60" width="333.33" height="230" stroke="rgb(255,255,255)" fill="rgb(253,231,37)" stroke-width="0.5"/>
+  <rect x="453.33" y="60" width="333.33" height="230" stroke="rgb(255,255,255)" fill="rgb(108,204,88)" stroke-width="0.5"/>
+  <rect x="786.67" y="60" width="333.33" height="230" stroke="rgb(255,255,255)" fill="rgb(68,1,84)" stroke-width="0.5"/>
+  <rect x="120" y="290" width="333.33" height="230" stroke="rgb(255,255,255)" fill="rgb(108,204,88)" stroke-width="0.5"/>
+  <rect x="453.33" y="290" width="333.33" height="230" stroke="rgb(255,255,255)" fill="rgb(253,231,37)" stroke-width="0.5"/>
+  <rect x="786.67" y="290" width="333.33" height="230" stroke="rgb(255,255,255)" fill="rgb(51,93,140)" stroke-width="0.5"/>
+  <rect x="120" y="520" width="333.33" height="230" stroke="rgb(255,255,255)" fill="rgb(68,1,84)" stroke-width="0.5"/>
+  <rect x="453.33" y="520" width="333.33" height="230" stroke="rgb(255,255,255)" fill="rgb(51,93,140)" stroke-width="0.5"/>
+  <rect x="786.67" y="520" width="333.33" height="230" stroke="rgb(255,255,255)" fill="rgb(253,231,37)" stroke-width="0.5"/>
+  <text x="112" y="179" text-anchor="end" stroke="rgb(100,116,139)" fill="none" stroke-width="0.5" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">A</text>
+  <text x="112" y="409" text-anchor="end" stroke="rgb(100,116,139)" fill="none" stroke-width="0.5" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">B</text>
+  <text x="112" y="639" text-anchor="end" stroke="rgb(100,116,139)" fill="none" stroke-width="0.5" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">C</text>
+  <text x="286.67" y="54" text-anchor="middle" stroke="rgb(100,116,139)" fill="none" stroke-width="0.5" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">A</text>
+  <text x="620" y="54" text-anchor="middle" stroke="rgb(100,116,139)" fill="none" stroke-width="0.5" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">B</text>
+  <text x="953.33" y="54" text-anchor="middle" stroke="rgb(100,116,139)" fill="none" stroke-width="0.5" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">C</text>
+  <rect x="1140" y="60" width="20" height="14.8" stroke="rgb(253,231,37)" fill="rgb(253,231,37)" stroke-width="0"/>
+  <rect x="1140" y="73.8" width="20" height="14.8" stroke="rgb(240,229,38)" fill="rgb(240,229,38)" stroke-width="0"/>
+  <rect x="1140" y="87.6" width="20" height="14.8" stroke="rgb(229,227,39)" fill="rgb(229,227,39)" stroke-width="0"/>
+  <rect x="1140" y="101.4" width="20" height="14.8" stroke="rgb(217,226,40)" fill="rgb(217,226,40)" stroke-width="0"/>
+  <rect x="1140" y="115.2" width="20" height="14.8" stroke="rgb(205,225,41)" fill="rgb(205,225,41)" stroke-width="0"/>
+  <rect x="1140" y="129" width="20" height="14.8" stroke="rgb(194,223,42)" fill="rgb(194,223,42)" stroke-width="0"/>
+  <rect x="1140" y="142.8" width="20" height="14.8" stroke="rgb(182,222,43)" fill="rgb(182,222,43)" stroke-width="0"/>
+  <rect x="1140" y="156.6" width="20" height="14.8" stroke="rgb(170,219,48)" fill="rgb(170,219,48)" stroke-width="0"/>
+  <rect x="1140" y="170.4" width="20" height="14.8" stroke="rgb(159,217,55)" fill="rgb(159,217,55)" stroke-width="0"/>
+  <rect x="1140" y="184.2" width="20" height="14.8" stroke="rgb(148,214,62)" fill="rgb(148,214,62)" stroke-width="0"/>
+  <rect x="1140" y="198" width="20" height="14.8" stroke="rgb(137,211,70)" fill="rgb(137,211,70)" stroke-width="0"/>
+  <rect x="1140" y="211.8" width="20" height="14.8" stroke="rgb(125,208,78)" fill="rgb(125,208,78)" stroke-width="0"/>
+  <rect x="1140" y="225.6" width="20" height="14.8" stroke="rgb(114,205,85)" fill="rgb(114,205,85)" stroke-width="0"/>
+  <rect x="1140" y="239.4" width="20" height="14.8" stroke="rgb(104,202,91)" fill="rgb(104,202,91)" stroke-width="0"/>
+  <rect x="1140" y="253.2" width="20" height="14.8" stroke="rgb(95,199,96)" fill="rgb(95,199,96)" stroke-width="0"/>
+  <rect x="1140" y="267" width="20" height="14.8" stroke="rgb(86,195,101)" fill="rgb(86,195,101)" stroke-width="0"/>
+  <rect x="1140" y="280.8" width="20" height="14.8" stroke="rgb(76,192,106)" fill="rgb(76,192,106)" stroke-width="0"/>
+  <rect x="1140" y="294.6" width="20" height="14.8" stroke="rgb(68,188,111)" fill="rgb(68,188,111)" stroke-width="0"/>
+  <rect x="1140" y="308.4" width="20" height="14.8" stroke="rgb(59,185,116)" fill="rgb(59,185,116)" stroke-width="0"/>
+  <rect x="1140" y="322.2" width="20" height="14.8" stroke="rgb(52,181,121)" fill="rgb(52,181,121)" stroke-width="0"/>
+  <rect x="1140" y="336" width="20" height="14.8" stroke="rgb(49,175,124)" fill="rgb(49,175,124)" stroke-width="0"/>
+  <rect x="1140" y="349.8" width="20" height="14.8" stroke="rgb(45,168,127)" fill="rgb(45,168,127)" stroke-width="0"/>
+  <rect x="1140" y="363.6" width="20" height="14.8" stroke="rgb(42,162,130)" fill="rgb(42,162,130)" stroke-width="0"/>
+  <rect x="1140" y="377.4" width="20" height="14.8" stroke="rgb(38,156,133)" fill="rgb(38,156,133)" stroke-width="0"/>
+  <rect x="1140" y="391.2" width="20" height="14.8" stroke="rgb(35,150,136)" fill="rgb(35,150,136)" stroke-width="0"/>
+  <rect x="1140" y="405" width="20" height="14.8" stroke="rgb(33,144,139)" fill="rgb(33,144,139)" stroke-width="0"/>
+  <rect x="1140" y="418.8" width="20" height="14.8" stroke="rgb(35,136,140)" fill="rgb(35,136,140)" stroke-width="0"/>
+  <rect x="1140" y="432.6" width="20" height="14.8" stroke="rgb(38,128,140)" fill="rgb(38,128,140)" stroke-width="0"/>
+  <rect x="1140" y="446.4" width="20" height="14.8" stroke="rgb(41,120,140)" fill="rgb(41,120,140)" stroke-width="0"/>
+  <rect x="1140" y="460.2" width="20" height="14.8" stroke="rgb(44,112,140)" fill="rgb(44,112,140)" stroke-width="0"/>
+  <rect x="1140" y="474" width="20" height="14.8" stroke="rgb(48,104,140)" fill="rgb(48,104,140)" stroke-width="0"/>
+  <rect x="1140" y="487.8" width="20" height="14.8" stroke="rgb(51,95,140)" fill="rgb(51,95,140)" stroke-width="0"/>
+  <rect x="1140" y="501.6" width="20" height="14.8" stroke="rgb(53,90,140)" fill="rgb(53,90,140)" stroke-width="0"/>
+  <rect x="1140" y="515.4" width="20" height="14.8" stroke="rgb(55,85,139)" fill="rgb(55,85,139)" stroke-width="0"/>
+  <rect x="1140" y="529.2" width="20" height="14.8" stroke="rgb(57,81,138)" fill="rgb(57,81,138)" stroke-width="0"/>
+  <rect x="1140" y="543" width="20" height="14.8" stroke="rgb(59,77,137)" fill="rgb(59,77,137)" stroke-width="0"/>
+  <rect x="1140" y="556.8" width="20" height="14.8" stroke="rgb(60,73,136)" fill="rgb(60,73,136)" stroke-width="0"/>
+  <rect x="1140" y="570.6" width="20" height="14.8" stroke="rgb(62,68,135)" fill="rgb(62,68,135)" stroke-width="0"/>
+  <rect x="1140" y="584.4" width="20" height="14.8" stroke="rgb(64,64,133)" fill="rgb(64,64,133)" stroke-width="0"/>
+  <rect x="1140" y="598.2" width="20" height="14.8" stroke="rgb(65,59,130)" fill="rgb(65,59,130)" stroke-width="0"/>
+  <rect x="1140" y="612" width="20" height="14.8" stroke="rgb(67,53,126)" fill="rgb(67,53,126)" stroke-width="0"/>
+  <rect x="1140" y="625.8" width="20" height="14.8" stroke="rgb(68,48,123)" fill="rgb(68,48,123)" stroke-width="0"/>
+  <rect x="1140" y="639.6" width="20" height="14.8" stroke="rgb(69,43,120)" fill="rgb(69,43,120)" stroke-width="0"/>
+  <rect x="1140" y="653.4" width="20" height="14.8" stroke="rgb(70,38,117)" fill="rgb(70,38,117)" stroke-width="0"/>
+  <rect x="1140" y="667.2" width="20" height="14.8" stroke="rgb(71,33,114)" fill="rgb(71,33,114)" stroke-width="0"/>
+  <rect x="1140" y="681" width="20" height="14.8" stroke="rgb(71,27,109)" fill="rgb(71,27,109)" stroke-width="0"/>
+  <rect x="1140" y="694.8" width="20" height="14.8" stroke="rgb(70,22,104)" fill="rgb(70,22,104)" stroke-width="0"/>
+  <rect x="1140" y="708.6" width="20" height="14.8" stroke="rgb(69,17,99)" fill="rgb(69,17,99)" stroke-width="0"/>
+  <rect x="1140" y="722.4" width="20" height="14.8" stroke="rgb(69,11,94)" fill="rgb(69,11,94)" stroke-width="0"/>
+  <rect x="1140" y="736.2" width="20" height="14.8" stroke="rgb(68,6,89)" fill="rgb(68,6,89)" stroke-width="0"/>
+  <text x="1168" y="64" text-anchor="start" stroke="rgb(100,116,139)" fill="rgb(68,6,89)" stroke-width="0" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="normal">1</text>
+  <text x="1168" y="754" text-anchor="start" stroke="rgb(100,116,139)" fill="rgb(68,6,89)" stroke-width="0" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="normal">0.2</text>
+  <text x="600" y="24" text-anchor="middle" stroke="rgb(15,23,42)" fill="none" stroke-width="0" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="18" font-weight="bold">Correlation Matrix</text>
+</svg>
