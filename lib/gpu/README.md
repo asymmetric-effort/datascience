@@ -131,10 +131,44 @@ func (c *CUDABackend) Close() error { /* release CUDA resources */ }
 gpu.SetBackend(&CUDABackend{})
 ```
 
+## GPU Backends
+
+| Backend | Package | Build Tag | Hardware | Precision |
+|---------|---------|-----------|----------|-----------|
+| CPU | `lib/gpu` | (none) | Any | float64 |
+| Metal | `lib/gpu/metal` | `-tags metal` | Apple GPU (macOS) | float32 |
+| CUDA | `lib/gpu/cuda` | `-tags cuda` | NVIDIA GPU (Linux) | float64 |
+| ROCm | `lib/gpu/rocm` | `-tags rocm` | AMD GPU (Linux) | float64 |
+
+See each sub-package's `doc.go` for build commands, prerequisites, and test instructions.
+
+## Software Emulators (No Hardware Needed)
+
+For development and testing without GPU hardware, use the software emulators:
+
+```go
+import "github.com/asymmetric-effort/datascience/lib/gpu/software"
+
+metal := software.NewMetalBackend()  // float32 precision, simulates Apple Metal
+cuda  := software.NewCUDABackend()   // float64 precision, simulates NVIDIA CUDA
+rocm  := software.NewROCmBackend()   // float64 precision, simulates AMD ROCm
+```
+
+These implement the full `Backend` and `KernelBackend` interfaces with precision-accurate simulation. Code that works on the emulator will produce the same numerical results on real hardware (within the precision model).
+
+## Contributing GPU Backends
+
+The CUDA and ROCm backends have complete C bridge code with CPU fallback implementations and GPU kernels (`.cu` and `.hip` files) ready to wire in. See `lib/gpu/cuda/doc.go` and `lib/gpu/rocm/doc.go` for step-by-step instructions on enabling real GPU dispatch.
+
+Open tickets for hardware verification: #512 (CUDA), #513 (ROCm).
+
 ## API Summary
 
 | Category | Types / Functions |
 |---|---|
-| **Interface** | `Backend` |
+| **Interface** | `Backend`, `KernelBackend`, `GPUBackend` |
 | **CPU Backend** | `CPUBackend`, `NewCPUBackend` |
-| **Global Management** | `GetBackend`, `SetBackend`, `ResetBackend` |
+| **Software Emulators** | `software.NewMetalBackend`, `software.NewCUDABackend`, `software.NewROCmBackend` |
+| **Streams** | `Stream`, `OpenStream`, `VariableElimination` |
+| **Global Management** | `GetBackend`, `SetBackend`, `ResetBackend`, `SelectBackend` |
+| **Registry** | `RegisterBackend`, `RegisteredBackends`, `DetectDevices` |

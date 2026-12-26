@@ -2,6 +2,14 @@
 // Provides CGO-callable functions that use the CUDA runtime API.
 // Each compute function has a CPU fallback implementation with a TODO marker
 // indicating where CUDA kernel dispatch should replace the CPU path.
+//
+// To enable real CUDA dispatch:
+//   1. Add: #include <cuda_runtime.h> and #include <cublas_v2.h>
+//   2. Compile kernels: nvcc -c cuda_kernels.cu -o cuda_kernels.o
+//   3. Link: add cuda_kernels.o to CGO LDFLAGS
+//   4. Replace each TODO body with the corresponding launch_* call
+//   5. Update cuda_init() to call cudaGetDeviceCount (see TODO in cuda_init)
+//   6. Update cuda_is_available() to return the real device check result
 
 #include "cuda_bridge.h"
 #include <stdlib.h>
