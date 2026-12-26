@@ -177,6 +177,46 @@ func (m *metalCtx) sumSquaresGPU(a, result unsafe.Pointer, count int) {
 	C.metal_sum_squares(m.ctx, a, result, C.int(count))
 }
 
+func (m *metalCtx) leakyReluGPU(a unsafe.Pointer, alpha float32, result unsafe.Pointer, count int) {
+	C.metal_leaky_relu(m.ctx, a, C.float(alpha), result, C.int(count))
+}
+
+func (m *metalCtx) eluGPU(a unsafe.Pointer, alpha float32, result unsafe.Pointer, count int) {
+	C.metal_elu(m.ctx, a, C.float(alpha), result, C.int(count))
+}
+
+func (m *metalCtx) geluGPU(a, result unsafe.Pointer, count int) {
+	C.metal_gelu(m.ctx, a, result, C.int(count))
+}
+
+func (m *metalCtx) swishGPU(a, result unsafe.Pointer, count int) {
+	C.metal_swish(m.ctx, a, result, C.int(count))
+}
+
+func (m *metalCtx) reluGradGPU(x, grad, result unsafe.Pointer, count int) {
+	C.metal_relu_grad(m.ctx, x, grad, result, C.int(count))
+}
+
+func (m *metalCtx) sigmoidGradGPU(out, grad, result unsafe.Pointer, count int) {
+	C.metal_sigmoid_grad(m.ctx, out, grad, result, C.int(count))
+}
+
+func (m *metalCtx) tanhGradGPU(out, grad, result unsafe.Pointer, count int) {
+	C.metal_tanh_grad(m.ctx, out, grad, result, C.int(count))
+}
+
+func (m *metalCtx) powGPU(a unsafe.Pointer, exp float32, result unsafe.Pointer, count int) {
+	C.metal_pow(m.ctx, a, C.float(exp), result, C.int(count))
+}
+
+func (m *metalCtx) signGPU(a, result unsafe.Pointer, count int) {
+	C.metal_sign(m.ctx, a, result, C.int(count))
+}
+
+func (m *metalCtx) thresholdGPU(a unsafe.Pointer, threshold, value float32, result unsafe.Pointer, count int) {
+	C.metal_threshold(m.ctx, a, C.float(threshold), C.float(value), result, C.int(count))
+}
+
 // --- float64 ↔ float32 conversion helpers ---
 
 func float64ToFloat32(src []float64) []float32 {

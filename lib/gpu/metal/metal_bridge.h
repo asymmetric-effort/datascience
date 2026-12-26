@@ -110,6 +110,32 @@ void metal_fused_mul_add(MetalContext* ctx, const void* a, const void* b, const 
 // Sum of squares: result[0] = sum(a[i] * a[i])
 void metal_sum_squares(MetalContext* ctx, const void* a, void* result, int count);
 
+// LeakyReLU: result[i] = x > 0 ? x : alpha*x
+void metal_leaky_relu(MetalContext* ctx, const void* a, float alpha, void* result, int count);
+
+// ELU: result[i] = x > 0 ? x : alpha*(exp(x)-1)
+void metal_elu(MetalContext* ctx, const void* a, float alpha, void* result, int count);
+
+// GELU: result[i] = 0.5*x*(1+tanh(sqrt(2/pi)*(x+0.044715*x^3)))
+void metal_gelu(MetalContext* ctx, const void* a, void* result, int count);
+
+// Swish: result[i] = x * sigmoid(x)
+void metal_swish(MetalContext* ctx, const void* a, void* result, int count);
+
+// Gradient kernels
+void metal_relu_grad(MetalContext* ctx, const void* x, const void* grad, void* result, int count);
+void metal_sigmoid_grad(MetalContext* ctx, const void* out, const void* grad, void* result, int count);
+void metal_tanh_grad(MetalContext* ctx, const void* out, const void* grad, void* result, int count);
+
+// Pow: result[i] = pow(a[i], exp)
+void metal_pow(MetalContext* ctx, const void* a, float exp_val, void* result, int count);
+
+// Sign: result[i] = sign(a[i])
+void metal_sign(MetalContext* ctx, const void* a, void* result, int count);
+
+// Threshold: result[i] = a[i] > threshold ? a[i] : value
+void metal_threshold(MetalContext* ctx, const void* a, float threshold, float value, void* result, int count);
+
 #ifdef __cplusplus
 }
 #endif
