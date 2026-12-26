@@ -241,7 +241,10 @@ void rocm_abs(ROCmContext* ctx, const void* a, void* result, int count) {
 // --- Reductions ---
 
 void rocm_sum(ROCmContext* ctx, const void* a, void* result, int count) {
-    // TODO: replace with HIP parallel reduction kernel
+    // TODO: replace with two-pass HIP reduction:
+    //   1. Launch kernel_reduce_sum → writes partials[blockIdx.x] (one per block)
+    //   2. CPU-side: sum the partials array
+    // Note: kernel writes to partials[], not R[0] — cannot just replace this loop.
     (void)ctx;
     const double* A = (const double*)a;
     double* R = (double*)result;
@@ -251,7 +254,10 @@ void rocm_sum(ROCmContext* ctx, const void* a, void* result, int count) {
 }
 
 void rocm_max(ROCmContext* ctx, const void* a, void* result, int count) {
-    // TODO: replace with HIP parallel reduction kernel
+    // TODO: replace with two-pass HIP reduction:
+    //   1. Launch kernel_reduce_max → writes partials[blockIdx.x]
+    //   2. CPU-side: find max of partials array
+    // Note: kernel writes to partials[], not R[0].
     (void)ctx;
     const double* A = (const double*)a;
     double* R = (double*)result;
@@ -263,7 +269,10 @@ void rocm_max(ROCmContext* ctx, const void* a, void* result, int count) {
 }
 
 void rocm_min(ROCmContext* ctx, const void* a, void* result, int count) {
-    // TODO: replace with HIP parallel reduction kernel
+    // TODO: replace with two-pass HIP reduction:
+    //   1. Launch kernel_reduce_min → writes partials[blockIdx.x]
+    //   2. CPU-side: find min of partials array
+    // Note: kernel writes to partials[], not R[0].
     (void)ctx;
     const double* A = (const double*)a;
     double* R = (double*)result;
