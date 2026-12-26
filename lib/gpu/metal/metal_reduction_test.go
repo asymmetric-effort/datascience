@@ -131,6 +131,7 @@ func BenchmarkMetalSum(b *testing.B) {
 	if err != nil {
 		b.Skipf("Metal not available: %v", err)
 	}
+	m.alwaysGPU = true
 	defer m.Close()
 	cpu := gpu.NewCPUBackend()
 	for _, n := range []int{1000, 100000, 10000000} {

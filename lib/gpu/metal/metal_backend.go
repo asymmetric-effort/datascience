@@ -13,8 +13,15 @@ import (
 )
 
 // MetalBackend implements gpu.Backend using Apple Metal.
+//
+// Calls run on the GPU, in float32, only when they are large enough to be
+// faster there; the rest run on the CPU in float64. See routing.go.
 type MetalBackend struct {
 	ctx *metalCtx
+	cpu *gpu.CPUBackend
+
+	// alwaysGPU disables size-based routing so tests exercise the shaders.
+	alwaysGPU bool
 }
 
 // New creates a MetalBackend. Returns error if Metal is unavailable.
@@ -23,7 +30,7 @@ func New() (*MetalBackend, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &MetalBackend{ctx: ctx}, nil
+	return &MetalBackend{ctx: ctx, cpu: gpu.NewCPUBackend()}, nil
 }
 
 func (m *MetalBackend) Name() string               { return "metal" }
@@ -107,6 +114,9 @@ func (m *MetalBackend) gpuReduction(a []float64, op func(ag, rg unsafe.Pointer, 
 // --- Backend implementation ---
 
 func (m *MetalBackend) MatMul(a, b []float64, rows, k, n int) []float64 {
+	if !m.useGPU(rows*k*n, minMatMul) {
+		return m.cpu.MatMul(a, b, rows, k, n)
+	}
 	a32 := float64ToFloat32(a)
 	b32 := float64ToFloat32(b)
 
@@ -127,22 +137,37 @@ func (m *MetalBackend) MatMul(a, b []float64, rows, k, n int) []float64 {
 }
 
 func (m *MetalBackend) ElementWiseMul(a, b []float64) []float64 {
+	if !m.useGPU(len(a), never) {
+		return m.cpu.ElementWiseMul(a, b)
+	}
 	return m.gpuBinaryOp(a, b, m.ctx.elementwiseMul)
 }
 
 func (m *MetalBackend) ElementWiseAdd(a, b []float64) []float64 {
+	if !m.useGPU(len(a), never) {
+		return m.cpu.ElementWiseAdd(a, b)
+	}
 	return m.gpuBinaryOp(a, b, m.ctx.elementwiseAdd)
 }
 
 func (m *MetalBackend) ElementWiseSub(a, b []float64) []float64 {
+	if !m.useGPU(len(a), never) {
+		return m.cpu.ElementWiseSub(a, b)
+	}
 	return m.gpuBinaryOp(a, b, m.ctx.elementwiseSub)
 }
 
 func (m *MetalBackend) ElementWiseDiv(a, b []float64) []float64 {
+	if !m.useGPU(len(a), never) {
+		return m.cpu.ElementWiseDiv(a, b)
+	}
 	return m.gpuBinaryOp(a, b, m.ctx.elementwiseDiv)
 }
 
 func (m *MetalBackend) ScalarMul(a []float64, s float64) []float64 {
+	if !m.useGPU(len(a), never) {
+		return m.cpu.ScalarMul(a, s)
+	}
 	n := len(a)
 	if n == 0 {
 		return []float64{}
@@ -163,6 +188,9 @@ func (m *MetalBackend) ScalarMul(a []float64, s float64) []float64 {
 }
 
 func (m *MetalBackend) ScalarAdd(a []float64, s float64) []float64 {
+	if !m.useGPU(len(a), never) {
+		return m.cpu.ScalarAdd(a, s)
+	}
 	n := len(a)
 	if n == 0 {
 		return []float64{}
@@ -183,38 +211,65 @@ func (m *MetalBackend) ScalarAdd(a []float64, s float64) []float64 {
 }
 
 func (m *MetalBackend) Exp(a []float64) []float64 {
+	if !m.useGPU(len(a), minExp) {
+		return m.cpu.Exp(a)
+	}
 	return m.gpuUnaryOp(a, m.ctx.expGPU)
 }
 
 func (m *MetalBackend) Log(a []float64) []float64 {
+	if !m.useGPU(len(a), minLog) {
+		return m.cpu.Log(a)
+	}
 	return m.gpuUnaryOp(a, m.ctx.logGPU)
 }
 
 func (m *MetalBackend) Sqrt(a []float64) []float64 {
+	if !m.useGPU(len(a), never) {
+		return m.cpu.Sqrt(a)
+	}
 	return m.gpuUnaryOp(a, m.ctx.sqrtGPU)
 }
 
 func (m *MetalBackend) Abs(a []float64) []float64 {
+	if !m.useGPU(len(a), never) {
+		return m.cpu.Abs(a)
+	}
 	return m.gpuUnaryOp(a, m.ctx.absGPU)
 }
 
 func (m *MetalBackend) Sum(a []float64) float64 {
+	if !m.useGPU(len(a), never) {
+		return m.cpu.Sum(a)
+	}
 	return m.gpuReduction(a, m.ctx.sumGPU)
 }
 
 func (m *MetalBackend) Max(a []float64) float64 {
+	if len(a) > 0 && !m.useGPU(len(a), never) {
+		return m.cpu.Max(a)
+	}
 	return m.gpuReduction(a, m.ctx.maxGPU)
 }
 
 func (m *MetalBackend) Min(a []float64) float64 {
+	if len(a) > 0 && !m.useGPU(len(a), never) {
+		return m.cpu.Min(a)
+	}
 	return m.gpuReduction(a, m.ctx.minGPU)
 }
 
 func (m *MetalBackend) Normalize(a []float64) []float64 {
+	if !m.useGPU(len(a), never) {
+		return m.cpu.Normalize(a)
+	}
 	return m.gpuUnaryOp(a, m.ctx.normalizeGPU)
 }
 
 func (m *MetalBackend) Softmax(a []float64) []float64 {
+	if !m.useGPU(len(a), minSoftmax) {
+		return m.cpu.Softmax(a)
+	}
 	return m.gpuUnaryOp(a, m.ctx.softmaxGPU)
 }
 

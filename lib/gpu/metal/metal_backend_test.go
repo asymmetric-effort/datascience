@@ -16,6 +16,7 @@ func getBackend(t *testing.T) *MetalBackend {
 	if err != nil {
 		t.Skipf("Metal not available: %v", err)
 	}
+	b.alwaysGPU = true // small inputs would otherwise run on the CPU
 	return b
 }
 
