@@ -1026,3 +1026,56 @@ func TestText_AnchorEnd(t *testing.T) {
 	r.Text(180, 50, "Right-aligned", canvas.AnchorEnd)
 	_ = r.PNG()
 }
+
+// --- Coverage: RotatedText ---
+
+func TestRotatedText_Basic(t *testing.T) {
+	r := New(200, 200)
+	r.SetColor(color.RGBA{R: 255, A: 255})
+	r.SetFont("mono", 12, canvas.WeightNormal)
+	r.RotatedText(100, 100, "Hello", canvas.AnchorStart, -45)
+	data := r.PNG()
+	img := decodePNG(t, data)
+	if img.Bounds().Dx() != 200 {
+		t.Errorf("unexpected width: %d", img.Bounds().Dx())
+	}
+}
+
+func TestRotatedText_AnchorMiddle(t *testing.T) {
+	r := New(200, 200)
+	r.SetColor(color.RGBA{R: 255, A: 255})
+	r.SetFont("mono", 14, canvas.WeightNormal)
+	r.RotatedText(100, 100, "Center", canvas.AnchorMiddle, 90)
+	_ = r.PNG()
+}
+
+func TestRotatedText_AnchorEnd(t *testing.T) {
+	r := New(200, 200)
+	r.SetColor(color.RGBA{R: 255, A: 255})
+	r.SetFont("mono", 14, canvas.WeightNormal)
+	r.RotatedText(100, 100, "End", canvas.AnchorEnd, 30)
+	_ = r.PNG()
+}
+
+func TestRotatedText_Empty(t *testing.T) {
+	r := New(200, 200)
+	r.SetColor(color.RGBA{R: 255, A: 255})
+	r.SetFont("mono", 14, canvas.WeightNormal)
+	r.RotatedText(100, 100, "", canvas.AnchorStart, 45) // should not panic
+}
+
+func TestRotatedText_NilStroke(t *testing.T) {
+	r := New(200, 200)
+	r.SetColor(nil)
+	r.SetFont("mono", 14, canvas.WeightNormal)
+	r.RotatedText(100, 100, "Test", canvas.AnchorStart, 45) // nil stroke defaults to black
+	_ = r.PNG()
+}
+
+func TestRotatedText_UnknownGlyph(t *testing.T) {
+	r := New(200, 200)
+	r.SetColor(color.RGBA{R: 255, A: 255})
+	r.SetFont("mono", 14, canvas.WeightNormal)
+	r.RotatedText(100, 100, "\x01\x02ABC", canvas.AnchorStart, -30) // unknown glyphs skipped
+	_ = r.PNG()
+}

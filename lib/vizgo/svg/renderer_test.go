@@ -688,3 +688,49 @@ func TestSectorXMLValidity(t *testing.T) {
 		}
 	}
 }
+
+func TestRotatedText(t *testing.T) {
+	r := New(400, 300)
+	r.SetColor(color.Black)
+	r.SetFont("sans-serif", 12, canvas.WeightNormal)
+	r.RotatedText(100, 200, "Rotated", canvas.AnchorEnd, -45)
+	svg := r.SVG()
+	if !strings.Contains(svg, `transform="rotate(-45`) {
+		t.Error("RotatedText should contain rotate transform")
+	}
+	if !strings.Contains(svg, "Rotated") {
+		t.Error("RotatedText should contain the text")
+	}
+	if !strings.Contains(svg, `text-anchor="end"`) {
+		t.Error("RotatedText should respect anchor")
+	}
+}
+
+func TestRotatedText_NaN(t *testing.T) {
+	r := New(400, 300)
+	r.SetColor(color.Black)
+	r.SetFont("sans-serif", 12, canvas.WeightNormal)
+	r.RotatedText(math.NaN(), 100, "Bad", canvas.AnchorStart, 45)
+	svg := r.SVG()
+	if strings.Contains(svg, "Bad") {
+		t.Error("RotatedText with NaN should be skipped")
+	}
+}
+
+func TestGroupComment(t *testing.T) {
+	r := New(400, 300)
+	r.Group("test-section")
+	r.SetColor(color.Black)
+	r.Line(0, 0, 100, 100)
+	r.GroupEnd()
+	svg := r.SVG()
+	if !strings.Contains(svg, "<!-- test-section -->") {
+		t.Error("Group should emit HTML comment")
+	}
+	if !strings.Contains(svg, `<g id="test-section">`) {
+		t.Error("Group should emit g element")
+	}
+	if !strings.Contains(svg, "</g>") {
+		t.Error("GroupEnd should close g element")
+	}
+}

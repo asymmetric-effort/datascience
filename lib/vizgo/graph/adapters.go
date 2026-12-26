@@ -31,6 +31,32 @@ func (a *DiGraphAdapter) EdgePairs() [][2]string {
 	return pairs
 }
 
+// GraphAdapter wraps a graphgo.Graph (undirected) for use with vizgo graph layouts.
+type GraphAdapter struct {
+	g *graphgo.Graph
+}
+
+// FromGraph creates a layout adapter from a graphgo.Graph (undirected).
+func FromGraph(g *graphgo.Graph) *GraphAdapter {
+	return &GraphAdapter{g: g}
+}
+
+// Nodes returns the graph's node names.
+func (a *GraphAdapter) Nodes() []string { return a.g.Nodes() }
+
+// IsDirected returns false for undirected graphs.
+func (a *GraphAdapter) IsDirected() bool { return false }
+
+// EdgePairs returns edges as (A, B) string pairs.
+func (a *GraphAdapter) EdgePairs() [][2]string {
+	edges := a.g.Edges()
+	pairs := make([][2]string, len(edges))
+	for i, e := range edges {
+		pairs[i] = [2]string{e.A, e.B}
+	}
+	return pairs
+}
+
 // DAGAdapter wraps a pgm/base.DAG for use with vizgo graph layouts.
 type DAGAdapter struct {
 	d *base.DAG
