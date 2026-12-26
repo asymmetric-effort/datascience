@@ -1278,9 +1278,19 @@ fmt.Printf("Best CV score: %.4f\\n", gs.BestScore())`}</code></pre>
           <tbody>
             <tr><td><code>StandardScaler</code></td><td><code>prep/transform</code></td><td>Standardize features to zero mean and unit variance</td></tr>
             <tr><td><code>MinMaxScaler</code></td><td><code>prep/transform</code></td><td>Scale features to a fixed range (default [0, 1])</td></tr>
+            <tr><td><code>RobustScaler</code></td><td><code>prep/transform</code></td><td>Scale using median and IQR, resistant to outliers</td></tr>
+            <tr><td><code>MaxAbsScaler</code></td><td><code>prep/transform</code></td><td>Scale by maximum absolute value per feature</td></tr>
+            <tr><td><code>QuantileTransformer</code></td><td><code>prep/transform</code></td><td>Map to uniform or normal distribution via rank transformation</td></tr>
+            <tr><td><code>PowerTransformer</code></td><td><code>prep/transform</code></td><td>Yeo-Johnson and Box-Cox transforms for normality</td></tr>
+            <tr><td><code>Normalizer</code></td><td><code>prep/transform</code></td><td>Row-wise L1, L2, or max normalization</td></tr>
             <tr><td><code>LabelEncoder</code></td><td><code>prep/transform</code></td><td>Encode string labels as integers</td></tr>
+            <tr><td><code>OrdinalEncoder</code></td><td><code>prep/transform</code></td><td>Multi-column ordinal encoding</td></tr>
             <tr><td><code>OneHotEncoder</code></td><td><code>prep/transform</code></td><td>One-hot encode categorical features into binary columns</td></tr>
-            <tr><td><code>SimpleImputer</code></td><td><code>prep/transform</code></td><td>Fill missing values with mean, median, or mode</td></tr>
+            <tr><td><code>FrequencyEncoder</code></td><td><code>prep/transform</code></td><td>Encode categories by their training-set frequency</td></tr>
+            <tr><td><code>BinaryEncoder</code></td><td><code>prep/transform</code></td><td>Ordinal + binary digit decomposition encoding</td></tr>
+            <tr><td><code>SimpleImputer</code></td><td><code>prep/transform</code></td><td>Fill missing values with mean, median, most_frequent, or constant</td></tr>
+            <tr><td><code>KNNImputer</code></td><td><code>prep/transform</code></td><td>Fill missing values using K-nearest neighbors</td></tr>
+            <tr><td><code>IterativeImputer</code></td><td><code>prep/transform</code></td><td>MICE-style iterative imputation</td></tr>
           </tbody>
         </table>
         <pre><code>{`scaler := transform.NewStandardScaler()
@@ -1301,6 +1311,8 @@ XImputed, _ := imp.FitTransform(XWithNaNs)`}</code></pre>
           <tbody>
             <tr><td><code>PolynomialFeatures</code></td><td><code>prep/feature</code></td><td>Generate polynomial and interaction features up to degree d</td></tr>
             <tr><td><code>KBinsDiscretizer</code></td><td><code>prep/feature</code></td><td>Bin continuous features into discrete intervals</td></tr>
+            <tr><td><code>InteractionFeatures</code></td><td><code>prep/feature</code></td><td>Pairwise column products for feature interactions</td></tr>
+            <tr><td><code>FeatureHasher</code></td><td><code>prep/feature</code></td><td>Hash-based encoding for high-cardinality categoricals</td></tr>
           </tbody>
         </table>
         <pre><code>{`poly := feature.NewPolynomialFeatures(2, true) // degree=2, include_bias=true
@@ -1317,6 +1329,7 @@ XBinned, _ := binner.FitTransform(X)`}</code></pre>
           <tbody>
             <tr><td><code>CountVectorizer</code></td><td><code>prep/text</code></td><td>Convert a collection of text documents to a bag-of-words matrix</td></tr>
             <tr><td><code>TfidfVectorizer</code></td><td><code>prep/text</code></td><td>Convert documents to a TF-IDF weighted term-document matrix</td></tr>
+            <tr><td><code>HashingVectorizer</code></td><td><code>prep/text</code></td><td>Stateless hashing trick for text — no vocabulary needed</td></tr>
           </tbody>
         </table>
         <pre><code>{`corpus := []string{
@@ -1337,6 +1350,7 @@ XTfidf, _ := tfidf.FitTransform(corpus)`}</code></pre>
           </thead>
           <tbody>
             <tr><td><code>VarianceThreshold</code></td><td><code>prep/selection</code></td><td>Remove features with variance below a threshold</td></tr>
+            <tr><td><code>CorrelationFilter</code></td><td><code>prep/selection</code></td><td>Drop features with high pairwise correlation</td></tr>
             <tr><td><code>SelectKBest</code></td><td><code>prep/selection</code></td><td>Select the k highest-scoring features using a statistical test</td></tr>
           </tbody>
         </table>
@@ -1345,6 +1359,18 @@ XFiltered, _ := vt.FitTransform(X)
 
 skb := selection.NewSelectKBest(selection.ScoreFuncF, 10) // top 10 features by ANOVA F
 XSelected, _ := skb.FitTransform(X, y)`}</code></pre>
+
+        <h3>Data Validation</h3>
+        <table>
+          <thead>
+            <tr><th>Type</th><th>Package</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>SchemaValidator</code></td><td><code>prep/validate</code></td><td>Assert expected columns, dtypes, and nullable constraints</td></tr>
+            <tr><td><code>RangeChecker</code></td><td><code>prep/validate</code></td><td>Assert column values within specified bounds</td></tr>
+            <tr><td><code>CardinalityGuard</code></td><td><code>prep/validate</code></td><td>Warn or error when categorical cardinality exceeds threshold (data drift)</td></tr>
+          </tbody>
+        </table>
       </section>
     </div>
   );
