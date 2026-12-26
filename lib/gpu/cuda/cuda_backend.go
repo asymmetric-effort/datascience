@@ -103,6 +103,9 @@ func (c *CUDABackend) gpuReduction(a []float64, op func(ag, rg unsafe.Pointer, c
 // --- Backend implementation ---
 
 func (c *CUDABackend) MatMul(a, b []float64, rows, k, n int) []float64 {
+	if rows == 0 || k == 0 || n == 0 {
+		return make([]float64, rows*n)
+	}
 	aBuf := c.ctx.gpuAlloc(rows * k)
 	bBuf := c.ctx.gpuAlloc(k * n)
 	rBuf := c.ctx.gpuAlloc(rows * n)

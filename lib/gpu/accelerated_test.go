@@ -26,15 +26,23 @@ func TestAcceleratedVESimple(t *testing.T) {
 		t.Fatalf("AcceleratedVE: %v", err)
 	}
 
-	// The result should be a normalized distribution.
-	sum := b.Sum(result)
-	if math.Abs(sum-1.0) > 1e-6 {
-		t.Errorf("result should sum to 1, got %v", sum)
+	// Must be exactly 2 elements (binary B).
+	if len(result) != 2 {
+		t.Fatalf("expected exactly 2 elements for binary B, got %d: %v", len(result), result)
 	}
 
-	// Verify it has the right number of elements (2 for binary B).
-	if len(result) < 2 {
-		t.Fatalf("expected at least 2 elements, got %d", len(result))
+	// Check exact probability values.
+	if math.Abs(result[0]-0.38) > 1e-10 {
+		t.Errorf("P(B=0) = %v, want 0.38", result[0])
+	}
+	if math.Abs(result[1]-0.62) > 1e-10 {
+		t.Errorf("P(B=1) = %v, want 0.62", result[1])
+	}
+
+	// Must sum to 1.
+	sum := b.Sum(result)
+	if math.Abs(sum-1.0) > 1e-10 {
+		t.Errorf("result should sum to 1, got %v", sum)
 	}
 }
 
@@ -44,7 +52,10 @@ func TestAcceleratedVEWithEvidence(t *testing.T) {
 	// P(A) = [0.4, 0.6]
 	// P(B|A) shape [2,2] = [[0.2, 0.8], [0.5, 0.5]]
 	// Evidence: A=0
-	// P(B|A=0) = [0.2, 0.8] normalized = [0.2, 0.8]
+	// After reducing P(B|A) on A=0: [0.2, 0.8]
+	// After reducing P(A) on A=0: [0.4]
+	// Product: [0.08, 0.32]
+	// Normalized: [0.2, 0.8]
 	factors := []FactorData{
 		{Variables: []string{"A"}, Shape: []int{2}, Values: []float64{0.4, 0.6}},
 		{Variables: []string{"A", "B"}, Shape: []int{2, 2}, Values: []float64{0.2, 0.8, 0.5, 0.5}},
@@ -55,9 +66,14 @@ func TestAcceleratedVEWithEvidence(t *testing.T) {
 		t.Fatalf("AcceleratedVE with evidence: %v", err)
 	}
 
-	sum := b.Sum(result)
-	if math.Abs(sum-1.0) > 1e-6 {
-		t.Errorf("result should sum to 1, got %v", sum)
+	if len(result) != 2 {
+		t.Fatalf("expected 2 elements, got %d: %v", len(result), result)
+	}
+	if math.Abs(result[0]-0.2) > 1e-10 {
+		t.Errorf("P(B=0|A=0) = %v, want 0.2", result[0])
+	}
+	if math.Abs(result[1]-0.8) > 1e-10 {
+		t.Errorf("P(B=1|A=0) = %v, want 0.8", result[1])
 	}
 }
 

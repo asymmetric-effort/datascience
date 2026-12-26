@@ -4,7 +4,6 @@ package rocm
 
 import (
 	"math"
-	"unsafe"
 
 	"github.com/asymmetric-effort/datascience/lib/gpu"
 )

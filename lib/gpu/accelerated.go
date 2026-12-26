@@ -300,10 +300,21 @@ func removeString(slice []string, index int) []string {
 	return result
 }
 
-// multiplyFactors multiplies two factors by computing their outer product.
-// The result has variables from both factors (union, preserving order from a then b).
+// multiplyFactors multiplies two factors, correctly handling shared variables.
+// When factors share variables, the product is a pointwise multiplication aligned
+// on the shared dimensions. When they don't share variables, it's an outer product.
 func multiplyFactors(backend Backend, a, b FactorData) FactorData {
-	// Determine result variables (union).
+	// If no shared variables, use outer product (original path).
+	shared := sharedVars(a.Variables, b.Variables)
+	if len(shared) == 0 {
+		resultVars := append(append([]string(nil), a.Variables...), b.Variables...)
+		resultShape := append(append([]int(nil), a.Shape...), b.Shape...)
+		values := backend.FactorProduct(a.Values, a.Shape, b.Values, b.Shape, resultShape)
+		return FactorData{Variables: resultVars, Shape: resultShape, Values: values}
+	}
+
+	// Shared variables: compute aligned pointwise product.
+	// Result variables are union(a.Variables, b.Variables) preserving a's order.
 	resultVars := append([]string(nil), a.Variables...)
 	for _, v := range b.Variables {
 		if indexOf(resultVars, v) < 0 {
@@ -311,20 +322,72 @@ func multiplyFactors(backend Backend, a, b FactorData) FactorData {
 		}
 	}
 
-	// For simplicity, compute outer product using the backend.
-	resultShape := make([]int, len(a.Shape)+len(b.Shape))
-	copy(resultShape, a.Shape)
-	copy(resultShape[len(a.Shape):], b.Shape)
-
-	resultVarsSimple := append(append([]string(nil), a.Variables...), b.Variables...)
-
-	values := backend.FactorProduct(a.Values, a.Shape, b.Values, b.Shape, resultShape)
-
-	return FactorData{
-		Variables: resultVarsSimple,
-		Shape:     resultShape,
-		Values:    values,
+	// Build result shape from result variables.
+	resultShape := make([]int, len(resultVars))
+	for i, v := range resultVars {
+		idx := indexOf(a.Variables, v)
+		if idx >= 0 {
+			resultShape[i] = a.Shape[idx]
+		} else {
+			idx = indexOf(b.Variables, v)
+			resultShape[i] = b.Shape[idx]
+		}
 	}
+
+	// Compute result size.
+	resultSize := 1
+	for _, d := range resultShape {
+		resultSize *= d
+	}
+
+	// Compute strides for result, a, and b.
+	resultStrides := computeStrides(resultShape)
+	aStrides := computeStrides(a.Shape)
+	bStrides := computeStrides(b.Shape)
+
+	// Map result variable indices to a and b variable indices.
+	aMap := make([]int, len(resultVars)) // resultVar[i] -> a axis, or -1
+	bMap := make([]int, len(resultVars))
+	for i, v := range resultVars {
+		aMap[i] = indexOf(a.Variables, v)
+		bMap[i] = indexOf(b.Variables, v)
+	}
+
+	// Iterate over all result cells.
+	result := make([]float64, resultSize)
+	for flatIdx := 0; flatIdx < resultSize; flatIdx++ {
+		// Decompose flat index into multi-dimensional coordinates.
+		remaining := flatIdx
+		aFlat := 0
+		bFlat := 0
+		for d := 0; d < len(resultVars); d++ {
+			coord := remaining / resultStrides[d]
+			remaining %= resultStrides[d]
+			if aMap[d] >= 0 {
+				aFlat += coord * aStrides[aMap[d]]
+			}
+			if bMap[d] >= 0 {
+				bFlat += coord * bStrides[bMap[d]]
+			}
+		}
+		result[flatIdx] = a.Values[aFlat] * b.Values[bFlat]
+	}
+
+	return FactorData{Variables: resultVars, Shape: resultShape, Values: result}
+}
+
+// computeStrides returns the row-major strides for a given shape.
+func computeStrides(shape []int) []int {
+	ndim := len(shape)
+	strides := make([]int, ndim)
+	if ndim == 0 {
+		return strides
+	}
+	strides[ndim-1] = 1
+	for i := ndim - 2; i >= 0; i-- {
+		strides[i] = strides[i+1] * shape[i+1]
+	}
+	return strides
 }
 
 // sharedVars returns variables present in both a and b.

@@ -64,7 +64,7 @@ var (
 )
 
 // RegisterBackend adds a GPU backend to the registry. Called by build-tagged
-// init() functions in device_metal.go, device_cuda.go, device_rocm.go.
+// init() functions in each sub-package's register.go (metal/, cuda/, rocm/).
 func RegisterBackend(b GPUBackend) {
 	registryMu.Lock()
 	defer registryMu.Unlock()
