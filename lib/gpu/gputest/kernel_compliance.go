@@ -62,17 +62,14 @@ func RunKernelComplianceSuite(t *testing.T, b gpu.KernelBackend, tol float64) {
 	t.Run("GELU/zero", func(t *testing.T) {
 		assertNear(t, "gelu(0)", b.GELU([]float64{0})[0], 0, tol)
 	})
-	t.Run("GELU/positive", func(t *testing.T) {
-		got := b.GELU([]float64{1})[0]
-		assertTrue(t, "gelu(1)>0.8", got > 0.8)
-	})
-	t.Run("GELU/negative", func(t *testing.T) {
-		got := b.GELU([]float64{-1})[0]
-		assertTrue(t, "gelu(-1)<0", got < 0)
-	})
-	t.Run("GELU/large", func(t *testing.T) {
-		got := b.GELU([]float64{5})[0]
-		assertNear(t, "gelu(5)≈5", got, 5.0, 0.01) // GELU ≈ x for large positive x
+	t.Run("GELU/exact_values", func(t *testing.T) {
+		// GELU(x) = 0.5*x*(1+tanh(sqrt(2/pi)*(x+0.044715*x^3)))
+		k := math.Sqrt(2.0 / math.Pi)
+		for _, x := range []float64{-2, -1, 0.5, 1, 2} {
+			want := 0.5 * x * (1 + math.Tanh(k*(x+0.044715*x*x*x)))
+			got := b.GELU([]float64{x})[0]
+			assertNear(t, formatIdx("gelu", int(x*10)), got, want, tol)
+		}
 	})
 
 	// --- Swish ---
@@ -86,8 +83,9 @@ func RunKernelComplianceSuite(t *testing.T, b gpu.KernelBackend, tol float64) {
 		assertNear(t, "swish(1)", got, want, tol)
 	})
 	t.Run("Swish/negative", func(t *testing.T) {
-		got := b.Swish([]float64{-1})[0]
-		assertTrue(t, "swish(-1)<0", got < 0)
+		// swish(-1) = -1 / (1 + exp(1))
+		want := -1.0 / (1.0 + math.Exp(1))
+		assertNear(t, "swish(-1)", b.Swish([]float64{-1})[0], want, tol)
 	})
 
 	// --- Sigmoid ---
@@ -100,10 +98,12 @@ func RunKernelComplianceSuite(t *testing.T, b gpu.KernelBackend, tol float64) {
 		neg := b.Sigmoid([]float64{-2})[0]
 		assertNear(t, "sig sym", pos+neg, 1.0, tol)
 	})
-	t.Run("Sigmoid/range", func(t *testing.T) {
-		got := b.Sigmoid([]float64{-5, -1, 0, 1, 5})
-		for i, v := range got {
-			assertInRange(t, formatIdx("sig range", i), v, 0, 1)
+	t.Run("Sigmoid/exact_values", func(t *testing.T) {
+		inputs := []float64{-2, -1, 0, 1, 2}
+		got := b.Sigmoid(inputs)
+		for i, x := range inputs {
+			want := 1.0 / (1.0 + math.Exp(-x))
+			assertNear(t, formatIdx("sig", i), got[i], want, tol)
 		}
 		assertMonotonic(t, "sig mono", got)
 	})
@@ -113,8 +113,13 @@ func RunKernelComplianceSuite(t *testing.T, b gpu.KernelBackend, tol float64) {
 	t.Run("Tanh/zero", func(t *testing.T) {
 		assertNear(t, "tanh(0)", b.Tanh([]float64{0})[0], 0, tol)
 	})
-	t.Run("Tanh/symmetry", func(t *testing.T) {
-		assertNear(t, "tanh sym", b.Tanh([]float64{1.5})[0]+b.Tanh([]float64{-1.5})[0], 0, tol)
+	t.Run("Tanh/exact_values", func(t *testing.T) {
+		inputs := []float64{-2, -1, 0, 1, 2}
+		got := b.Tanh(inputs)
+		for i, x := range inputs {
+			want := math.Tanh(x)
+			assertNear(t, formatIdx("tanh", i), got[i], want, tol)
+		}
 	})
 	t.Run("Tanh/saturation", func(t *testing.T) {
 		assertNear(t, "tanh(20)", b.Tanh([]float64{20})[0], 1.0, tol)
@@ -146,11 +151,15 @@ func RunKernelComplianceSuite(t *testing.T, b gpu.KernelBackend, tol float64) {
 		got := b.SigmoidGrad([]float64{0.5}, []float64{1.0})
 		assertNear(t, "sig grad", got[0], 0.25, tol)
 	})
-	t.Run("SigmoidGrad/saturation", func(t *testing.T) {
-		// At sigmoid output near 0 or 1, gradient vanishes
-		got := b.SigmoidGrad([]float64{0.01, 0.99}, []float64{1, 1})
-		assertTrue(t, "sig grad near 0", got[0] < 0.01)
-		assertTrue(t, "sig grad near 1", got[1] < 0.01)
+	t.Run("SigmoidGrad/exact_formula", func(t *testing.T) {
+		// SigmoidGrad(out, grad) = grad * out * (1 - out)
+		outs := []float64{0.01, 0.25, 0.5, 0.75, 0.99}
+		grad := []float64{1, 1, 1, 1, 1}
+		got := b.SigmoidGrad(outs, grad)
+		for i, o := range outs {
+			want := o * (1 - o)
+			assertNear(t, formatIdx("sig_grad", i), got[i], want, tol)
+		}
 	})
 
 	t.Run("TanhGrad/basic", func(t *testing.T) {
@@ -158,10 +167,15 @@ func RunKernelComplianceSuite(t *testing.T, b gpu.KernelBackend, tol float64) {
 		got := b.TanhGrad([]float64{0}, []float64{1.0})
 		assertNear(t, "tanh grad 0", got[0], 1.0, tol)
 	})
-	t.Run("TanhGrad/saturation", func(t *testing.T) {
-		// At tanh output near ±1, gradient vanishes
-		got := b.TanhGrad([]float64{0.99}, []float64{1.0})
-		assertTrue(t, "tanh grad near 1", got[0] < 0.02)
+	t.Run("TanhGrad/exact_formula", func(t *testing.T) {
+		// TanhGrad(out, grad) = grad * (1 - out*out)
+		outs := []float64{-0.9, -0.5, 0, 0.5, 0.9}
+		grad := []float64{1, 1, 1, 1, 1}
+		got := b.TanhGrad(outs, grad)
+		for i, o := range outs {
+			want := 1.0 - o*o
+			assertNear(t, formatIdx("tanh_grad", i), got[i], want, tol)
+		}
 	})
 
 	// --- FusedMulAdd ---
