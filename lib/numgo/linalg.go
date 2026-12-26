@@ -69,17 +69,26 @@ func Matmul(a, b *NDArray) (*NDArray, error) {
 	if blas.UseBLAS(3, minDim) {
 		blas.DgemmUnsafe(false, false, m, n, k1, 1.0, a.data, k1, b.data, n, 0.0, data, n)
 	} else {
-		for i := 0; i < m; i++ {
-			for j := 0; j < n; j++ {
-				sum := 0.0
-				for l := 0; l < k1; l++ {
-					sum += a.Get(i, l) * b.Get(l, j)
-				}
-				data[i*n+j] = sum
+		matmulInOrder(data, a.data, b.data, k1, n)
+	}
+	return NewNDArray([]int{m, n}, data), nil
+}
+
+// matmulInOrder adds the product of row-major matrices a (m x k) and b (k x n)
+// to c, which must be zeroed. Each element of c accumulates its k terms in
+// index order, so results are bit-for-bit those of the textbook triple loop.
+func matmulInOrder(c, a, b []float64, k, n int) {
+	if k == 0 || n == 0 {
+		return
+	}
+	for i := 0; i*n < len(c); i++ {
+		row := c[i*n : (i+1)*n]
+		for l, v := range a[i*k : (i+1)*k] {
+			for j, w := range b[l*n : (l+1)*n] {
+				row[j] += v * w
 			}
 		}
 	}
-	return NewNDArray([]int{m, n}, data), nil
 }
 
 // Inner computes the inner product of two arrays.
