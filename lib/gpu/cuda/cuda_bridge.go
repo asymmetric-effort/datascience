@@ -4,7 +4,7 @@ package cuda
 
 /*
 #cgo CFLAGS: -I/usr/local/cuda/include
-#cgo LDFLAGS: -L/usr/local/cuda/lib64 -lcuda -lcudart -lcublas -lm
+#cgo LDFLAGS: -L/usr/local/cuda/lib64 -lcudart -lcublas -lm
 #include "cuda_bridge.h"
 #include <stdlib.h>
 */

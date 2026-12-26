@@ -48,10 +48,11 @@ void cuda_destroy(CUDAContext* ctx) {
 }
 
 int cuda_is_available(void) {
-    // TODO: replace with cudaGetDeviceCount check
+    // Returns 0 until real CUDA runtime is linked and detects hardware.
+    // When CUDA toolkit is present, replace with:
     // int count;
     // return (cudaGetDeviceCount(&count) == cudaSuccess && count > 0) ? 1 : 0;
-    return 1; // Report available so the backend is functional with CPU fallbacks
+    return 0;
 }
 
 // --- Device info ---
@@ -63,7 +64,7 @@ char* cuda_device_name(CUDAContext* ctx) {
 
 int cuda_device_count(void) {
     // TODO: replace with cudaGetDeviceCount
-    return 1;
+    return 0;
 }
 
 uint64_t cuda_memory_total(CUDAContext* ctx) {

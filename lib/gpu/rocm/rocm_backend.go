@@ -104,6 +104,9 @@ func (r *ROCmBackend) gpuReduction(a []float64, op func(ag, rg unsafe.Pointer, c
 // --- Backend implementation ---
 
 func (r *ROCmBackend) MatMul(a, b []float64, rows, k, n int) []float64 {
+	if rows == 0 || k == 0 || n == 0 {
+		return make([]float64, rows*n)
+	}
 	aBuf := r.ctx.gpuAlloc(rows * k)
 	bBuf := r.ctx.gpuAlloc(k * n)
 	rBuf := r.ctx.gpuAlloc(rows * n)
