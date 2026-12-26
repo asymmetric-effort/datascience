@@ -128,6 +128,17 @@ colSums, _ := numgo.Einsum("ij->j", a)
 // batchC, _ := numgo.Einsum("bij,bjk->bik", batchA, batchB)
 ```
 
+### Large matrix products on a GPU
+
+`Matmul` always runs on the CPU in float64. To allow a GPU, pass a backend to `MatmulOn`:
+
+```go
+backend := gpu.SelectBackend() // import lib/gpu/metal and build with -tags metal
+c, err := numgo.MatmulOn(backend, a, b)
+```
+
+It uses the GPU only for products large enough to be faster there (from about 192x192) and otherwise behaves exactly like `Matmul`. **Metal computes in float32**, so GPU results keep about 7 significant digits.
+
 ## Random Number Generation
 
 All RNG methods use a seeded source for reproducibility.
