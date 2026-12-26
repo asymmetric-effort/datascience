@@ -1,6 +1,6 @@
 # gpu
 
-Package `gpu` provides a compute backend abstraction for accelerated factor operations. The default implementation uses pure Go on the CPU. Future CGO backends (CUDA, OpenCL) can be plugged in via the `Backend` interface.
+Package `gpu` provides a compute backend abstraction for accelerated factor operations. The default implementation uses pure Go on the CPU. An Apple Metal backend is available with `-tags metal`; the CUDA and ROCm backends do not run on GPUs yet. Backends plug in via the `Backend` interface.
 
 ```
 import "github.com/asymmetric-effort/datascience/lib/gpu"
@@ -73,6 +73,25 @@ reduced, newShape := backend.Marginalize(vals, []int{2, 3}, 1)
 
 backend.Close() // no-op for CPU
 ```
+
+## Streams
+
+`Backend` methods copy their data to and from the GPU on every call, which usually costs more than the computation saves. A `Stream` keeps intermediate results on the device and submits operations in batches, so chains of operations run much faster. It also returns errors and reports its precision.
+
+```go
+s, err := gpu.OpenStream(backend, work) // work: total elements the job will process
+if err != nil { /* ... */ }
+defer s.Close()
+
+x, err := s.Upload(data)           // copied to the device once
+e, err := s.Unary(gpu.OpExp, x)    // stays on the device
+sum, err := s.Reduce(gpu.ReduceSum, e)
+result, err := s.Download(sum)     // runs the queue and copies one value back
+```
+
+`OpenStream` returns a `float64` CPU stream when the job is too small to benefit from the GPU, or when the backend has no native streams. Native Metal streams compute in `float32`.
+
+`VariableElimination(backend, factors, query, eliminate, evidence)` estimates its own work and picks the stream for you.
 
 ## Global Backend Management
 
