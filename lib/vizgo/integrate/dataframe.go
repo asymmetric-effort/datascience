@@ -90,9 +90,6 @@ func HeatmapFromDF(df *tabgo.DataFrame) (*chart.Heatmap, error) {
 	var colData [][]float64
 	for _, col := range cols {
 		s := df.Column(col)
-		if s == nil {
-			continue
-		}
 		f := s.Float64()
 		if len(f) > 0 {
 			numCols = append(numCols, col)

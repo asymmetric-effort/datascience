@@ -830,3 +830,199 @@ func BenchmarkPNG1000Text(b *testing.B) {
 		_ = r.PNG()
 	}
 }
+
+// --- Coverage: WithDPI edge cases ---
+
+func TestWithDPI_Zero(t *testing.T) {
+	r := New(100, 100)
+	r.WithDPI(0) // should default to 1
+	data := r.PNG()
+	img := decodePNG(t, data)
+	if img.Bounds().Dx() != 100 || img.Bounds().Dy() != 100 {
+		t.Errorf("DPI 0 should default to 1x: got %dx%d", img.Bounds().Dx(), img.Bounds().Dy())
+	}
+}
+
+func TestWithDPI_Negative(t *testing.T) {
+	r := New(100, 100)
+	r.WithDPI(-5) // should default to 1
+	data := r.PNG()
+	img := decodePNG(t, data)
+	if img.Bounds().Dx() != 100 {
+		t.Errorf("negative DPI should default to 1x: got %d", img.Bounds().Dx())
+	}
+}
+
+func TestWithDPI_ExceedsCap(t *testing.T) {
+	r := New(10, 10)
+	r.WithDPI(20) // should cap at 16
+	data := r.PNG()
+	img := decodePNG(t, data)
+	if img.Bounds().Dx() != 160 { // 10 * 16
+		t.Errorf("DPI > 16 should cap at 16: got %d", img.Bounds().Dx())
+	}
+}
+
+// --- Coverage: SavePNG ---
+
+func TestSavePNG_Success(t *testing.T) {
+	r := New(50, 50)
+	r.SetColor(color.RGBA{R: 255, A: 255})
+	r.Line(0, 0, 50, 50)
+	tmp := t.TempDir()
+	err := r.SavePNG(tmp + "/test.png")
+	if err != nil {
+		t.Fatalf("SavePNG: %v", err)
+	}
+	data, err := os.ReadFile(tmp + "/test.png")
+	if err != nil {
+		t.Fatalf("ReadFile: %v", err)
+	}
+	if len(data) == 0 {
+		t.Error("saved file is empty")
+	}
+}
+
+func TestSavePNG_CreatesDir(t *testing.T) {
+	r := New(50, 50)
+	tmp := t.TempDir()
+	err := r.SavePNG(tmp + "/sub/dir/test.png")
+	if err != nil {
+		t.Fatalf("SavePNG with subdirs: %v", err)
+	}
+}
+
+func TestSavePNG_InvalidPath(t *testing.T) {
+	r := New(50, 50)
+	err := r.SavePNG("/dev/null/impossible/test.png")
+	if err == nil {
+		t.Error("expected error for invalid path")
+	}
+}
+
+// --- Coverage: Group/GroupEnd (no-ops for PNG) ---
+
+func TestGroup_NoOp(t *testing.T) {
+	r := New(50, 50)
+	r.Group("test-group") // should not panic
+	r.GroupEnd()          // should not panic
+}
+
+// --- Coverage: blendOver with outA == 0 ---
+
+func TestBlendOver_BothTransparent(t *testing.T) {
+	dst := color.RGBA{R: 0, G: 0, B: 0, A: 0}
+	src := color.RGBA{R: 0, G: 0, B: 0, A: 0}
+	result := blendOver(dst, src)
+	if result.A != 0 {
+		t.Errorf("both transparent should give A=0, got %d", result.A)
+	}
+}
+
+// --- Coverage: setPixelBlend out of bounds ---
+
+func TestSetPixelBlend_OutOfBounds(t *testing.T) {
+	r := New(10, 10)
+	// Should not panic for negative or out-of-range coordinates
+	r.setPixelBlend(-1, 5, color.RGBA{R: 255, A: 255})
+	r.setPixelBlend(5, -1, color.RGBA{R: 255, A: 255})
+	r.setPixelBlend(100, 5, color.RGBA{R: 255, A: 255})
+	r.setPixelBlend(5, 100, color.RGBA{R: 255, A: 255})
+}
+
+// --- Coverage: setPixelAA edge cases ---
+
+func TestSetPixelAA_AlphaZero(t *testing.T) {
+	r := New(10, 10)
+	// alpha <= 0 should be a no-op
+	r.setPixelAA(5, 5, color.RGBA{R: 255, A: 255}, 0)
+	r.setPixelAA(5, 5, color.RGBA{R: 255, A: 255}, -1)
+}
+
+func TestSetPixelAA_AlphaClamp(t *testing.T) {
+	r := New(10, 10)
+	// alpha > 1 should clamp to 1
+	r.setPixelAA(5, 5, color.RGBA{R: 255, A: 255}, 2.0)
+	px := r.img.RGBAAt(5, 5)
+	if px.R != 255 {
+		t.Errorf("expected R=255 with alpha clamped to 1, got %d", px.R)
+	}
+}
+
+func TestSetPixelAA_OutOfBounds(t *testing.T) {
+	r := New(10, 10)
+	r.setPixelAA(-1, 5, color.RGBA{R: 255, A: 255}, 0.5)
+	r.setPixelAA(100, 5, color.RGBA{R: 255, A: 255}, 0.5)
+}
+
+// --- Coverage: toRGBA with nil and non-RGBA color ---
+
+func TestToRGBA_Nil(t *testing.T) {
+	result := toRGBA(nil)
+	if result.A != 0 {
+		t.Errorf("nil should give transparent, got A=%d", result.A)
+	}
+}
+
+func TestToRGBA_NonRGBA(t *testing.T) {
+	// Use a non-RGBA color type
+	c := color.NRGBA{R: 128, G: 64, B: 32, A: 200}
+	result := toRGBA(c)
+	if result.A == 0 {
+		t.Error("non-RGBA color should convert to non-transparent")
+	}
+}
+
+// --- Coverage: Path with nil stroke, short paths, closed ---
+
+func TestPath_NilStroke(t *testing.T) {
+	r := New(100, 100)
+	r.SetColor(nil)
+	r.Path([]canvas.Point{{X: 10, Y: 10}, {X: 50, Y: 50}}, false) // should return early
+}
+
+func TestPath_SinglePoint(t *testing.T) {
+	r := New(100, 100)
+	r.SetColor(color.RGBA{R: 255, A: 255})
+	r.Path([]canvas.Point{{X: 10, Y: 10}}, false) // < 2 points, return early
+}
+
+func TestPath_ClosedTriangle(t *testing.T) {
+	r := New(100, 100)
+	r.SetColor(color.RGBA{R: 255, A: 255})
+	r.Path([]canvas.Point{
+		{X: 10, Y: 10},
+		{X: 90, Y: 10},
+		{X: 50, Y: 90},
+	}, true) // closed path draws closing segment
+	data := r.PNG()
+	if len(data) == 0 {
+		t.Error("closed path should produce output")
+	}
+}
+
+// --- Coverage: Ellipse with very small radii ---
+
+func TestEllipse_TinyRadius(t *testing.T) {
+	r := New(100, 100)
+	r.SetFillColor(color.RGBA{R: 255, A: 255})
+	r.Ellipse(50, 50, 0.5, 0.5) // sub-pixel ellipse
+	_ = r.PNG()
+}
+
+// --- Coverage: Text edge cases ---
+
+func TestText_EmptyString(t *testing.T) {
+	r := New(100, 100)
+	r.SetColor(color.RGBA{R: 255, A: 255})
+	r.SetFont("mono", 12, canvas.WeightNormal)
+	r.Text(50, 50, "", canvas.AnchorStart) // empty string
+}
+
+func TestText_AnchorEnd(t *testing.T) {
+	r := New(200, 100)
+	r.SetColor(color.RGBA{R: 255, A: 255})
+	r.SetFont("mono", 12, canvas.WeightNormal)
+	r.Text(180, 50, "Right-aligned", canvas.AnchorEnd)
+	_ = r.PNG()
+}
