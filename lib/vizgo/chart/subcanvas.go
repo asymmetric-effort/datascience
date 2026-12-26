@@ -39,6 +39,10 @@ func (s *SubCanvas) Text(x, y float64, text string, anchor canvas.TextAnchor) {
 	s.parent.Text(x+s.ox, y+s.oy, text, anchor)
 }
 
+func (s *SubCanvas) RotatedText(x, y float64, text string, anchor canvas.TextAnchor, angleDeg float64) {
+	s.parent.RotatedText(x+s.ox, y+s.oy, text, anchor, angleDeg)
+}
+
 func (s *SubCanvas) Path(points []canvas.Point, closed bool) {
 	translated := make([]canvas.Point, len(points))
 	for i, p := range points {

@@ -385,6 +385,8 @@ func (m *mockCanvas) Text(x, y float64, text string, anchor canvas.TextAnchor) {
 	m.lastTextX = x
 	m.lastTextY = y
 }
+func (m *mockCanvas) RotatedText(x, y float64, text string, anchor canvas.TextAnchor, angleDeg float64) {
+}
 func (m *mockCanvas) Path(points []canvas.Point, closed bool)                       {}
 func (m *mockCanvas) Polygon(points []canvas.Point)                                 {}
 func (m *mockCanvas) Arc(cx, cy, r, startAngle, endAngle float64)                   {}

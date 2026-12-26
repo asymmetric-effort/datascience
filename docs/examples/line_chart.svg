@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <!-- background -->
+  <g id="background">
+    <rect x="0" y="0" width="1200" height="800" stroke="rgb(255,255,255)" fill="rgb(255,255,255)" stroke-width="0"/>
+  </g>
+  <line x1="60" y1="750" x2="1180" y2="750" stroke="rgb(15,23,42)" fill="none" stroke-width="1"/>
+  <line x1="60" y1="40" x2="60" y2="750" stroke="rgb(15,23,42)" fill="none" stroke-width="1"/>
+  <line x1="60" y1="750" x2="60" y2="754" stroke="rgb(100,116,139)" fill="none" stroke-width="1"/>
+  <text x="60" y="766" text-anchor="middle" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">0</text>
+  <line x1="172" y1="750" x2="172" y2="754" stroke="rgb(100,116,139)" fill="none" stroke-width="1"/>
+  <text x="172" y="766" text-anchor="middle" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">0.1</text>
+  <line x1="284" y1="750" x2="284" y2="754" stroke="rgb(100,116,139)" fill="none" stroke-width="1"/>
+  <text x="284" y="766" text-anchor="middle" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">0.2</text>
+  <line x1="396" y1="750" x2="396" y2="754" stroke="rgb(100,116,139)" fill="none" stroke-width="1"/>
+  <text x="396" y="766" text-anchor="middle" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">0.3</text>
+  <line x1="508" y1="750" x2="508" y2="754" stroke="rgb(100,116,139)" fill="none" stroke-width="1"/>
+  <text x="508" y="766" text-anchor="middle" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">0.4</text>
+  <line x1="620" y1="750" x2="620" y2="754" stroke="rgb(100,116,139)" fill="none" stroke-width="1"/>
+  <text x="620" y="766" text-anchor="middle" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">0.5</text>
+  <line x1="732" y1="750" x2="732" y2="754" stroke="rgb(100,116,139)" fill="none" stroke-width="1"/>
+  <text x="732" y="766" text-anchor="middle" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">0.6</text>
+  <line x1="844" y1="750" x2="844" y2="754" stroke="rgb(100,116,139)" fill="none" stroke-width="1"/>
+  <text x="844" y="766" text-anchor="middle" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">0.7</text>
+  <line x1="956" y1="750" x2="956" y2="754" stroke="rgb(100,116,139)" fill="none" stroke-width="1"/>
+  <text x="956" y="766" text-anchor="middle" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">0.8</text>
+  <line x1="1068" y1="750" x2="1068" y2="754" stroke="rgb(100,116,139)" fill="none" stroke-width="1"/>
+  <text x="1068" y="766" text-anchor="middle" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">0.9</text>
+  <line x1="1180" y1="750" x2="1180" y2="754" stroke="rgb(100,116,139)" fill="none" stroke-width="1"/>
+  <text x="1180" y="766" text-anchor="middle" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">1</text>
+  <line x1="56" y1="750" x2="60" y2="750" stroke="rgb(100,116,139)" fill="none" stroke-width="1"/>
+  <text x="52" y="754" text-anchor="end" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">0</text>
+  <line x1="56" y1="679" x2="60" y2="679" stroke="rgb(100,116,139)" fill="none" stroke-width="1"/>
+  <text x="52" y="683" text-anchor="end" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">0.1</text>
+  <line x1="56" y1="608" x2="60" y2="608" stroke="rgb(100,116,139)" fill="none" stroke-width="1"/>
+  <text x="52" y="612" text-anchor="end" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">0.2</text>
+  <line x1="56" y1="537" x2="60" y2="537" stroke="rgb(100,116,139)" fill="none" stroke-width="1"/>
+  <text x="52" y="541" text-anchor="end" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">0.3</text>
+  <line x1="56" y1="466" x2="60" y2="466" stroke="rgb(100,116,139)" fill="none" stroke-width="1"/>
+  <text x="52" y="470" text-anchor="end" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">0.4</text>
+  <line x1="56" y1="395" x2="60" y2="395" stroke="rgb(100,116,139)" fill="none" stroke-width="1"/>
+  <text x="52" y="399" text-anchor="end" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">0.5</text>
+  <line x1="56" y1="324" x2="60" y2="324" stroke="rgb(100,116,139)" fill="none" stroke-width="1"/>
+  <text x="52" y="328" text-anchor="end" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">0.6</text>
+  <line x1="56" y1="253" x2="60" y2="253" stroke="rgb(100,116,139)" fill="none" stroke-width="1"/>
+  <text x="52" y="257" text-anchor="end" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">0.7</text>
+  <line x1="56" y1="182" x2="60" y2="182" stroke="rgb(100,116,139)" fill="none" stroke-width="1"/>
+  <text x="52" y="186" text-anchor="end" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">0.8</text>
+  <line x1="56" y1="111" x2="60" y2="111" stroke="rgb(100,116,139)" fill="none" stroke-width="1"/>
+  <text x="52" y="115" text-anchor="end" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">0.9</text>
+  <line x1="56" y1="40" x2="60" y2="40" stroke="rgb(100,116,139)" fill="none" stroke-width="1"/>
+  <text x="52" y="44" text-anchor="end" stroke="rgb(100,116,139)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">1</text>
+  <text x="620" y="792" text-anchor="middle" stroke="rgb(15,23,42)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="normal">Epoch</text>
+  <text x="12" y="395" text-anchor="middle" stroke="rgb(15,23,42)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="normal">Loss</text>
+  <text x="600" y="30" text-anchor="middle" stroke="rgb(15,23,42)" fill="none" stroke-width="1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="18" font-weight="bold">Training Loss</text>
+  <rect x="1060" y="50" width="14" height="3" stroke="rgb(59,130,246)" fill="rgb(59,130,246)" stroke-width="1.5"/>
+  <text x="1080" y="56" text-anchor="start" stroke="rgb(15,23,42)" fill="none" stroke-width="1.5" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">Train</text>
+  <rect x="1060" y="70" width="14" height="3" stroke="rgb(239,68,68)" fill="rgb(239,68,68)" stroke-width="1.5"/>
+  <text x="1080" y="76" text-anchor="start" stroke="rgb(15,23,42)" fill="none" stroke-width="1.5" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="normal">Validation</text>
+</svg>
