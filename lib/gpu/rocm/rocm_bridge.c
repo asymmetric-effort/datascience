@@ -2,6 +2,14 @@
 // Each function provides a correct CPU implementation with a TODO marker for
 // replacement with actual HIP kernel launches.
 //
+// To enable real HIP dispatch:
+//   1. Add: #include <hip/hip_runtime.h> and #include <rocblas/rocblas.h>
+//   2. Compile kernels: hipcc -c rocm_kernels.hip -o rocm_kernels.o
+//   3. Link: add rocm_kernels.o to CGO LDFLAGS
+//   4. Replace each TODO body with hipLaunchKernelGGL dispatch
+//   5. For reductions: implement two-pass (kernel → partials → CPU reduce)
+//   6. Update rocm_init() to call hipGetDeviceCount (see TODO in rocm_init)
+//
 // When building with ROCm available, these will be replaced by hipLaunchKernelGGL
 // dispatches to the kernels defined in rocm_kernels.hip.
 //

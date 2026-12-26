@@ -41,6 +41,21 @@
 //
 //	CGO_ENABLED=1 go test -tags 'cuda unit' ./lib/gpu/cuda/
 //
+// If CUDA is installed at a non-standard path, override with:
+//
+//	CGO_CFLAGS="-I/path/to/cuda/include" CGO_LDFLAGS="-L/path/to/cuda/lib64 -lcudart -lcublas" \
+//	    go test -tags 'cuda unit' ./lib/gpu/cuda/
+//
+// # Wiring GPU Kernels
+//
+// The cuda_bridge.c functions currently use CPU fallback loops marked with
+// TODO comments. To wire in real CUDA dispatch:
+//
+//  1. Add #include <cuda_runtime.h> and #include <cublas_v2.h> to cuda_bridge.c
+//  2. Compile cuda_kernels.cu with nvcc: nvcc -c cuda_kernels.cu -o cuda_kernels.o
+//  3. Replace each TODO loop with the corresponding launch_* call from cuda_kernels.cu
+//  4. Update cuda_init() to call cudaGetDeviceCount and return NULL if no device
+//
 // # Usage
 //
 //	backend, err := cuda.New()
@@ -49,4 +64,9 @@
 //	}
 //	defer backend.Close()
 //	gpu.SetBackend(backend)
+//
+// For development without NVIDIA hardware, use the software emulator:
+//
+//	import "github.com/asymmetric-effort/datascience/lib/gpu/software"
+//	backend := software.NewCUDABackend() // float64 precision, no hardware needed
 package cuda

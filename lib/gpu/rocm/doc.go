@@ -30,6 +30,19 @@
 //   - hipcc compiler for .hip kernel compilation
 //   - CGO enabled (CGO_ENABLED=1)
 //
+// Build:
+//
+//	CGO_ENABLED=1 go build -tags rocm ./lib/gpu/rocm/
+//
+// Test:
+//
+//	CGO_ENABLED=1 go test -tags 'rocm unit' -v ./lib/gpu/rocm/
+//
+// If ROCm is installed at a non-standard path, override with:
+//
+//	CGO_CFLAGS="-I/path/to/rocm/include" CGO_LDFLAGS="-L/path/to/rocm/lib -lamdhip64 -lrocblas" \
+//	    go test -tags 'rocm unit' ./lib/gpu/rocm/
+//
 // Usage:
 //
 //	backend, err := rocm.New()
@@ -38,4 +51,9 @@
 //	}
 //	defer backend.Close()
 //	gpu.SetBackend(backend)
+//
+// For development without AMD hardware, use the software emulator:
+//
+//	import "github.com/asymmetric-effort/datascience/lib/gpu/software"
+//	backend := software.NewROCmBackend() // float64 precision, no hardware needed
 package rocm
