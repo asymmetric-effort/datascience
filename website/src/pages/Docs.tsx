@@ -1177,6 +1177,17 @@ naive_bayes
           <li><strong>No CGO:</strong> All numerical operations use <code>lib/numgo</code>. BLAS operations are implemented in pure Go.</li>
           <li><strong>Persistence:</strong> The <code>persist</code> package provides <code>Save</code> and <code>Load</code> for any type registered with the model registry.</li>
         </ul>
+
+        <h3>Migration Guide</h3>
+        <p>
+          If you are using existing models from other packages, here is how they relate to <code>lib/ml</code>:
+        </p>
+        <ul>
+          <li><code>lib/pgm/models/naive_bayes.go</code> (NaiveBayes) → Use <code>ml/naive_bayes.GaussianNB</code>, <code>MultinomialNB</code>, or <code>BernoulliNB</code> for standalone ML workflows. The PGM NaiveBayes is specific to probabilistic graphical model inference; the ml versions follow the sklearn Estimator API with Fit/Predict/Score.</li>
+          <li><code>lib/pgm/learning/linear_model.go</code> (OLS) → Use <code>ml/linear.RidgeRegression</code> (with Alpha=0 for plain OLS) or <code>ml/linear.LogisticRegression</code> for classification. The PGM linear model is for structure learning; the ml versions are general-purpose.</li>
+          <li><code>lib/tensorflow/keras/metrics/</code> → Use <code>ml/metrics</code> for classical ML evaluation. The tensorflow metrics package remains for deep learning loss tracking. <code>ml/metrics</code> is the unified entry point for classification (Accuracy, F1, ROC AUC), regression (MSE, R²), and clustering (Silhouette, ARI, NMI) metrics.</li>
+          <li><code>lib/prep/</code> → Preprocessing (StandardScaler, OneHotEncoder, etc.) lives in <code>lib/prep</code>, not <code>lib/ml</code>. Both work with <code>numgo.NDArray</code> and can be composed in <code>ml/pipeline.Pipeline</code>.</li>
+        </ul>
       </section>
 
       {/* ============================================================ */}
